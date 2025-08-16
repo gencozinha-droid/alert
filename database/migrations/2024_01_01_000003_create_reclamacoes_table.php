@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('reclamacoes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('apoiador_id')->constrained()->onDelete('cascade');
+            $table->foreignId('apoiador_id')->constrained('apoiadores')->onDelete('cascade');
             $table->string('titulo');
             $table->text('descricao');
             $table->enum('status', ['Aberto', 'Em Andamento', 'Feito', 'Impossível', 'Cancelado'])->default('Aberto');

@@ -21,8 +21,8 @@ class EngajamentoController extends Controller
         $totalEngajamentos = Engajamento::count();
         $engajamentosAtivos = Engajamento::where('status', 'ativo')->count();
         $mediaPontuacao = Engajamento::avg('pontuacao') ?? 0;
-        $engajamentosMes = Engajamento::whereRaw('strftime("%m", data_interacao) = ?', [str_pad(now()->month, 2, '0', STR_PAD_LEFT)])
-            ->whereRaw('strftime("%Y", data_interacao) = ?', [now()->year])
+        $engajamentosMes = Engajamento::whereRaw('MONTH(data_interacao) = ?', [now()->month])
+            ->whereRaw('YEAR(data_interacao) = ?', [now()->year])
             ->count();
 
         return view('engajamentos.index', compact(
