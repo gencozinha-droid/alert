@@ -304,4 +304,35 @@ class DashboardController extends Controller
 
         return view('dashboard.reclamacoes', compact('estatisticas', 'reclamacoesPorStatus', 'reclamacoesPorMes', 'reclamacoesPorBairro'));
     }
+
+    public function kanban()
+    {
+        // Dashboard de kanban para visualização de tarefas e processos
+        $estatisticas = [
+            'total_tarefas' => Tarefa::count(),
+            'tarefas_pendentes' => Tarefa::where('status', 'pendente')->count(),
+            'tarefas_em_andamento' => Tarefa::where('status', 'em_andamento')->count(),
+            'tarefas_concluidas' => Tarefa::where('status', 'concluida')->count(),
+            'total_processos' => \App\Models\Processo::count(),
+            'processos_em_andamento' => \App\Models\Processo::where('status', 'em_andamento')->count(),
+            'total_obras' => Obra::count(),
+            'obras_em_andamento' => Obra::where('status', 'em_andamento')->count(),
+        ];
+
+        // Tarefas por status para o kanban
+        $tarefasPorStatus = [
+            'pendente' => Tarefa::where('status', 'pendente')->orderBy('prioridade', 'desc')->get(),
+            'em_andamento' => Tarefa::where('status', 'em_andamento')->orderBy('updated_at', 'desc')->get(),
+            'concluida' => Tarefa::where('status', 'concluida')->orderBy('updated_at', 'desc')->limit(10)->get(),
+        ];
+
+        // Processos por status
+        $processosPorStatus = [
+            'pendente' => \App\Models\Processo::where('status', 'pendente')->orderBy('prioridade', 'desc')->get(),
+            'em_andamento' => \App\Models\Processo::where('status', 'em_andamento')->orderBy('updated_at', 'desc')->get(),
+            'concluido' => \App\Models\Processo::where('status', 'concluido')->orderBy('updated_at', 'desc')->limit(10)->get(),
+        ];
+
+        return view('dashboard.kanban', compact('estatisticas', 'tarefasPorStatus', 'processosPorStatus'));
+    }
 } 

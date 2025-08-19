@@ -190,6 +190,29 @@ window.ALERT = {
                 data: data,
                 options: { ...defaultOptions, ...options }
             });
+        },
+
+        // Inicializar accordions da sidebar
+        initSidebarAccordions: () => {
+            // Garantir que os accordions da sidebar funcionem corretamente
+            const sidebarAccordion = document.getElementById('sidebar-accordion');
+            if (sidebarAccordion) {
+                // Configurar comportamento dos accordions
+                const accordionButtons = sidebarAccordion.querySelectorAll('.accordion-button');
+                accordionButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        // Adicionar classe ativa ao botão clicado
+                        const isCollapsed = this.classList.contains('collapsed');
+                        if (!isCollapsed) {
+                            // Se está expandindo, adicionar classe ativa
+                            this.classList.add('active');
+                        } else {
+                            // Se está colapsando, remover classe ativa
+                            this.classList.remove('active');
+                        }
+                    });
+                });
+            }
         }
     }
 };
@@ -198,6 +221,7 @@ window.ALERT = {
 document.addEventListener('DOMContentLoaded', function() {
     // Inicializar componentes
     ALERT.components.initDataTables();
+    ALERT.components.initSidebarAccordions();
     
     // Inicializar tooltips do Bootstrap
     const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));

@@ -59,6 +59,11 @@ Route::get('/test', function () {
     }
 });
 
+// Rota de teste da sidebar com accordions
+Route::get('/test-sidebar', function () {
+    return view('test-sidebar');
+})->name('test-sidebar');
+
 // Autenticação
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
@@ -161,10 +166,11 @@ Route::middleware(['auth'])->group(function () {
     // Tarefas - Rota adicional
     Route::get('tarefas/lista', [TarefaController::class, 'lista'])->name('tarefas.lista');
     
-    // Dashboard - Rotas adicionais
-    Route::get('dashboard/analise', [DashboardController::class, 'analise'])->name('dashboard.analise');
-    Route::get('dashboard/solicitacoes', [DashboardController::class, 'solicitacoes'])->name('dashboard.solicitacoes');
-    Route::get('dashboard/reclamacoes', [DashboardController::class, 'reclamacoes'])->name('dashboard.reclamacoes');
+         // Dashboard - Rotas adicionais
+     Route::get('dashboard/analise', [DashboardController::class, 'analise'])->name('dashboard.analise');
+     Route::get('dashboard/solicitacoes', [DashboardController::class, 'solicitacoes'])->name('dashboard.solicitacoes');
+     Route::get('dashboard/reclamacoes', [DashboardController::class, 'reclamacoes'])->name('dashboard.reclamacoes');
+     Route::get('dashboard/kanban', [DashboardController::class, 'kanban'])->name('dashboard.kanban');
 
     // Configurações
     Route::get('configuracoes', [ConfiguracaoController::class, 'index'])->name('configuracoes.index');

@@ -77,10 +77,10 @@
                             <tr>
                                 <th>Apoiador</th>
                                 <th>Tipo</th>
-                                <th>Descrição</th>
+                                <th>Conteúdo</th>
                                 <th>Data</th>
-                                <th>Status</th>
-                                <th>Pontuação</th>
+                                <th>Sentimento</th>
+                                <th>Rede Social</th>
                                 <th>Ações</th>
                             </tr>
                         </thead>
@@ -101,7 +101,7 @@
                                         </div>
                                     </td>
                                     <td>
-                                        @switch($engajamento->tipo)
+                                        @switch($engajamento->tipo_interacao)
                                             @case('voluntario')
                                                 <span class="badge bg-success">Voluntário</span>
                                                 @break
@@ -112,32 +112,25 @@
                                                 <span class="badge bg-warning">Participação</span>
                                                 @break
                                             @default
-                                                <span class="badge bg-secondary">{{ ucfirst($engajamento->tipo) }}</span>
+                                                <span class="badge bg-secondary">{{ ucfirst($engajamento->tipo_interacao) }}</span>
                                         @endswitch
                                     </td>
                                     <td>
-                                        <div class="text-truncate" style="max-width: 200px;" title="{{ $engajamento->descricao }}">
-                                            {{ $engajamento->descricao }}
+                                        <div class="text-truncate" style="max-width: 200px;" title="{{ $engajamento->conteudo }}">
+                                            {{ $engajamento->conteudo ?: 'Sem conteúdo' }}
                                         </div>
                                     </td>
                                     <td>
-                                        <small>{{ $engajamento->data_engajamento->format('d/m/Y') }}</small>
-                                        <br><small class="text-muted">{{ $engajamento->data_engajamento->format('H:i') }}</small>
+                                        <small>{{ $engajamento->data_interacao->format('d/m/Y') }}</small>
+                                        <br><small class="text-muted">{{ $engajamento->data_interacao->format('H:i') }}</small>
                                     </td>
                                     <td>
-                                        @if($engajamento->ativo)
-                                            <span class="badge bg-success">Ativo</span>
-                                        @else
-                                            <span class="badge bg-secondary">Inativo</span>
-                                        @endif
+                                        <span class="badge bg-{{ $engajamento->sentimento == 'Positivo' ? 'success' : ($engajamento->sentimento == 'Negativo' ? 'danger' : 'secondary') }}">
+                                            {{ $engajamento->sentimento }}
+                                        </span>
                                     </td>
                                     <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="progress me-2" style="width: 60px; height: 6px;">
-                                                <div class="progress-bar bg-success" style="width: {{ $engajamento->pontuacao }}%"></div>
-                                            </div>
-                                            <small>{{ $engajamento->pontuacao }}/100</small>
-                                        </div>
+                                        <span class="badge bg-info">{{ $engajamento->rede_social }}</span>
                                     </td>
                                     <td>
                                         <div class="btn-group" role="group">
@@ -204,8 +197,8 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <h4 class="mb-0">{{ $engajamentosAtivos }}</h4>
-                        <small>Engajamentos Ativos</small>
+                        <h4 class="mb-0">{{ $engajamentosPositivos }}</h4>
+                        <small>Engajamentos Positivos</small>
                     </div>
                     <div class="align-self-center">
                         <i class="fas fa-check-circle fa-2x"></i>
@@ -219,8 +212,8 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <h4 class="mb-0">{{ $mediaPontuacao }}</h4>
-                        <small>Pontuação Média</small>
+                        <h4 class="mb-0">{{ $mediaTempoResposta }}</h4>
+                        <small>Tempo Médio de Resposta (min)</small>
                     </div>
                     <div class="align-self-center">
                         <i class="fas fa-star fa-2x"></i>

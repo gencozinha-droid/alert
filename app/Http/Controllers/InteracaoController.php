@@ -22,7 +22,7 @@ class InteracaoController extends Controller
         $estatisticas = [
             'total_apoiadores' => Apoiador::count(),
             'total_interacoes' => Engajamento::count() + Registro::count(),
-            'total_mensagens' => Engajamento::where('tipo', 'mensagem')->count(),
+            'total_mensagens' => Engajamento::where('tipo_interacao', 'mensagem')->count(),
             'total_atividades' => Registro::count(),
             'total_reclamacoes' => Reclamacao::count(),
             'total_tarefas' => Tarefa::count(),
@@ -60,10 +60,10 @@ class InteracaoController extends Controller
             $timeline->push([
                 'tipo' => 'engajamento',
                 'data' => $engajamento->data_interacao,
-                'titulo' => 'Interação - ' . $engajamento->tipo,
-                'descricao' => $engajamento->descricao,
-                'pontuacao' => $engajamento->pontuacao,
-                'status' => $engajamento->status,
+                'titulo' => 'Interação - ' . $engajamento->tipo_interacao,
+                'descricao' => $engajamento->conteudo,
+                'sentimento' => $engajamento->sentimento,
+                'rede_social' => $engajamento->rede_social,
                 'item' => $engajamento
             ]);
         }

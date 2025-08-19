@@ -19,8 +19,8 @@ class EngajamentoController extends Controller
         
         // Variáveis específicas para a view
         $totalEngajamentos = Engajamento::count();
-        $engajamentosAtivos = Engajamento::where('status', 'ativo')->count();
-        $mediaPontuacao = Engajamento::avg('pontuacao') ?? 0;
+        $engajamentosPositivos = Engajamento::where('sentimento', 'Positivo')->count();
+        $mediaTempoResposta = Engajamento::whereNotNull('tempo_resposta_minutos')->avg('tempo_resposta_minutos') ?? 0;
         $engajamentosMes = Engajamento::whereRaw('MONTH(data_interacao) = ?', [now()->month])
             ->whereRaw('YEAR(data_interacao) = ?', [now()->year])
             ->count();
@@ -29,8 +29,8 @@ class EngajamentoController extends Controller
             'engajamentos', 
             'estatisticas',
             'totalEngajamentos',
-            'engajamentosAtivos',
-            'mediaPontuacao',
+            'engajamentosPositivos',
+            'mediaTempoResposta',
             'engajamentosMes'
         ));
     }
@@ -65,7 +65,13 @@ class EngajamentoController extends Controller
     {
         $engajamento->load('apoiador');
         
-        return view('engajamentos.show', compact('engajamento'));
+        // Buscar outros engajamentos do mesmo apoiador
+        $engajamentosRelacionados = Engajamento::where('apoiador_id', $engajamento->apoiador_id)
+            ->where('id', '!=', $engajamento->id)
+            ->orderBy('data_interacao', 'desc')
+            ->get();
+        
+        return view('engajamentos.show', compact('engajamento', 'engajamentosRelacionados'));
     }
 
     public function edit(Engajamento $engajamento)

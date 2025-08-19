@@ -40,17 +40,17 @@
                         
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="tipo" class="form-label">Tipo de Engajamento *</label>
-                                <select class="form-select @error('tipo') is-invalid @enderror" 
-                                        id="tipo" name="tipo" required>
+                                <label for="tipo_interacao" class="form-label">Tipo de Interação *</label>
+                                <select class="form-select @error('tipo_interacao') is-invalid @enderror" 
+                                        id="tipo_interacao" name="tipo_interacao" required>
                                     <option value="">Selecione o tipo...</option>
-                                    <option value="voluntario" {{ old('tipo', $engajamento->tipo) == 'voluntario' ? 'selected' : '' }}>Voluntário</option>
-                                    <option value="apoio" {{ old('tipo', $engajamento->tipo) == 'apoio' ? 'selected' : '' }}>Apoio</option>
-                                    <option value="participacao" {{ old('tipo', $engajamento->tipo) == 'participacao' ? 'selected' : '' }}>Participação</option>
-                                    <option value="doacao" {{ old('tipo', $engajamento->tipo) == 'doacao' ? 'selected' : '' }}>Doação</option>
-                                    <option value="evento" {{ old('tipo', $engajamento->tipo) == 'evento' ? 'selected' : '' }}>Evento</option>
+                                    <option value="voluntario" {{ old('tipo_interacao', $engajamento->tipo_interacao) == 'voluntario' ? 'selected' : '' }}>Voluntário</option>
+                                    <option value="apoio" {{ old('tipo_interacao', $engajamento->tipo_interacao) == 'apoio' ? 'selected' : '' }}>Apoio</option>
+                                    <option value="participacao" {{ old('tipo_interacao', $engajamento->tipo_interacao) == 'participacao' ? 'selected' : '' }}>Participação</option>
+                                    <option value="doacao" {{ old('tipo_interacao', $engajamento->tipo_interacao) == 'doacao' ? 'selected' : '' }}>Doação</option>
+                                    <option value="evento" {{ old('tipo_interacao', $engajamento->tipo_interacao) == 'evento' ? 'selected' : '' }}>Evento</option>
                                 </select>
-                                @error('tipo')
+                                @error('tipo_interacao')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -60,11 +60,11 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="data_engajamento" class="form-label">Data do Engajamento *</label>
-                                <input type="datetime-local" class="form-control @error('data_engajamento') is-invalid @enderror" 
-                                       id="data_engajamento" name="data_engajamento" 
-                                       value="{{ old('data_engajamento', $engajamento->data_engajamento->format('Y-m-d\TH:i')) }}" required>
-                                @error('data_engajamento')
+                                <label for="data_interacao" class="form-label">Data da Interação *</label>
+                                <input type="date" class="form-control @error('data_interacao') is-invalid @enderror" 
+                                       id="data_interacao" name="data_interacao" 
+                                       value="{{ old('data_interacao', $engajamento->data_interacao->format('Y-m-d')) }}" required>
+                                @error('data_interacao')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -72,10 +72,10 @@
                         
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="duracao" class="form-label">Duração (horas)</label>
-                                <input type="number" class="form-control @error('duracao') is-invalid @enderror" 
-                                       id="duracao" name="duracao" value="{{ old('duracao', $engajamento->duracao) }}" min="0" step="0.5">
-                                @error('duracao')
+                                <label for="tempo_resposta_minutos" class="form-label">Tempo de Resposta (minutos)</label>
+                                <input type="number" class="form-control @error('tempo_resposta_minutos') is-invalid @enderror" 
+                                       id="tempo_resposta_minutos" name="tempo_resposta_minutos" value="{{ old('tempo_resposta_minutos', $engajamento->tempo_resposta_minutos) }}" min="0">
+                                @error('tempo_resposta_minutos')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -83,75 +83,23 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="descricao" class="form-label">Descrição *</label>
-                        <textarea class="form-control @error('descricao') is-invalid @enderror" 
-                                  id="descricao" name="descricao" rows="4" 
-                                  placeholder="Descreva o engajamento, atividades realizadas, impacto gerado...">{{ old('descricao', $engajamento->descricao) }}</textarea>
-                        @error('descricao')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-4">
-                            <div class="mb-3">
-                                <label for="local" class="form-label">Local</label>
-                                <input type="text" class="form-control @error('local') is-invalid @enderror" 
-                                       id="local" name="local" value="{{ old('local', $engajamento->local) }}" 
-                                       placeholder="Endereço, bairro, cidade...">
-                                @error('local')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <div class="mb-3">
-                                <label for="pontuacao" class="form-label">Pontuação (0-100)</label>
-                                <input type="number" class="form-control @error('pontuacao') is-invalid @enderror" 
-                                       id="pontuacao" name="pontuacao" value="{{ old('pontuacao', $engajamento->pontuacao) }}" 
-                                       min="0" max="100">
-                                @error('pontuacao')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <div class="mb-3">
-                                <label for="impacto" class="form-label">Nível de Impacto</label>
-                                <select class="form-select @error('impacto') is-invalid @enderror" id="impacto" name="impacto">
-                                    <option value="">Selecione...</option>
-                                    <option value="baixo" {{ old('impacto', $engajamento->impacto) == 'baixo' ? 'selected' : '' }}>Baixo</option>
-                                    <option value="medio" {{ old('impacto', $engajamento->impacto) == 'medio' ? 'selected' : '' }}>Médio</option>
-                                    <option value="alto" {{ old('impacto', $engajamento->impacto) == 'alto' ? 'selected' : '' }}>Alto</option>
-                                    <option value="muito_alto" {{ old('impacto', $engajamento->impacto) == 'muito_alto' ? 'selected' : '' }}>Muito Alto</option>
-                                </select>
-                                @error('impacto')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="observacoes" class="form-label">Observações</label>
-                        <textarea class="form-control @error('observacoes') is-invalid @enderror" 
-                                  id="observacoes" name="observacoes" rows="3" 
-                                  placeholder="Observações adicionais, feedback, próximos passos...">{{ old('observacoes', $engajamento->observacoes) }}</textarea>
-                        @error('observacoes')
+                        <label for="conteudo" class="form-label">Conteúdo</label>
+                        <textarea class="form-control @error('conteudo') is-invalid @enderror" 
+                                  id="conteudo" name="conteudo" rows="4" 
+                                  placeholder="Conteúdo da interação, comentário, mensagem...">{{ old('conteudo', $engajamento->conteudo) }}</textarea>
+                        @error('conteudo')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
                     <div class="mb-3">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="ativo" name="ativo" value="1" 
-                                   {{ old('ativo', $engajamento->ativo) ? 'checked' : '' }}>
-                            <label class="form-check-label" for="ativo">
-                                Engajamento Ativo
-                            </label>
-                        </div>
+                        <label for="devolutiva" class="form-label">Devolutiva</label>
+                        <textarea class="form-control @error('devolutiva') is-invalid @enderror" 
+                                  id="devolutiva" name="devolutiva" rows="3" 
+                                  placeholder="Resposta, feedback ou devolutiva da interação...">{{ old('devolutiva', $engajamento->devolutiva) }}</textarea>
+                        @error('devolutiva')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="d-flex justify-content-between">
