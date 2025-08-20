@@ -16,6 +16,7 @@ class Processo extends Model
         'descricao',
         'bairro',
         'status',
+        'prioridade',
         'fase',
         'tags',
         'responsavel',
@@ -95,6 +96,40 @@ class Processo extends Model
             'recusado' => 'Recusado',
             'cancelado' => 'Cancelado',
             default => 'Pendente'
+        };
+    }
+
+    // Métodos auxiliares para prioridade
+    public function getPrioridadeLabel(): string
+    {
+        return match($this->prioridade) {
+            'baixa' => 'Baixa',
+            'media' => 'Média',
+            'alta' => 'Alta',
+            'urgente' => 'Urgente',
+            default => 'Média'
+        };
+    }
+
+    public function getPrioridadeColor(): string
+    {
+        return match($this->prioridade) {
+            'baixa' => 'success',
+            'media' => 'info',
+            'alta' => 'warning',
+            'urgente' => 'danger',
+            default => 'info'
+        };
+    }
+
+    public function getPrioridadeIcon(): string
+    {
+        return match($this->prioridade) {
+            'baixa' => 'fas fa-arrow-down',
+            'media' => 'fas fa-minus',
+            'alta' => 'fas fa-arrow-up',
+            'urgente' => 'fas fa-exclamation-triangle',
+            default => 'fas fa-minus'
         };
     }
 

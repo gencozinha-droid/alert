@@ -95,7 +95,7 @@
             position: fixed;
             left: 0;
             top: 0;
-            z-index: 1000;
+            z-index: 1001;
             transition: all 0.3s ease;
             overflow-y: auto;
         }
@@ -723,55 +723,12 @@
             box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
         }
 
-        /* Top navbar styles */
-        .top-navbar {
-            background: var(--navbar-bg);
-            color: var(--navbar-color);
-            padding: 1rem 2rem;
-            border-bottom: 1px solid var(--card-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        /* Toggle button styles */
-        .toggle-sidebar {
-            background: var(--primary-color);
-            border: none;
-            color: white;
-            padding: 0.5rem;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-        }
-
-        .toggle-sidebar:hover {
-            background: var(--primary-hover);
-            transform: scale(1.1);
-        }
-
-        /* User info styles */
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            background: var(--primary-color);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
+        /* Content area styles */
+        .content-area {
+            padding: 1rem;
+            background: var(--body-bg);
+            border-radius: 10px;
+            min-height: calc(100vh - 200px);
         }
 
         /* Sidebar toggle functionality */
@@ -832,8 +789,142 @@
 
         /* Main content adjustments */
         .main-content {
-            margin-left: 280px;
-            transition: margin-left 0.3s ease;
+            grid-area: main;
+            margin: 0;
+            padding: 1rem;
+            background: var(--body-bg);
+            transition: all 0.3s ease;
+        }
+        
+        /* Accessibility navbar adjustments - Integrado com o design ALERT */
+        .accessibility-navbar {
+            position: relative;
+            background: var(--navbar-bg);
+            border-bottom: 1px solid var(--card-border);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: inherit;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            width: 100%;
+            box-sizing: border-box;
+            z-index: 1;
+        }
+        
+        [data-bs-theme="dark"] .accessibility-navbar {
+            background: var(--dark-color);
+            border-bottom-color: var(--card-border);
+            color: var(--light-color);
+        }
+        
+        [data-bs-theme="dark"] .accessibility-navbar .accessibility-label {
+            color: var(--light-color);
+        }
+        
+        [data-bs-theme="dark"] .accessibility-navbar .font-btn {
+            color: var(--danger-color);
+        }
+        
+        [data-bs-theme="dark"] .accessibility-navbar .font-btn:hover {
+            background: rgba(220, 53, 69, 0.2);
+        }
+        
+        /* Layout unificado - navbar + sidebar integrados */
+        .accessibility-navbar {
+            grid-area: navbar;
+        }
+        
+        .sidebar {
+            grid-area: sidebar;
+            position: relative;
+            top: 0 !important;
+            height: auto !important;
+            border-top: none;
+            border-right: 1px solid var(--card-border);
+            z-index: 1001;
+        }
+        
+        /* Container principal com grid layout */
+        .app-container {
+            display: grid;
+            grid-template-areas: 
+                "navbar navbar"
+                "sidebar main";
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: auto 1fr;
+            min-height: 100vh;
+        }
+        
+        /* Garantir que o footer fique no final */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            flex: 1;
+        }
+        
+        /* Footer ocupa toda a largura da tela */
+        .footer {
+            width: 100vw;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            margin-left: -50vw;
+            margin-right: -50vw;
+            box-sizing: border-box;
+            z-index: 1;
+        }
+        
+        /* Garantir que o footer não seja afetado pelo grid da sidebar */
+        .footer-content {
+            width: 100%;
+            max-width: 100%;
+        }
+        
+        /* Main content - agora sem margens fixas */
+        .main-content {
+            grid-area: main;
+            margin: 0;
+            padding: 1rem;
+            background: var(--body-bg);
+        }
+        
+        /* Responsividade para mobile */
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-areas: 
+                    "navbar"
+                    "main";
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100vh;
+                width: 280px;
+                z-index: 1000;
+                background: var(--sidebar-bg);
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.show {
+                display: block;
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin: 0;
+                padding: 1rem;
+            }
         }
 
         .main-content.expanded {
@@ -1020,47 +1111,21 @@
     </style>
 </head>
 <body>
-    @include('components.sidebar')
+    <div class="app-container">
+        @include('components.accessibility-navbar')
+        @include('components.sidebar')
 
-    <!-- Main Content -->
-    <div class="main-content" id="mainContent">
-        <!-- Top Navbar -->
-        <div class="top-navbar">
-            <div class="d-flex align-items-center">
-                <button class="toggle-sidebar me-3" id="toggleSidebar">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <h4 class="mb-0">@yield('page-title', 'Dashboard')</h4>
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Content Area -->
+            <div class="content-area">
+                @yield('content')
             </div>
-            
-            <div class="user-info">
-                <div class="user-avatar">
-                    {{ substr(auth()->user()->name, 0, 1) }}
-                </div>
-                <div>
-                    <div class="fw-bold">{{ auth()->user()->name }}</div>
-                    <small class="text-muted">{{ auth()->user()->email }}</small>
-                    <div class="mt-1">
-                        <span class="badge bg-{{ auth()->user()->getRoleColor() }}">
-                            <i class="{{ auth()->user()->getRoleIcon() }} me-1"></i>
-                            {{ auth()->user()->getRoleLabel() }}
-                        </span>
-                    </div>
-                </div>
-                <form method="POST" action="{{ route('logout') }}" style="display: inline;" id="logoutForm">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Tem certeza que deseja sair do sistema?')">
-                        <i class="fas fa-sign-out-alt"></i>
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Content Area -->
-        <div class="content-area">
-            @yield('content')
         </div>
     </div>
+
+<!-- Footer independente que ocupa toda a largura da tela -->
+@include('components.footer')
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>

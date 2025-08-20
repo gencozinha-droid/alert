@@ -1,12 +1,5 @@
 <!-- Sidebar Component -->
 <div class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-        <div class="logo">
-            <i class="fas fa-shield-alt"></i>
-        </div>
-        <h3 class="nav-text">ALERT</h3>
-    </div>
-    
     <nav class="sidebar-nav">
         <!-- Dashboard -->
         <div class="nav-item">
