@@ -97,10 +97,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('interacoes/timeline', [InteracaoController::class, 'timeline'])->name('interacoes.timeline');
     Route::get('interacoes/relatorio', [InteracaoController::class, 'relatorio'])->name('interacoes.relatorio');
     
-    // Engajamento
-    Route::resource('engajamentos', EngajamentoController::class);
+    // Engajamento - Specific routes MUST come before resource routes
     Route::get('engajamentos/relatorio', [EngajamentoController::class, 'relatorio'])->name('engajamentos.relatorio');
     Route::get('engajamentos/por-apoiador/{apoiador}', [EngajamentoController::class, 'porApoiador'])->name('engajamentos.por-apoiador');
+    Route::resource('engajamentos', EngajamentoController::class);
 
     // Comunicação
     Route::resource('comunicacao', ComunicacaoController::class);
@@ -147,8 +147,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('grupo-acoes/relatorio', [GrupoAcaoController::class, 'relatorio'])->name('grupo-acoes.relatorio');
     
     // Equipe do Gabinete
-    Route::resource('equipe-gabinete', EquipeGabineteController::class);
     Route::get('equipe-gabinete/relatorio', [EquipeGabineteController::class, 'relatorio'])->name('equipe-gabinete.relatorio');
+    Route::resource('equipe-gabinete', EquipeGabineteController::class);
 
     // ROTAS FALTANTES - Adicionando rotas que estão sendo referenciadas no sidebar
     // Projetos de Lei
@@ -280,6 +280,5 @@ Route::middleware(['auth'])->group(function () {
 // Rotas da API para AJAX
 Route::prefix('api')->middleware(['auth'])->group(function () {
     Route::get('dashboard/stats', [DashboardController::class, 'getStats']);
-    Route::get('engajamentos/chart-data', [EngajamentoController::class, 'getChartData']);
     Route::get('reclamacoes/chart-data', [ReclamacaoController::class, 'getChartData']);
 }); 

@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('title', 'Grupos de Ações'); ?>
 
 <?php $__env->startSection('content'); ?>
@@ -183,24 +181,28 @@
                                         </td>
                                         <td>
                                             <div class="btn-group" role="group">
-                                                <a href="<?php echo e(route('grupo-acoes.show', $acao)); ?>" 
-                                                   class="btn btn-sm btn-info" title="Ver">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                                <a href="<?php echo e(route('grupo-acoes.edit', $acao)); ?>" 
-                                                   class="btn btn-sm btn-warning" title="Editar">
-                                                    <i class="fas fa-edit"></i>
-                                                </a>
-                                                <form action="<?php echo e(route('grupo-acoes.destroy', $acao)); ?>" 
-                                                      method="POST" style="display: inline;">
-                                                    <?php echo csrf_field(); ?>
-                                                    <?php echo method_field('DELETE'); ?>
-                                                    <button type="submit" class="btn btn-sm btn-danger" 
-                                                            onclick="return confirm('Tem certeza que deseja excluir esta ação?')"
-                                                            title="Excluir">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
+                                                <?php if($acao && $acao->id): ?>
+                                                    <a href="<?php echo e(route('grupo-acoes.show', $acao)); ?>" 
+                                                       class="btn btn-sm btn-info" title="Ver">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a href="<?php echo e(route('grupo-acoes.edit', $acao)); ?>" 
+                                                       class="btn btn-sm btn-warning" title="Editar">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <form action="<?php echo e(route('grupo-acoes.destroy', $acao)); ?>" 
+                                                          method="POST" style="display: inline;">
+                                                        <?php echo csrf_field(); ?>
+                                                        <?php echo method_field('DELETE'); ?>
+                                                        <button type="submit" class="btn btn-sm btn-danger" 
+                                                                onclick="return confirm('Tem certeza que deseja excluir esta ação?')"
+                                                                title="Excluir">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                <?php else: ?>
+                                                    <span class="text-muted">Ação inválida</span>
+                                                <?php endif; ?>
                                             </div>
                                         </td>
                                     </tr>
@@ -218,10 +220,12 @@
                         </table>
                     </div>
 
-                    <div class="d-flex justify-content-center">
-                        <?php echo e($grupoAcoes->links()); ?>
+                    <?php if(method_exists($grupoAcoes, 'hasPages') && $grupoAcoes->hasPages()): ?>
+                        <div class="d-flex justify-content-center">
+                            <?php echo e($grupoAcoes->links()); ?>
 
-                    </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -275,4 +279,4 @@
 }
 </style>
 <?php $__env->stopSection(); ?> 
-<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\eduar\OneDrive\Área de Trabalho\alert\resources\views/grupo-acoes/index.blade.php ENDPATH**/ ?>
+<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\eduar\OneDrive\Área de Trabalho\Projeto-Alert\resources\views/grupo-acoes/index.blade.php ENDPATH**/ ?>

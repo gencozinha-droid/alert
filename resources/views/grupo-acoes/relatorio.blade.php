@@ -238,9 +238,11 @@
                                         <a href="{{ route('grupo-acoes.show', $acao) }}" class="btn btn-sm btn-outline-primary">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        <a href="{{ route('grupo-acoes.edit', $acao) }}" class="btn btn-sm btn-outline-warning">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
+                                        @if($acao && $acao->id)
+                                            <a href="{{ route('grupo-acoes.edit', $acao) }}" class="btn btn-sm btn-outline-warning">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        @endif
                                     </td>
                                 </tr>
                                 @empty
@@ -252,7 +254,7 @@
                         </table>
                     </div>
 
-                    @if($acoes->hasPages())
+                    @if(method_exists($acoes, 'hasPages') && $acoes->hasPages())
                     <div class="d-flex justify-content-center mt-4">
                         {{ $acoes->links() }}
                     </div>

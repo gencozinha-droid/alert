@@ -16,10 +16,12 @@
                         <i class="fas fa-arrow-left me-1"></i>
                         Voltar
                     </a>
-                    <a href="{{ route('grupo-acoes.edit', $grupoAcao) }}" class="btn btn-primary">
-                        <i class="fas fa-edit me-1"></i>
-                        Editar
-                    </a>
+                    @if($grupoAcao && $grupoAcao->id)
+                        <a href="{{ route('grupo-acoes.edit', $grupoAcao) }}" class="btn btn-primary">
+                            <i class="fas fa-edit me-1"></i>
+                            Editar
+                        </a>
+                    @endif
                 </div>
             </div>
 

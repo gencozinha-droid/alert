@@ -43,9 +43,12 @@
                     <div class="user-email"><?php echo e(auth()->user()->email ?? 'usuario@exemplo.com'); ?></div>
                     <div class="user-role">
                         <span class="role-badge">
-                            <i class="fas fa-user-tie"></i>
-                            <?php echo e(auth()->user()->cargo ?? 'Usuário'); ?>
+                            <i class="<?php echo e(auth()->user()->getRoleIcon()); ?>"></i>
+                            <?php echo e(auth()->user()->getRoleLabel()); ?>
 
+                            <?php if(auth()->user()->cargo): ?>
+                                <span class="funcao-specific"> - <?php echo e(auth()->user()->cargo); ?></span>
+                            <?php endif; ?>
                         </span>
                     </div>
                     <div class="user-name"><?php echo e(auth()->user()->name ?? 'Nome do Usuário'); ?></div>
@@ -270,6 +273,12 @@
     gap: 0.6rem;
     white-space: nowrap;
     flex-shrink: 0;
+}
+
+.funcao-specific {
+    font-size: 0.8rem;
+    opacity: 0.9;
+    font-weight: 500;
 }
 
 .user-name {

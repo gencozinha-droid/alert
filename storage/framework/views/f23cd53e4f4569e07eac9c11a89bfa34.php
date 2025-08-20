@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('title', 'Base de Dados de Leis'); ?>
 
 <?php $__env->startSection('content'); ?>

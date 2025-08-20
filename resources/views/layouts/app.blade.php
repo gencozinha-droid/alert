@@ -13,6 +13,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     
     <style>
         /* Variáveis CSS para temas */
@@ -838,12 +839,15 @@
         
         .sidebar {
             grid-area: sidebar;
-            position: relative;
-            top: 0 !important;
-            height: auto !important;
+            position: fixed;
+            top: 70px;
+            left: 0;
+            height: calc(100vh - 70px);
+            width: 280px;
             border-top: none;
             border-right: 1px solid var(--card-border);
             z-index: 1001;
+            overflow-y: auto;
         }
         
         /* Container principal com grid layout */
@@ -889,9 +893,31 @@
         /* Main content - agora sem margens fixas */
         .main-content {
             grid-area: main;
-            margin: 0;
+            margin-left: 280px;
             padding: 1rem;
             background: var(--body-bg);
+            min-height: calc(100vh - 70px);
+            max-width: 1400px;
+            margin-right: auto;
+        }
+        
+        /* Content area com largura máxima e centralização */
+        .content-area {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        /* Sobrescrever containers do Bootstrap para ficarem dentro do canvas */
+        .main-content .container-fluid {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        .main-content .container {
+            max-width: 1200px;
+            margin: 0 auto;
         }
         
         /* Responsividade para mobile */
@@ -922,13 +948,46 @@
             }
             
             .main-content {
-                margin: 0;
+                margin-left: 0;
                 padding: 1rem;
+                max-width: 100%;
+            }
+            
+            .content-area {
+                max-width: 100%;
+                padding: 0 0.5rem;
+            }
+            
+            .main-content .container-fluid,
+            .main-content .container {
+                max-width: 100%;
+                padding: 0 0.5rem;
             }
         }
 
         .main-content.expanded {
             margin-left: 70px;
+        }
+        
+        /* Ajuste para sidebar colapsada */
+        .sidebar.collapsed + .main-content {
+            margin-left: 70px;
+        }
+        
+        /* Ajuste para telas muito grandes */
+        @media (min-width: 1600px) {
+            .main-content {
+                max-width: 1600px;
+            }
+            
+            .content-area {
+                max-width: 1400px;
+            }
+            
+            .main-content .container-fluid,
+            .main-content .container {
+                max-width: 1400px;
+            }
         }
 
         /* Toggle de tema */

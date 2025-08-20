@@ -1,4 +1,4 @@
-@extends('layouts.app')
+s@extends('layouts.app')
 
 @section('title', 'Engajamentos - ALERT')
 @section('page-title', 'Engajamentos')
@@ -121,8 +121,12 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <small>{{ $engajamento->data_interacao->format('d/m/Y') }}</small>
-                                        <br><small class="text-muted">{{ $engajamento->data_interacao->format('H:i') }}</small>
+                                        @if($engajamento->data_interacao)
+                                            <small>{{ $engajamento->data_interacao->format('d/m/Y') }}</small>
+                                            <br><small class="text-muted">{{ $engajamento->data_interacao->format('H:i') }}</small>
+                                        @else
+                                            <small class="text-muted">Data não informada</small>
+                                        @endif
                                     </td>
                                     <td>
                                         <span class="badge bg-{{ $engajamento->sentimento == 'Positivo' ? 'success' : ($engajamento->sentimento == 'Negativo' ? 'danger' : 'secondary') }}">
@@ -165,7 +169,7 @@
                     </table>
                 </div>
 
-                @if($engajamentos->hasPages())
+                @if(method_exists($engajamentos, 'hasPages') && $engajamentos->hasPages())
                     <div class="d-flex justify-content-center mt-4">
                         {{ $engajamentos->links() }}
                     </div>

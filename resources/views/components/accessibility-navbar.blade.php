@@ -43,8 +43,11 @@
                     <div class="user-email">{{ auth()->user()->email ?? 'usuario@exemplo.com' }}</div>
                     <div class="user-role">
                         <span class="role-badge">
-                            <i class="fas fa-user-tie"></i>
-                            {{ auth()->user()->cargo ?? 'Usuário' }}
+                            <i class="{{ auth()->user()->getRoleIcon() }}"></i>
+                            {{ auth()->user()->getRoleLabel() }}
+                            @if(auth()->user()->cargo)
+                                <span class="funcao-specific"> - {{ auth()->user()->cargo }}</span>
+                            @endif
                         </span>
                     </div>
                     <div class="user-name">{{ auth()->user()->name ?? 'Nome do Usuário' }}</div>
@@ -269,6 +272,12 @@
     gap: 0.6rem;
     white-space: nowrap;
     flex-shrink: 0;
+}
+
+.funcao-specific {
+    font-size: 0.8rem;
+    opacity: 0.9;
+    font-weight: 500;
 }
 
 .user-name {

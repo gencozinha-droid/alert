@@ -63,7 +63,7 @@
                                 <label for="data_interacao" class="form-label">Data da Interação *</label>
                                 <input type="date" class="form-control @error('data_interacao') is-invalid @enderror" 
                                        id="data_interacao" name="data_interacao" 
-                                       value="{{ old('data_interacao', $engajamento->data_interacao->format('Y-m-d')) }}" required>
+                                       value="{{ old('data_interacao', $engajamento->data_interacao ? $engajamento->data_interacao->format('Y-m-d') : now()->format('Y-m-d')) }}" required>
                                 @error('data_interacao')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

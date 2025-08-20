@@ -180,24 +180,28 @@
                                         </td>
                                         <td>
                                             <div class="btn-group" role="group">
-                                                <a href="{{ route('grupo-acoes.show', $acao) }}" 
-                                                   class="btn btn-sm btn-info" title="Ver">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                                <a href="{{ route('grupo-acoes.edit', $acao) }}" 
-                                                   class="btn btn-sm btn-warning" title="Editar">
-                                                    <i class="fas fa-edit"></i>
-                                                </a>
-                                                <form action="{{ route('grupo-acoes.destroy', $acao) }}" 
-                                                      method="POST" style="display: inline;">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger" 
-                                                            onclick="return confirm('Tem certeza que deseja excluir esta ação?')"
-                                                            title="Excluir">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
+                                                @if($acao && $acao->id)
+                                                    <a href="{{ route('grupo-acoes.show', $acao) }}" 
+                                                       class="btn btn-sm btn-info" title="Ver">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a href="{{ route('grupo-acoes.edit', $acao) }}" 
+                                                       class="btn btn-sm btn-warning" title="Editar">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <form action="{{ route('grupo-acoes.destroy', $acao) }}" 
+                                                          method="POST" style="display: inline;">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-sm btn-danger" 
+                                                                onclick="return confirm('Tem certeza que deseja excluir esta ação?')"
+                                                                title="Excluir">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    <span class="text-muted">Ação inválida</span>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
@@ -215,9 +219,11 @@
                         </table>
                     </div>
 
-                    <div class="d-flex justify-content-center">
-                        {{ $grupoAcoes->links() }}
-                    </div>
+                    @if(method_exists($grupoAcoes, 'hasPages') && $grupoAcoes->hasPages())
+                        <div class="d-flex justify-content-center">
+                            {{ $grupoAcoes->links() }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

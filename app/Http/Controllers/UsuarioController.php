@@ -35,7 +35,8 @@ class UsuarioController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
-            'funcao' => 'nullable|string|max:255',
+            'role' => 'required|in:vereador,assessor,coordenador',
+            'cargo' => 'nullable|string|max:255',
             'ativo' => 'boolean',
         ]);
 
@@ -43,7 +44,8 @@ class UsuarioController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'funcao' => $request->funcao,
+            'role' => $request->role,
+            'cargo' => $request->cargo,
             'ativo' => $request->has('ativo'),
         ]);
 
@@ -76,14 +78,16 @@ class UsuarioController extends Controller
             'name' => 'required|string|max:255',
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($usuario->id)],
             'password' => 'nullable|string|min:8|confirmed',
-            'funcao' => 'nullable|string|max:255',
+            'role' => 'required|in:vereador,assessor,coordenador',
+            'cargo' => 'nullable|string|max:255',
             'ativo' => 'boolean',
         ]);
 
         $data = [
             'name' => $request->name,
             'email' => $request->email,
-            'funcao' => $request->funcao,
+            'role' => $request->role,
+            'cargo' => $request->cargo,
             'ativo' => $request->has('ativo'),
         ];
 

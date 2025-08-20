@@ -81,6 +81,8 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
+
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
     .sidebar {

@@ -168,7 +168,7 @@ class TerritorioController extends Controller
                 'bairro' => $bairro->nome,
                 'apoiadores' => $totalApoiadores,
                 'taxa_engajamento' => $taxaEngajamento,
-                'ultima_interacao' => $ultimaInteracao ? $ultimaInteracao->data_interacao->format('d/m/Y') : null,
+                'ultima_interacao' => $ultimaInteracao && $ultimaInteracao->data_interacao ? $ultimaInteracao->data_interacao->format('d/m/Y') : null,
                 'status' => $apoiadores->where('ativo', true)->count() > 0 ? 'ativo' : 'inativo',
             ];
         }

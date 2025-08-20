@@ -81,10 +81,10 @@
                             
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="funcao" class="form-label">Cargo/Função Específica</label>
-                                    <input type="text" class="form-control @error('funcao') is-invalid @enderror" 
-                                           id="funcao" name="funcao" value="{{ old('funcao') }}">
-                                    @error('funcao')
+                                    <label for="cargo" class="form-label">Cargo/Função Específica</label>
+                                    <input type="text" class="form-control @error('cargo') is-invalid @enderror" 
+                                           id="cargo" name="cargo" value="{{ old('cargo') }}">
+                                    @error('cargo')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>

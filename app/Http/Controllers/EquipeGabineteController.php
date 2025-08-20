@@ -22,11 +22,11 @@ class EquipeGabineteController extends Controller
             $query->where('status', $status);
         }
         
-        $equipe = $query->latest()->paginate(20);
+        $membros = $query->latest()->paginate(20);
         
         $funcoes = EquipeGabinete::distinct()->pluck('funcao')->filter()->values();
         
-        return view('equipe-gabinete.index', compact('equipe', 'funcoes', 'funcao', 'status'));
+        return view('equipe-gabinete.index', compact('membros', 'funcoes', 'funcao', 'status'));
     }
 
     public function create()
@@ -90,17 +90,17 @@ class EquipeGabineteController extends Controller
 
     public function relatorio()
     {
-        $equipe = EquipeGabinete::all();
+        $membros = EquipeGabinete::all();
         
         $estatisticas = [
-            'total' => $equipe->count(),
-            'ativos' => $equipe->where('status', 'ativo')->count(),
-            'inativos' => $equipe->where('status', 'inativo')->count(),
-            'demitidos' => $equipe->where('status', 'demitido')->count(),
-            'total_salarios' => $equipe->where('status', 'ativo')->sum('salario')
+            'total' => $membros->count(),
+            'ativos' => $membros->where('status', 'ativo')->count(),
+            'inativos' => $membros->where('status', 'inativo')->count(),
+            'demitidos' => $membros->where('status', 'demitido')->count(),
+            'total_salarios' => $membros->where('status', 'ativo')->sum('salario')
         ];
         
-        $porFuncao = $equipe->groupBy('funcao')->map(function ($grupo) {
+        $porFuncao = $membros->groupBy('funcao')->map(function ($grupo) {
             return [
                 'total' => $grupo->count(),
                 'ativos' => $grupo->where('status', 'ativo')->count(),
@@ -108,6 +108,6 @@ class EquipeGabineteController extends Controller
             ];
         });
         
-        return view('equipe-gabinete.relatorio', compact('equipe', 'estatisticas', 'porFuncao'));
+        return view('equipe-gabinete.relatorio', compact('membros', 'estatisticas', 'porFuncao'));
     }
 } 

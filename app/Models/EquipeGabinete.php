@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class EquipeGabinete extends Model
 {
     use HasFactory;
+    
+    protected $table = 'equipe_gabinete';
 
     protected $fillable = [
         'nome',

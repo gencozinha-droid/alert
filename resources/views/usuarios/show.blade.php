@@ -46,7 +46,7 @@
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Cargo/Função Específica:</label>
-                                <p class="form-control-plaintext">{{ $usuario->funcao ?? 'Não informado' }}</p>
+                                <p class="form-control-plaintext">{{ $usuario->cargo ?? 'Não informado' }}</p>
                             </div>
                         </div>
                     </div>

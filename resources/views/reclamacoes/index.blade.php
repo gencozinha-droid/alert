@@ -191,7 +191,7 @@
                     </table>
                 </div>
 
-                @if($reclamacoes->hasPages())
+                @if(method_exists($reclamacoes, 'hasPages') && $reclamacoes->hasPages())
                     <div class="d-flex justify-content-center mt-4">
                         {{ $reclamacoes->links() }}
                     </div>

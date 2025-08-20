@@ -114,7 +114,7 @@
                     </table>
                 </div>
 
-                @if($apoiadores->hasPages())
+                @if(method_exists($apoiadores, 'hasPages') && $apoiadores->hasPages())
                     <div class="d-flex justify-content-center mt-4">
                         {{ $apoiadores->links() }}
                     </div>

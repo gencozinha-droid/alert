@@ -54,7 +54,13 @@
                                     </tr>
                                     <tr>
                                         <td><strong>Data:</strong></td>
-                                        <td>{{ $engajamento->data_interacao->format('d/m/Y H:i') }}</td>
+                                        <td>
+                                            @if($engajamento->data_interacao)
+                                                {{ $engajamento->data_interacao->format('d/m/Y H:i') }}
+                                            @else
+                                                <span class="text-muted">Data não informada</span>
+                                            @endif
+                                        </td>
                                     </tr>
                                     <tr>
                                         <td><strong>Rede Social:</strong></td>
@@ -209,7 +215,13 @@
                             <tbody>
                                 @foreach($engajamentosRelacionados->take(5) as $relacionado)
                                 <tr>
-                                    <td>{{ $relacionado->data_interacao->format('d/m/Y') }}</td>
+                                    <td>
+                                        @if($relacionado->data_interacao)
+                                            {{ $relacionado->data_interacao->format('d/m/Y') }}
+                                        @else
+                                            <span class="text-muted">Data não informada</span>
+                                        @endif
+                                    </td>
                                     <td>
                                         @switch($relacionado->tipo_interacao)
                                             @case('voluntario')
