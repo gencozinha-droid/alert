@@ -1077,53 +1077,6 @@ canvas.chart-inst { filter: none !important; }
                 </div>
             </x-card>
 
-            {{-- Resumo do Sistema --}}
-            <x-card class="mt-4" style="border-left: 4px solid #5E7C8D;">
-                <x-slot:header>
-                    <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
-                        <i class="fas fa-chart-line text-alert-primary"></i>
-                        Resumo do Sistema
-                    </h3>
-                </x-slot:header>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <h6 class="mb-3 font-semibold text-gray-800">Funcionalidades Disponíveis:</h6>
-                        <ul class="space-y-2">
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-600"></i>Gestão de Apoiadores</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-600"></i>Controle de Reclamações</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-600"></i>Kanban (Tarefas & Demandas)</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-600"></i>Gestão de Obras</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-600"></i>Relatórios e Estatísticas</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h6 class="mb-3 font-semibold text-gray-800">Informações do Usuário:</h6>
-                        <ul class="space-y-1 text-gray-700">
-                            @auth
-                                <li><strong>Nome:</strong> {{ auth()->user()->name }}</li>
-                                <li><strong>Email:</strong> {{ auth()->user()->email }}</li>
-                                <li><strong>Último Acesso:</strong> {{ auth()->user()->updated_at->format('d/m/Y H:i') }}</li>
-                            @else
-                                <li><strong>Visitante</strong> — Navegação livre (sem login)</li>
-                            @endauth
-                        </ul>
-
-                        <h6 class="mt-4 mb-3 font-semibold text-gray-800">Alertas Importantes:</h6>
-                        <ul class="space-y-2">
-                            @if(($impedimentosAtivos ?? 0) > 0)
-                                <li class="flex items-center gap-2"><i class="fas fa-exclamation-triangle text-red-600"></i>{{ $impedimentosAtivos }} impedimentos ativos</li>
-                            @endif
-                            @if(($obrasPausadas ?? 0) > 0)
-                                <li class="flex items-center gap-2"><i class="fas fa-pause-circle text-amber-500"></i>{{ $obrasPausadas }} obras pausadas</li>
-                            @endif
-                            @if(($reclamacoesAbertas ?? 0) > 10)
-                                <li class="flex items-center gap-2"><i class="fas fa-exclamation-triangle text-amber-500"></i>Muitas reclamações em aberto</li>
-                            @endif
-                        </ul>
-                    </div>
-                </div>
-            </x-card>
         </div>
     </div>
 </div>
