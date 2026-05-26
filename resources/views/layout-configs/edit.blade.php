@@ -5,13 +5,13 @@
 @section('content')
 <div class="mx-auto max-w-7xl p-4" x-data="{ section: location.hash?.slice(1) || 'footer' }">
     <x-page-header
-        title="Área Administrativa"
+        title="Layout do Sistema"
         subtitle="Edite footer, contato, links e redes sociais do layout"
-        icon="sliders-h"
+        icon="palette"
     >
         <x-slot:actions>
-            <x-button href="{{ route('layout-configs.index') }}" variant="secondary">
-                <i class="fas fa-list"></i> Ver resumo
+            <x-button href="{{ route('admin.index') }}" variant="secondary">
+                <i class="fas fa-arrow-left"></i> Área Administrativa
             </x-button>
         </x-slot:actions>
     </x-page-header>
@@ -174,8 +174,8 @@
                 </div>
 
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-2">
-                    <x-button href="{{ route('layout-configs.index') }}" variant="secondary">
-                        <i class="fas fa-arrow-left"></i> Voltar ao resumo
+                    <x-button href="{{ route('admin.index') }}" variant="secondary">
+                        <i class="fas fa-arrow-left"></i> Voltar à Área Administrativa
                     </x-button>
                     <x-button type="submit" variant="primary" size="lg">
                         <i class="fas fa-save"></i> Salvar alterações

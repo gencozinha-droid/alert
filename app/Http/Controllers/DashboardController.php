@@ -25,7 +25,7 @@ class DashboardController extends Controller
         if ($user->isVereador()) {
             return $this->dashboardVereador();
         } elseif ($user->isAssessor()) {
-            return $this->dashboardAssessor();
+            return $this->dashboardDefault();
         } elseif ($user->isCoordenador()) {
             return $this->dashboardCoordenador();
         } else {
@@ -82,7 +82,7 @@ class DashboardController extends Controller
         ));
     }
 
-    private function dashboardAssessor()
+    public function assessor()
     {
         // Visão de tarefas e comunicação
         $estatisticas = [

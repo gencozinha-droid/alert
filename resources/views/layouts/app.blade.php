@@ -10,7 +10,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body
-    class="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100"
+    class="min-h-screen"
+    style="background-color: #F4F1EC; color: #4A4744;"
     x-data="{ sidebarOpen: window.innerWidth >= 1024 }"
     @toggle-sidebar.window="sidebarOpen = !sidebarOpen"
 >

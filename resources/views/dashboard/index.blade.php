@@ -4,6 +4,207 @@
 @section('page-title', 'Dashboard')
 
 @section('content')
+<style>
+/* ══════════════════════════════════════════════════════
+   OVERRIDE GLOBAL INSTITUCIONAL — Dashboard
+   Converte todos os blocos dark para visual govtech premium
+══════════════════════════════════════════════════════ */
+
+/* Painéis dos blocos (ar, ec, gim, gi) */
+#ar-block .ar-panel,
+#ec-block .ec-panel,
+#gim-block .gim-panel,
+#gi-block .gi-panel {
+    background: rgba(255,255,255,0.72) !important;
+    border: 1px solid rgba(255,255,255,0.55) !important;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+}
+#ar-block .ar-panel::before,
+#ar-block .ar-panel::after,
+#ec-block .ec-panel::before,
+#ec-block .ec-panel::after,
+#gim-block .gim-panel::before,
+#gim-block .gim-panel::after,
+#gi-block .gi-panel::before,
+#gi-block .gi-panel::after {
+    display: none !important;
+}
+
+/* Divisores laterais */
+#ar-block .ar-side-right,
+#ec-block .ec-side-right {
+    border-top: 1px solid rgba(0,0,0,0.07) !important;
+}
+@media (min-width: 1024px) {
+    #ar-block .ar-side-right,
+    #ec-block .ec-side-right {
+        border-top: none !important;
+        border-left: 1px solid rgba(0,0,0,0.07) !important;
+    }
+}
+
+/* Headers dos blocos */
+#ar-block .ar-header,
+#ec-block .ec-header,
+#gim-block .gim-header,
+#gi-block .gi-header {
+    border-bottom: 1px solid rgba(0,0,0,0.08) !important;
+}
+#ar-block .ar-header-title,
+#ec-block .ec-header-title,
+#gim-block .gim-header-title,
+#gi-block .gi-header-title {
+    color: #4A4744 !important;
+    text-shadow: none !important;
+}
+#ar-block .ar-header-line,
+#ec-block .ec-header-line,
+#gim-block .gim-header-line,
+#gi-block .gi-header-line {
+    background: linear-gradient(90deg, rgba(94,124,141,0.25), transparent) !important;
+}
+#ar-block .ar-header-icon,
+#ec-block .ec-header-icon,
+#gim-block .gim-header-icon,
+#gi-block .gi-header-icon {
+    background: rgba(94,124,141,0.14) !important;
+    border: 1px solid rgba(94,124,141,0.22) !important;
+}
+#ar-block .ar-header-icon i,
+#ec-block .ec-header-icon i,
+#gim-block .gim-header-icon i,
+#gi-block .gi-header-icon i {
+    color: #5E7C8D !important;
+}
+#ar-block .ar-nav-btn,
+#ec-block .ec-nav-btn,
+#gim-block .gim-nav-btn {
+    background: rgba(94,124,141,0.08) !important;
+    border: 1px solid rgba(94,124,141,0.18) !important;
+    color: #6A7D8F !important;
+}
+#ar-block .ar-nav-btn:hover,
+#ec-block .ec-nav-btn:hover,
+#gim-block .gim-nav-btn:hover {
+    background: rgba(94,124,141,0.18) !important;
+    color: #3d6070 !important;
+    border-color: rgba(94,124,141,0.3) !important;
+}
+
+/* Cards de atividades */
+#ar-block .ar-card {
+    background: rgba(244,241,236,0.65) !important;
+    border: 1px solid rgba(0,0,0,0.07) !important;
+}
+#ar-block .ar-card:hover {
+    background: rgba(255,255,255,0.85) !important;
+    border-color: rgba(94,124,141,0.22) !important;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.07) !important;
+}
+#ar-block .ar-img-farm {
+    background: linear-gradient(135deg, rgba(126,159,139,0.4), rgba(90,125,100,0.5)) !important;
+    background-color: #c5d9cd !important;
+}
+#ar-block .ar-img-meeting {
+    background: linear-gradient(135deg, rgba(94,124,141,0.4), rgba(77,105,119,0.5)) !important;
+    background-color: #c0cdd5 !important;
+}
+#ar-block .ar-card-img-overlay {
+    background: linear-gradient(to bottom, transparent 40%, rgba(236,231,225,0.75) 100%) !important;
+}
+#ar-block .ar-card-img-icon { opacity: .55 !important; }
+#ar-block .ar-card-title { color: #3A3735 !important; }
+#ar-block .ar-card-desc { color: #7A7269 !important; }
+#ar-block .ar-card-meta { color: #8A8178 !important; }
+#ar-block .ar-card-badge {
+    background: rgba(94,124,141,0.18) !important;
+    color: #3d6070 !important;
+    border: 1px solid rgba(94,124,141,0.25) !important;
+}
+
+/* Donut */
+#ar-block .ar-donut-value,
+#ec-block .ec-donut-value { color: #3A3735 !important; text-shadow: none !important; }
+#ar-block .ar-donut-label,
+#ec-block .ec-donut-label { color: #7A7269 !important; }
+#ar-block svg circle[stroke="rgba(255,255,255,.05)"] { stroke: rgba(0,0,0,.08) !important; }
+#ar-block svg circle[stroke="rgba(255,255,255,.16)"] { stroke: rgba(0,0,0,.12) !important; }
+#ar-block svg circle[stroke="#0088ff"] { stroke: #7A97A8 !important; filter: none !important; }
+#ar-block svg circle[stroke="#00c878"] { stroke: #7E9F8B !important; }
+#ar-block svg circle[stroke="#ffa726"] { stroke: #C89A62 !important; }
+
+/* Legenda */
+#ar-block .ar-legend-text { color: #5B5752 !important; }
+#ar-block .ar-legend-pct  { color: #8A8178 !important; }
+
+/* Quick stats bar */
+#ar-block .ar-stats-bar {
+    background: rgba(244,241,236,0.65) !important;
+    border: 1px solid rgba(0,0,0,0.07) !important;
+}
+#ar-block .ar-stat-label { color: #8A8178 !important; }
+#ar-block .ar-stat-value[style*="0088ff"] { color: #7A97A8 !important; }
+#ar-block .ar-stat-value[style*="00c878"] { color: #7E9F8B !important; }
+#ar-block .ar-stat-value[style*="ffa726"] { color: #C89A62 !important; }
+#ar-block [style*="rgba(255,255,255,.07)"] { background: rgba(0,0,0,0.07) !important; }
+
+/* ── EC BLOCK (Engajamento + Calendário) ── */
+#ec-block .ec-stat-card,
+#gim-block .gim-stat-card {
+    background: rgba(244,241,236,0.65) !important;
+    border: 1px solid rgba(0,0,0,0.07) !important;
+}
+#ec-block .ec-stat-value,
+#gim-block .gim-stat-value { color: #3A3735 !important; text-shadow: none !important; }
+#ec-block .ec-stat-label,
+#gim-block .gim-stat-label { color: #7A7269 !important; }
+
+/* Calendário */
+#ec-block .ec-cal-day { color: #4A4744 !important; }
+#ec-block .ec-cal-head { color: #7A7269 !important; }
+#ec-block .ec-cal-today {
+    background: #7A97A8 !important;
+    color: #fff !important;
+}
+#ec-block .ec-cal-has-event { background: rgba(94,124,141,0.14) !important; }
+#ec-block .ec-cal-grid { border-color: rgba(0,0,0,0.07) !important; }
+#ec-block .ec-event-dot { box-shadow: none !important; }
+
+/* Barras de progresso */
+#ar-block [class*="bg-green-600"],
+#ec-block [class*="bg-green-600"],
+#gim-block [class*="bg-green-600"],
+#gi-block [class*="bg-green-600"] {
+    background: linear-gradient(90deg, #7E9F8B, #8EAF9A) !important;
+    box-shadow: none !important;
+}
+
+/* Textos gerais remanescentes */
+#ar-block [style*="rgba(255,255,255,."],
+#ec-block [style*="rgba(255,255,255,."],
+#gim-block [style*="rgba(255,255,255,."],
+#gi-block [style*="rgba(255,255,255,."] {
+    color: #5B5752;
+}
+
+/* Itens de lista / rows */
+#ec-block .ec-list-item,
+#gim-block .gim-list-item,
+#gi-block .gi-list-item {
+    border-bottom: 1px solid rgba(0,0,0,0.06) !important;
+}
+#ec-block .ec-list-item:hover,
+#gim-block .gim-list-item:hover,
+#gi-block .gi-list-item:hover {
+    background: rgba(94,124,141,0.06) !important;
+}
+
+/* Gráficos de barras e linhas — paleta institucional */
+.chartjs-render-monitor canvas,
+canvas.chart-inst { filter: none !important; }
+</style>
 
 {{-- ═══════════════════════════════════════════════════════
      HERO BANNER + METRIC CARDS
@@ -13,7 +214,8 @@
 
 <style>
 /* ══════════════════════════════════════════════════════
-   HERO BANNER — #hero-block (CSS isolado)
+   HERO BANNER INSTITUCIONAL — #hero-block
+   Govtech Premium — Clean Futurista
 ══════════════════════════════════════════════════════ */
 
 /* ── HERO SECTION ── */
@@ -21,26 +223,24 @@
     position: relative;
     overflow: hidden;
     padding: 2.5rem 2rem 2.25rem;
-    background: linear-gradient(160deg, #050f22 0%, #08162e 45%, #0b2040 75%, #050f22 100%);
+    background: linear-gradient(160deg, #F7F3EE 0%, #F0EAE2 45%, #EBE4DB 75%, #F4F0EA 100%);
 }
-/* Glows radiais de luz */
 #hero-block .hb-hero::before {
     content: '';
     position: absolute; inset: 0;
     background:
-        radial-gradient(ellipse 58% 80% at 8%  50%, rgba(0,140,255,.13) 0%, transparent 60%),
-        radial-gradient(ellipse 38% 55% at 88% 18%, rgba(0,80,200,.09)  0%, transparent 55%),
-        radial-gradient(ellipse 28% 45% at 65% 85%, rgba(0,50,130,.07)  0%, transparent 55%);
+        radial-gradient(ellipse 60% 80% at 8%  50%, rgba(94,124,141,.07) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 55% at 90% 15%, rgba(126,159,139,.05) 0%, transparent 55%),
+        radial-gradient(ellipse 30% 45% at 65% 88%, rgba(200,154,98,.04)  0%, transparent 55%);
     pointer-events: none;
 }
-/* Grid tecnológico */
 #hero-block .hb-hero::after {
     content: '';
     position: absolute; inset: 0;
     background-image:
-        linear-gradient(rgba(0,180,255,.033) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,180,255,.033) 1px, transparent 1px);
-    background-size: 44px 44px;
+        linear-gradient(rgba(94,124,141,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(94,124,141,.025) 1px, transparent 1px);
+    background-size: 48px 48px;
     pointer-events: none;
 }
 
@@ -68,60 +268,59 @@
 }
 #hero-block .hb-badge {
     display: inline-flex; align-items: center; gap: .35rem;
-    padding: .22rem .75rem; border-radius: 20px;
+    padding: .25rem .8rem; border-radius: 20px;
     font-size: .72rem; font-weight: 600;
 }
 
 /* ── NOME / TEXTO ── */
 #hero-block .hb-name {
-    font-size: clamp(2rem, 4vw, 3rem);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
     font-weight: 900;
-    color: #fff;
+    color: #3A3735;
     letter-spacing: -.03em;
     line-height: 1;
     margin-bottom: .5rem;
-    text-shadow: 0 2px 30px rgba(0,100,255,.25);
 }
 #hero-block .hb-subtitle {
-    font-size: 1.05rem; font-weight: 600;
-    color: #00d4ff;
+    font-size: 1rem; font-weight: 600;
+    color: #5E7C8D;
     margin-bottom: .3rem;
-    text-shadow: 0 0 20px rgba(0,212,255,.4);
 }
 #hero-block .hb-desc {
     font-size: .875rem;
-    color: rgba(255,255,255,.4);
+    color: #7A7269;
     margin-bottom: 2rem;
 }
 
 /* ── BOTÕES ── */
 #hero-block .hb-btn-primary {
     display: inline-flex; align-items: center; gap: .5rem;
-    padding: .75rem 1.6rem; border-radius: 30px;
+    padding: .75rem 1.6rem; border-radius: 10px;
     font-size: .875rem; font-weight: 700;
     color: #fff; text-decoration: none; border: none; cursor: pointer;
-    background: linear-gradient(135deg, #0055cc, #0099dd);
-    box-shadow: 0 4px 22px rgba(0,100,220,.42);
+    background: linear-gradient(135deg, #5E7C8D, #4D6977);
+    box-shadow: 0 4px 16px rgba(94,124,141,.32);
     transition: transform .2s, box-shadow .2s, filter .2s;
 }
 #hero-block .hb-btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(0,100,220,.55);
-    filter: brightness(1.08); color: #fff;
+    box-shadow: 0 8px 24px rgba(94,124,141,.42);
+    filter: brightness(1.06); color: #fff;
 }
 #hero-block .hb-btn-ghost {
     display: inline-flex; align-items: center; gap: .5rem;
-    padding: .75rem 1.6rem; border-radius: 30px;
+    padding: .75rem 1.6rem; border-radius: 10px;
     font-size: .875rem; font-weight: 700;
-    color: rgba(255,255,255,.85); text-decoration: none; cursor: pointer;
-    background: rgba(255,255,255,.07);
-    border: 1px solid rgba(255,255,255,.15);
+    color: #5B5752; text-decoration: none; cursor: pointer;
+    background: rgba(255,255,255,.65);
+    border: 1px solid rgba(0,0,0,.10);
     transition: background .2s, border-color .2s, transform .2s, color .2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
 }
 #hero-block .hb-btn-ghost:hover {
-    background: rgba(255,255,255,.12);
-    border-color: rgba(0,180,255,.3);
-    color: #fff; transform: translateY(-2px);
+    background: rgba(255,255,255,.88);
+    border-color: rgba(94,124,141,.25);
+    color: #3A3735; transform: translateY(-2px);
 }
 
 /* ── IMAGEM LATERAL ── */
@@ -130,18 +329,18 @@
 }
 #hero-block .hb-photo-glow {
     position: absolute; inset: 0;
-    background: radial-gradient(ellipse, rgba(0,130,255,.2) 0%, transparent 68%);
-    filter: blur(22px);
+    background: radial-gradient(ellipse, rgba(94,124,141,.15) 0%, transparent 68%);
+    filter: blur(20px);
     transform: scale(1.4); border-radius: 50%;
 }
 #hero-block .hb-photo-frame {
     position: relative;
     width: 230px; height: 275px;
     border-radius: 20px; overflow: hidden;
-    background: linear-gradient(145deg, rgba(0,70,180,.35), rgba(0,30,90,.55));
-    border: 1px solid rgba(0,180,255,.22);
+    background: linear-gradient(145deg, rgba(255,255,255,.55), rgba(236,231,225,.7));
+    border: 1px solid rgba(255,255,255,.7);
+    box-shadow: 0 8px 28px rgba(0,0,0,.08);
 }
-/* Cantos decorativos */
 #hero-block .hb-corner {
     position: absolute;
     width: 20px; height: 20px;
@@ -149,11 +348,10 @@
     border-color: transparent;
     border-radius: 4px;
 }
-#hero-block .hb-corner-tl { top:0; left:0;  border-top-color:rgba(0,212,255,.6); border-left-color:rgba(0,212,255,.6); border-radius:14px 0 0 0; }
-#hero-block .hb-corner-tr { top:0; right:0; border-top-color:rgba(0,212,255,.6); border-right-color:rgba(0,212,255,.6); border-radius:0 14px 0 0; }
-#hero-block .hb-corner-bl { bottom:0; left:0;  border-bottom-color:rgba(0,212,255,.6); border-left-color:rgba(0,212,255,.6); border-radius:0 0 0 14px; }
-#hero-block .hb-corner-br { bottom:0; right:0; border-bottom-color:rgba(0,212,255,.6); border-right-color:rgba(0,212,255,.6); border-radius:0 0 14px 0; }
-/* Placeholder interno */
+#hero-block .hb-corner-tl { top:0; left:0;  border-top-color:rgba(94,124,141,.4); border-left-color:rgba(94,124,141,.4); border-radius:14px 0 0 0; }
+#hero-block .hb-corner-tr { top:0; right:0; border-top-color:rgba(94,124,141,.4); border-right-color:rgba(94,124,141,.4); border-radius:0 14px 0 0; }
+#hero-block .hb-corner-bl { bottom:0; left:0;  border-bottom-color:rgba(94,124,141,.4); border-left-color:rgba(94,124,141,.4); border-radius:0 0 0 14px; }
+#hero-block .hb-corner-br { bottom:0; right:0; border-bottom-color:rgba(94,124,141,.4); border-right-color:rgba(94,124,141,.4); border-radius:0 0 14px 0; }
 #hero-block .hb-photo-inner {
     position: absolute; inset: 0;
     display: flex; flex-direction: column;
@@ -161,80 +359,153 @@
 }
 #hero-block .hb-photo-avatar {
     width: 78px; height: 78px; border-radius: 50%;
-    background: linear-gradient(135deg, #0066cc, #00b4cc);
+    background: linear-gradient(135deg, #7A97A8, #5E7C8D);
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 0 24px rgba(0,160,255,.35);
+    box-shadow: 0 4px 18px rgba(94,124,141,.25);
 }
 #hero-block .hb-photo-label {
-    font-size: .72rem; color: rgba(255,255,255,.28);
+    font-size: .72rem; color: #8A8178;
 }
 #hero-block .hb-photo-fade {
     position: absolute; bottom: 0; left: 0; right: 0; height: 35%;
-    background: linear-gradient(to top, rgba(0,80,180,.35), transparent);
+    background: linear-gradient(to top, rgba(236,231,225,.5), transparent);
 }
 
 /* ══ METRIC CARDS ══ */
 #hero-block .hb-metrics {
-    background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(3,9,26,.9) 100%);
-    border-top: 1px solid rgba(0,180,255,.1);
-    padding: 1.1rem 2rem;
+    position: relative;
+    background: rgba(255,255,255,0.38);
+    border-top: 1px solid rgba(0,0,0,0.06);
+    padding: .85rem 2.5rem;   /* padding lateral extra para não cobrir cards com as setas */
+    backdrop-filter: blur(8px);
+    overflow: hidden;
 }
 #hero-block .hb-metrics-inner {
-    max-width: 80rem; margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: .65rem;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: .55rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: .25rem;
+    /* Oculta scrollbar visualmente mas mantém funcional */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(94,124,141,0.3) transparent;
 }
-@media (min-width: 640px)  { #hero-block .hb-metrics-inner { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 1024px) { #hero-block .hb-metrics-inner { grid-template-columns: repeat(8, 1fr); } }
+#hero-block .hb-metrics-inner::-webkit-scrollbar {
+    height: 4px;
+}
+#hero-block .hb-metrics-inner::-webkit-scrollbar-track {
+    background: transparent;
+}
+#hero-block .hb-metrics-inner::-webkit-scrollbar-thumb {
+    background: rgba(94,124,141,0.25);
+    border-radius: 2px;
+}
+/* Botões de navegação do scroll */
+#hero-block .hb-scroll-btn {
+    position: absolute;
+    top: 50%; transform: translateY(-50%);
+    z-index: 10;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.12);
+    background: rgba(255,255,255,0.9);
+    color: #5E7C8D;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    transition: background .18s, box-shadow .18s;
+    padding: 0;
+}
+#hero-block .hb-scroll-btn:hover {
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+    color: #4D6977;
+}
+#hero-block .hb-scroll-btn-left  { left: .4rem; }
+#hero-block .hb-scroll-btn-right { right: .4rem; }
 
+/* Fade nas bordas laterais */
+#hero-block .hb-metrics::before,
+#hero-block .hb-metrics::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 44px;
+    z-index: 5;
+    pointer-events: none;
+}
+#hero-block .hb-metrics::before {
+    left: 0;
+    background: linear-gradient(to right, rgba(248,244,239,0.7), transparent);
+}
+#hero-block .hb-metrics::after {
+    right: 0;
+    background: linear-gradient(to left, rgba(248,244,239,0.7), transparent);
+}
+
+/* Cards — flex item + visual */
 #hero-block .hb-card {
-    display: flex; align-items: center; gap: .75rem;
-    padding: .75rem .9rem;
-    border-radius: 14px;
-    background: rgba(255,255,255,.045);
-    border: 1px solid rgba(255,255,255,.09);
-    backdrop-filter: blur(14px);
+    flex: 0 0 auto;
+    min-width: 140px;
+    scroll-snap-align: start;
+    display: flex; align-items: center; gap: .6rem;
+    padding: .65rem .8rem;
+    border-radius: 12px;
+    background: rgba(255,255,255,.62);
+    border: 1px solid rgba(255,255,255,.55);
+    backdrop-filter: blur(10px);
     cursor: pointer;
     transition: background .25s, border-color .25s, box-shadow .25s, transform .25s;
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+@media (max-width: 1400px) {
+    #hero-block .hb-card { min-width: 130px; }
+}
+@media (max-width: 1100px) {
+    #hero-block .hb-card { min-width: 120px; gap: .5rem; }
 }
 #hero-block .hb-card:hover {
-    background: rgba(0,180,255,.08);
-    border-color: rgba(0,180,255,.3);
-    box-shadow: 0 0 24px rgba(0,180,255,.12), inset 0 0 12px rgba(0,180,255,.05);
+    background: rgba(255,255,255,.85);
+    border-color: rgba(94,124,141,.22);
+    box-shadow: 0 6px 20px rgba(0,0,0,.07);
     transform: translateY(-2px);
 }
 #hero-block .hb-card-icon {
-    width: 42px; height: 42px; border-radius: 12px;
+    width: 36px; height: 36px; border-radius: 9px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 1rem; flex-shrink: 0;
+    font-size: .88rem; flex-shrink: 0;
 }
-#hero-block .hb-card-info { min-width: 0; }
+#hero-block .hb-card-info { min-width: 0; flex: 1; }
 #hero-block .hb-card-value {
-    font-size: 1.65rem; font-weight: 800; color: #fff;
+    font-size: 1.35rem; font-weight: 800; color: #3A3735;
     line-height: 1; letter-spacing: -.02em;
+    white-space: nowrap;
 }
 #hero-block .hb-card-label {
-    font-size: .68rem; font-weight: 600;
-    text-transform: uppercase; letter-spacing: .06em;
-    color: rgba(255,255,255,.5); margin-top: .05rem;
+    font-size: .62rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .05em;
+    color: #8A8178; margin-top: .04rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #hero-block .hb-card-sub {
-    font-size: .62rem; margin-top: .1rem;
+    font-size: .58rem; margin-top: .08rem;
     font-weight: 500;
+    white-space: nowrap;
 }
 
-/* Indicador de alerta no card Reclamações */
+/* Indicador de alerta suave */
 #hero-block .hb-alert-dot {
     width: 7px; height: 7px; border-radius: 50%;
-    background: #ff6b6b;
-    box-shadow: 0 0 8px rgba(255,107,107,.7);
+    background: #B9786F;
     flex-shrink: 0;
-    animation: hb-pulse 2s infinite;
+    animation: hb-pulse 2.5s infinite;
 }
 @keyframes hb-pulse {
     0%, 100% { opacity: 1; transform: scale(1); }
-    50%       { opacity: .6; transform: scale(.75); }
+    50%       { opacity: .55; transform: scale(.72); }
 }
 </style>
 
@@ -247,17 +518,17 @@
             {{-- Badges de status --}}
             <div class="hb-badges">
                 <span class="hb-badge"
-                      style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);">
-                    <i class="fas fa-calendar-alt" style="color:#00d4ff;font-size:.65rem;"></i>
-                    24 de Abril de 2026
+                      style="background:rgba(255,255,255,.65);border:1px solid rgba(0,0,0,.09);color:#7A7269;">
+                    <i class="fas fa-calendar-alt" style="color:#5E7C8D;font-size:.65rem;"></i>
+                    {{ \Carbon\Carbon::now()->locale('pt_BR')->isoFormat('D [de] MMMM [de] YYYY') }}
                 </span>
                 <span class="hb-badge"
-                      style="background:rgba(0,180,255,.1);border:1px solid rgba(0,180,255,.2);color:#7dd3fc;">
+                      style="background:rgba(94,124,141,.12);border:1px solid rgba(94,124,141,.22);color:#3d6070;">
                     <i class="fas fa-shield-alt" style="font-size:.65rem;"></i>
-                    Administrador
+                    @auth{{ auth()->user()->getRoleLabel() }}@else Visitante @endauth
                 </span>
                 <span class="hb-badge"
-                      style="background:rgba(0,200,80,.07);border:1px solid rgba(0,200,80,.18);color:#4ade80;">
+                      style="background:rgba(126,159,139,.12);border:1px solid rgba(126,159,139,.22);color:#4a7a5e;">
                     <i class="fas fa-circle" style="font-size:.5rem;"></i>
                     Online
                 </span>
@@ -306,119 +577,154 @@
 </div>
 
 {{-- ═══ METRIC CARDS ═══ --}}
-<div class="hb-metrics">
-    <div class="hb-metrics-inner">
+<div class="hb-metrics" x-data="{ canScrollLeft: false, canScrollRight: true }"
+     x-init="
+        const el = $refs.metricsScroll;
+        const update = () => {
+            canScrollLeft  = el.scrollLeft > 4;
+            canScrollRight = el.scrollLeft < (el.scrollWidth - el.clientWidth - 4);
+        };
+        el.addEventListener('scroll', update, { passive: true });
+        update();
+        new ResizeObserver(update).observe(el);
+     ">
+
+    {{-- Seta esquerda --}}
+    <button
+        x-show="canScrollLeft"
+        x-cloak
+        @click="$refs.metricsScroll.scrollBy({ left: -280, behavior: 'smooth' })"
+        class="hb-scroll-btn hb-scroll-btn-left"
+        aria-label="Rolar para esquerda"
+    >
+        <i class="fas fa-chevron-left" style="font-size:.7rem;"></i>
+    </button>
+
+    <div class="hb-metrics-inner" x-ref="metricsScroll">
 
         {{-- DEMANDAS --}}
         <div class="hb-card">
             <div class="hb-card-icon"
-                 style="background:rgba(0,180,255,.14);border:1px solid rgba(0,180,255,.18);">
-                <i class="fas fa-inbox" style="color:#00d4ff;"></i>
+                 style="background:rgba(122,151,168,.18);border:1px solid rgba(122,151,168,.22);">
+                <i class="fas fa-inbox" style="color:#5E7C8D;"></i>
             </div>
             <div class="hb-card-info">
                 <div class="hb-card-value">48</div>
                 <div class="hb-card-label">Demandas</div>
-                <div class="hb-card-sub" style="color:#00d4ff;">abertas</div>
+                <div class="hb-card-sub" style="color:#5E7C8D;">abertas</div>
             </div>
         </div>
 
         {{-- PROCESSOS --}}
         <div class="hb-card">
             <div class="hb-card-icon"
-                 style="background:rgba(100,200,100,.12);border:1px solid rgba(100,200,100,.18);">
-                <i class="fas fa-project-diagram" style="color:#56cf56;"></i>
+                 style="background:rgba(126,159,139,.18);border:1px solid rgba(126,159,139,.22);">
+                <i class="fas fa-project-diagram" style="color:#5a8a6e;"></i>
             </div>
             <div class="hb-card-info">
                 <div class="hb-card-value">17</div>
                 <div class="hb-card-label">Processos</div>
-                <div class="hb-card-sub" style="color:#56cf56;">abertas</div>
+                <div class="hb-card-sub" style="color:#5a8a6e;">em andamento</div>
             </div>
         </div>
 
-        {{-- RECLAMAÇÕES (alerta) --}}
-        <div class="hb-card" style="border-color:rgba(255,107,107,.18);">
+        {{-- RECLAMAÇÕES --}}
+        <div class="hb-card" style="border-color:rgba(185,120,111,.22);">
             <div class="hb-card-icon"
-                 style="background:rgba(255,107,107,.14);border:1px solid rgba(255,107,107,.2);">
-                <i class="fas fa-exclamation-circle" style="color:#ff6b6b;"></i>
+                 style="background:rgba(185,120,111,.16);border:1px solid rgba(185,120,111,.22);">
+                <i class="fas fa-exclamation-circle" style="color:#A5665D;"></i>
             </div>
-            <div class="hb-card-info" style="flex:1;">
-                <div style="display:flex;align-items:center;gap:.45rem;">
+            <div class="hb-card-info">
+                <div style="display:flex;align-items:center;gap:.4rem;">
                     <div class="hb-card-value">9</div>
                     <div class="hb-alert-dot"></div>
                 </div>
                 <div class="hb-card-label">Reclamações</div>
-                <div class="hb-card-sub" style="color:#ff6b6b;">pendentes</div>
+                <div class="hb-card-sub" style="color:#A5665D;">pendentes</div>
             </div>
         </div>
 
         {{-- TAREFAS --}}
         <div class="hb-card">
             <div class="hb-card-icon"
-                 style="background:rgba(160,100,255,.12);border:1px solid rgba(160,100,255,.18);">
-                <i class="fas fa-tasks" style="color:#c3a0ff;"></i>
+                 style="background:rgba(122,151,168,.18);border:1px solid rgba(122,151,168,.22);">
+                <i class="fas fa-tasks" style="color:#5E7C8D;"></i>
             </div>
             <div class="hb-card-info">
                 <div class="hb-card-value">25</div>
                 <div class="hb-card-label">Tarefas</div>
-                <div class="hb-card-sub" style="color:#c3a0ff;">pendentes</div>
+                <div class="hb-card-sub" style="color:#5E7C8D;">pendentes</div>
             </div>
         </div>
 
         {{-- AGENDA --}}
         <div class="hb-card">
             <div class="hb-card-icon"
-                 style="background:rgba(255,160,50,.12);border:1px solid rgba(255,160,50,.18);">
-                <i class="fas fa-calendar-check" style="color:#ffb347;"></i>
+                 style="background:rgba(200,154,98,.18);border:1px solid rgba(200,154,98,.22);">
+                <i class="fas fa-calendar-check" style="color:#B78652;"></i>
             </div>
             <div class="hb-card-info">
                 <div class="hb-card-value">5</div>
                 <div class="hb-card-label">Agenda</div>
-                <div class="hb-card-sub" style="color:#ffb347;">próximos eventos</div>
+                <div class="hb-card-sub" style="color:#B78652;">próx. eventos</div>
             </div>
         </div>
 
         {{-- ENGAJAMENTO --}}
         <div class="hb-card">
             <div class="hb-card-icon"
-                 style="background:rgba(0,200,180,.12);border:1px solid rgba(0,200,180,.18);">
-                <i class="fas fa-users" style="color:#00d4c0;"></i>
+                 style="background:rgba(126,159,139,.18);border:1px solid rgba(126,159,139,.22);">
+                <i class="fas fa-users" style="color:#5a8a6e;"></i>
             </div>
             <div class="hb-card-info">
-                <div class="hb-card-value" style="font-size:1.2rem;">3.572</div>
+                <div class="hb-card-value">3.572</div>
                 <div class="hb-card-label">Engajamento</div>
-                <div class="hb-card-sub" style="color:#00d4c0;">apoiadores</div>
+                <div class="hb-card-sub" style="color:#5a8a6e;">apoiadores</div>
             </div>
         </div>
 
         {{-- ENTIDADES --}}
         <div class="hb-card">
             <div class="hb-card-icon"
-                 style="background:rgba(100,200,100,.12);border:1px solid rgba(100,200,100,.18);">
-                <i class="fas fa-building" style="color:#56cf56;"></i>
+                 style="background:rgba(126,159,139,.18);border:1px solid rgba(126,159,139,.22);">
+                <i class="fas fa-building" style="color:#5a8a6e;"></i>
             </div>
             <div class="hb-card-info">
                 <div class="hb-card-value">62</div>
                 <div class="hb-card-label">Entidades</div>
-                <div class="hb-card-sub" style="color:#56cf56;">cadastradas</div>
+                <div class="hb-card-sub" style="color:#5a8a6e;">cadastradas</div>
             </div>
         </div>
 
         {{-- FINANÇAS --}}
         <div class="hb-card">
             <div class="hb-card-icon"
-                 style="background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.18);">
-                <i class="fas fa-wallet" style="color:#ffd700;"></i>
+                 style="background:rgba(200,154,98,.18);border:1px solid rgba(200,154,98,.22);">
+                <i class="fas fa-wallet" style="color:#B78652;"></i>
             </div>
             <div class="hb-card-info">
                 <div class="hb-card-value">72%</div>
                 <div class="hb-card-label">Finanças</div>
-                <div class="hb-card-sub" style="color:#ffd700;">monitorado</div>
+                <div class="hb-card-sub" style="color:#B78652;">monitorado</div>
             </div>
         </div>
 
     </div>
+
+    {{-- Seta direita --}}
+    <button
+        x-show="canScrollRight"
+        x-cloak
+        @click="$refs.metricsScroll.scrollBy({ left: 280, behavior: 'smooth' })"
+        class="hb-scroll-btn hb-scroll-btn-right"
+        aria-label="Rolar para direita"
+    >
+        <i class="fas fa-chevron-right" style="font-size:.7rem;"></i>
+    </button>
+
 </div>
 {{-- END hb-metrics --}}
+
 
 </div>
 {{-- FIM DO HERO BANNER --}}
@@ -431,104 +737,97 @@
 
 <style>
 /* ══════════════════════════════════════════════════════
-   DARK OVERRIDE — bloco legado (escopo #legacy-section)
-   Sobrescreve cores light do Tailwind sem alterar lógica
+   LIGHT OVERRIDE — bloco principal (escopo #legacy-section)
+   Visual institucional sofisticado govtech premium
 ══════════════════════════════════════════════════════ */
 
-/* ── CONTAINER E CARDS ── */
-#legacy-section .overflow-hidden.rounded-xl { border-radius: 18px !important; }
-#legacy-section [class*="bg-white"]:not([class*="bg-white/"]) {
-    background: rgba(255,255,255,.04) !important;
+/* ── CONTAINER GERAL ── */
+#legacy-section {
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+}
+#legacy-section::before { display: none; }
+
+/* ── CARDS ── */
+#legacy-section .overflow-hidden.rounded-xl {
+    border-radius: 14px !important;
+    background: rgba(255,255,255,0.72) !important;
+    border: 1px solid rgba(255,255,255,0.55) !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06) !important;
+    backdrop-filter: blur(8px) !important;
+}
+#legacy-section [class*="bg-white"]:not([class*="bg-white/"]):not(.hb-card) {
+    background: rgba(255,255,255,0.72) !important;
 }
 #legacy-section [class*="bg-gray-50"] {
-    background: rgba(255,255,255,.04) !important;
+    background: rgba(244,241,236,0.65) !important;
 }
 #legacy-section [class*="border-gray-200"] {
-    border-color: rgba(255,255,255,.08) !important;
+    border-color: rgba(0,0,0,0.07) !important;
 }
 #legacy-section [class*="shadow-sm"] {
-    box-shadow: 0 4px 20px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05) !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06) !important;
 }
 
 /* ── TEXTOS ── */
-#legacy-section [class*="text-gray-900"] { color: rgba(255,255,255,.88) !important; }
-#legacy-section [class*="text-gray-800"] { color: rgba(255,255,255,.80) !important; }
-#legacy-section [class*="text-gray-700"] { color: rgba(255,255,255,.70) !important; }
-#legacy-section [class*="text-gray-600"] { color: rgba(255,255,255,.55) !important; }
-#legacy-section [class*="text-gray-500"] { color: rgba(255,255,255,.42) !important; }
-#legacy-section [class*="text-gray-400"] { color: rgba(255,255,255,.32) !important; }
+#legacy-section [class*="text-gray-900"] { color: #3A3735 !important; }
+#legacy-section [class*="text-gray-800"] { color: #4A4744 !important; }
+#legacy-section [class*="text-gray-700"] { color: #5B5752 !important; }
+#legacy-section [class*="text-gray-600"] { color: #7A7269 !important; }
+#legacy-section [class*="text-gray-500"] { color: #8A8178 !important; }
+#legacy-section [class*="text-gray-400"] { color: #9A9188 !important; }
 
-/* ── TÍTULOS DE SEÇÃO ── */
+/* ── TÍTULOS ── */
 #legacy-section h1, #legacy-section h2, #legacy-section h3,
 #legacy-section h4, #legacy-section h5, #legacy-section h6 {
-    color: rgba(255,255,255,.9) !important;
+    color: #3A3735 !important;
 }
 
-/* ── BADGES (x-badge) ── */
-#legacy-section [class*="bg-blue-100"]   { background: rgba(0,100,255,.18) !important; color: #93c5fd !important; border: 1px solid rgba(0,100,255,.25) !important; }
-#legacy-section [class*="bg-green-100"]  { background: rgba(0,180,80,.18)  !important; color: #86efac !important; border: 1px solid rgba(0,180,80,.25)  !important; }
-#legacy-section [class*="bg-red-100"]    { background: rgba(220,0,0,.18)   !important; color: #fca5a5 !important; border: 1px solid rgba(220,0,0,.25)   !important; }
-#legacy-section [class*="bg-amber-100"]  { background: rgba(255,140,0,.18) !important; color: #fcd34d !important; border: 1px solid rgba(255,140,0,.25) !important; }
-#legacy-section [class*="bg-cyan-100"]   { background: rgba(0,180,220,.18) !important; color: #67e8f9 !important; border: 1px solid rgba(0,180,220,.25) !important; }
-#legacy-section [class*="bg-purple-100"] { background: rgba(130,80,220,.18)!important; color: #d8b4fe !important; border: 1px solid rgba(130,80,220,.25)!important; }
+/* ── BADGES institucional ── */
+#legacy-section [class*="bg-blue-100"]   { background: rgba(94,124,141,.14)  !important; color: #3d6070 !important; border: 1px solid rgba(94,124,141,.22)  !important; }
+#legacy-section [class*="bg-green-100"]  { background: rgba(126,159,139,.14) !important; color: #4a7a5e !important; border: 1px solid rgba(126,159,139,.22) !important; }
+#legacy-section [class*="bg-red-100"]    { background: rgba(185,120,111,.14) !important; color: #7a3e35 !important; border: 1px solid rgba(185,120,111,.22) !important; }
+#legacy-section [class*="bg-amber-100"]  { background: rgba(200,154,98,.14)  !important; color: #8a6030 !important; border: 1px solid rgba(200,154,98,.22)  !important; }
+#legacy-section [class*="bg-cyan-100"]   { background: rgba(94,124,141,.14)  !important; color: #3d6070 !important; border: 1px solid rgba(94,124,141,.22)  !important; }
+#legacy-section [class*="bg-purple-100"] { background: rgba(122,125,141,.14) !important; color: #4a4d6a !important; border: 1px solid rgba(122,125,141,.22) !important; }
 
-/* ── ALERTAS (x-alert) ── */
-#legacy-section [class*="bg-blue-50"]  { background: rgba(0,100,255,.1) !important; border-color: rgba(0,100,255,.25)  !important; }
-#legacy-section [class*="bg-green-50"] { background: rgba(0,180,80,.1)  !important; border-color: rgba(0,180,80,.25)   !important; }
-#legacy-section [class*="bg-red-50"]   { background: rgba(220,0,0,.1)   !important; border-color: rgba(220,0,0,.25)    !important; }
-#legacy-section [class*="bg-amber-50"] { background: rgba(255,140,0,.1) !important; border-color: rgba(255,140,0,.25)  !important; }
-#legacy-section [class*="border-blue-200"]  { border-color: rgba(0,100,255,.3)  !important; }
-#legacy-section [class*="border-green-200"] { border-color: rgba(0,180,80,.3)   !important; }
-#legacy-section [class*="border-red-200"]   { border-color: rgba(220,0,0,.3)    !important; }
-#legacy-section [class*="text-blue-700"]    { color: #93c5fd !important; }
-#legacy-section [class*="text-green-700"]   { color: #86efac !important; }
-#legacy-section [class*="text-red-700"]     { color: #fca5a5 !important; }
-#legacy-section [class*="text-amber-700"]   { color: #fcd34d !important; }
+/* ── ALERTAS ── */
+#legacy-section [class*="bg-blue-50"]  { background: rgba(94,124,141,.08)  !important; border-color: rgba(94,124,141,.22)  !important; }
+#legacy-section [class*="bg-green-50"] { background: rgba(126,159,139,.08) !important; border-color: rgba(126,159,139,.22) !important; }
+#legacy-section [class*="bg-red-50"]   { background: rgba(185,120,111,.08) !important; border-color: rgba(185,120,111,.22) !important; }
+#legacy-section [class*="bg-amber-50"] { background: rgba(200,154,98,.08)  !important; border-color: rgba(200,154,98,.22)  !important; }
+#legacy-section [class*="border-blue-200"]  { border-color: rgba(94,124,141,.25)  !important; }
+#legacy-section [class*="border-green-200"] { border-color: rgba(126,159,139,.25) !important; }
+#legacy-section [class*="border-red-200"]   { border-color: rgba(185,120,111,.25) !important; }
+#legacy-section [class*="text-blue-700"]    { color: #3d6070 !important; }
+#legacy-section [class*="text-green-700"]   { color: #4a7a5e !important; }
+#legacy-section [class*="text-red-700"]     { color: #7a3e35 !important; }
+#legacy-section [class*="text-amber-700"]   { color: #8a6030 !important; }
 
-/* ── BORDAS COLORIDAS DE SEÇÃO ── */
-#legacy-section [class*="border-red-500"]    { border-color: rgba(248,113,113,.5)  !important; }
-#legacy-section [class*="border-blue-500"]   { border-color: rgba(96,165,250,.5)   !important; }
-#legacy-section [class*="text-red-700"]      { color: #fca5a5   !important; }
-#legacy-section [class*="text-blue-700"]     { color: #93c5fd   !important; }
-#legacy-section [class*="text-red-600"]      { color: #f87171   !important; }
-#legacy-section [class*="text-green-600"]    { color: #4ade80   !important; }
-#legacy-section [class*="text-blue-600"]     { color: #60a5fa   !important; }
-#legacy-section [class*="text-cyan-600"]     { color: #22d3ee   !important; }
-#legacy-section [class*="text-amber-500"]    { color: #fbbf24   !important; }
+/* ── BORDAS COLORIDAS ── */
+#legacy-section [class*="border-red-500"]  { border-color: rgba(185,120,111,.45) !important; }
+#legacy-section [class*="border-blue-500"] { border-color: rgba(94,124,141,.45)  !important; }
+#legacy-section [class*="text-red-600"]    { color: #A5665D !important; }
+#legacy-section [class*="text-green-600"]  { color: #5a8a6e !important; }
+#legacy-section [class*="text-blue-600"]   { color: #5E7C8D !important; }
+#legacy-section [class*="text-cyan-600"]   { color: #5E7C8D !important; }
+#legacy-section [class*="text-amber-500"]  { color: #B78652 !important; }
 
 /* ── PROGRESS BAR ── */
-#legacy-section [class*="bg-gray-200"] { background: rgba(255,255,255,.08) !important; }
-#legacy-section [class*="bg-green-600"] { background: linear-gradient(90deg, #059669, #34d399) !important; box-shadow: 0 0 8px rgba(52,211,153,.4) !important; }
+#legacy-section [class*="bg-gray-200"] { background: rgba(0,0,0,.08) !important; }
+#legacy-section [class*="bg-green-600"] { background: linear-gradient(90deg, #5a8a6e, #7E9F8B) !important; }
 
 /* ── LISTAS ── */
-#legacy-section li { color: rgba(255,255,255,.7) !important; }
+#legacy-section li { color: #5B5752 !important; }
 
 /* ── SEPARADORES ── */
-#legacy-section hr { border-color: rgba(255,255,255,.07) !important; }
+#legacy-section hr { border-color: rgba(0,0,0,.07) !important; }
 
-/* ── SUBTÍTULO SEÇÃO HEADER (x-slot:header interno) ── */
-#legacy-section [class*="border-b"] { border-color: rgba(255,255,255,.07) !important; }
-
-/* ── FUNDO GERAL DO CONTAINER ── */
-#legacy-section {
-    background: linear-gradient(160deg, #040c1c 0%, #071526 50%, #09203a 75%, #050e1c 100%);
-    border-radius: 20px;
-    padding: 1.25rem;
-    border: 1px solid rgba(0,180,255,.1);
-    box-shadow: 0 16px 50px rgba(0,0,0,.4), inset 0 1px 0 rgba(100,180,255,.05);
-    position: relative;
-    overflow: hidden;
-}
-#legacy-section::before {
-    content: '';
-    position: absolute; inset: 0;
-    background-image:
-        linear-gradient(rgba(0,160,255,.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,160,255,.025) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none; z-index: 0;
-}
-#legacy-section > * { position: relative; z-index: 1; }
+/* ── DIVISORES INTERNOS ── */
+#legacy-section [class*="border-b"] { border-color: rgba(0,0,0,.07) !important; }
 </style>
 
 <div class="p-0">
@@ -536,61 +835,73 @@
             <h1 class="mb-4 text-3xl font-bold text-gray-900">Dashboard ALERT</h1>
             <p class="mb-4 text-lg text-gray-600">Bem-vindo, {{ optional(auth()->user())->name ?? 'Visitante' }}!</p>
 
-            <x-alert variant="info" class="mb-4 border-0 bg-[#5F6F52] text-white">
-                <strong>✅ Teste da Cor #5F6F52:</strong> Se você está vendo este elemento com fundo verde acinzentado, a cor está funcionando!
-            </x-alert>
-
             {{-- Aba Rápida --}}
-            <x-card class="mt-4 overflow-hidden border-l-4 border-[#5F6F52] p-0">
-                <div class="bg-gradient-to-br from-[#5F6F52] to-[#4A5A3D] px-4 py-3 text-white">
-                    <h3 class="flex items-center justify-center gap-2 text-lg font-semibold">
-                        <i class="fas fa-bolt"></i>
+            <x-card class="mt-4 overflow-hidden p-0">
+                <div class="px-4 py-3" style="background: linear-gradient(135deg, rgba(94,124,141,0.12), rgba(77,105,119,0.08)); border-bottom: 1px solid rgba(94,124,141,0.15);">
+                    <h3 class="flex items-center justify-center gap-2 text-base font-semibold" style="color:#3d6070;">
+                        <i class="fas fa-bolt" style="color:#5E7C8D;"></i>
                         Aba Rápida - Links Úteis
                     </h3>
                 </div>
                 <div class="p-4">
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <a href="https://www.marica.rj.gov.br/orgao/ictim/" target="_blank" class="flex h-full flex-col items-center justify-center rounded-lg bg-[#5F6F52] p-4 text-white transition hover:bg-[#4A5A3D]">
-                            <i class="fas fa-microchip fa-2x mb-2"></i>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <a href="https://www.marica.rj.gov.br/orgao/ictim/" target="_blank" class="quick-link-btn">
+                            <i class="fas fa-microchip fa-2x mb-2" style="opacity:.85;"></i>
                             <span class="font-semibold">ICTIM</span>
-                            <small class="text-center text-white/90">Instituto de Ciência, Tecnologia e Inovação</small>
+                            <small class="text-center" style="opacity:.8;">Instituto de Ciência, Tecnologia e Inovação</small>
                         </a>
-                        <a href="https://www.marica.rj.gov.br/" target="_blank" class="flex h-full flex-col items-center justify-center rounded-lg bg-[#5F6F52] p-4 text-white transition hover:bg-[#4A5A3D]">
-                            <i class="fas fa-city fa-2x mb-2"></i>
+                        <a href="https://www.marica.rj.gov.br/" target="_blank" class="quick-link-btn">
+                            <i class="fas fa-city fa-2x mb-2" style="opacity:.85;"></i>
                             <span class="font-semibold">Prefeitura</span>
-                            <small class="text-center text-white/90">Site Oficial de Maricá</small>
+                            <small class="text-center" style="opacity:.8;">Site Oficial de Maricá</small>
                         </a>
-                        <a href="https://www.marica.rj.gov.br/transparencia/" target="_blank" class="flex h-full flex-col items-center justify-center rounded-lg bg-[#5F6F52] p-4 text-white transition hover:bg-[#4A5A3D]">
-                            <i class="fas fa-chart-bar fa-2x mb-2"></i>
+                        <a href="https://www.marica.rj.gov.br/transparencia/" target="_blank" class="quick-link-btn">
+                            <i class="fas fa-chart-bar fa-2x mb-2" style="opacity:.85;"></i>
                             <span class="font-semibold">Transparência</span>
-                            <small class="text-center text-white/90">Portal da Transparência</small>
+                            <small class="text-center" style="opacity:.8;">Portal da Transparência</small>
                         </a>
-                        <a href="https://www.eptmarica.rj.gov.br/" target="_blank" class="flex h-full flex-col items-center justify-center rounded-lg bg-[#5F6F52] p-4 text-white transition hover:bg-[#4A5A3D]">
-                            <i class="fas fa-bus fa-2x mb-2"></i>
+                        <a href="https://www.eptmarica.rj.gov.br/" target="_blank" class="quick-link-btn">
+                            <i class="fas fa-bus fa-2x mb-2" style="opacity:.85;"></i>
                             <span class="font-semibold">EPT</span>
-                            <small class="text-center text-white/90">Empresa Pública de Transportes</small>
+                            <small class="text-center" style="opacity:.8;">Empresa Pública de Transportes</small>
                         </a>
                     </div>
 
-                    <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <a href="https://www.marica.rj.gov.br/noticias/" target="_blank" class="flex h-full flex-col items-center justify-center rounded-lg bg-[#5F6F52] p-4 text-white transition hover:bg-[#4A5A3D]">
-                            <i class="fas fa-newspaper fa-2x mb-2"></i>
+                    <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <a href="https://www.marica.rj.gov.br/noticias/" target="_blank" class="quick-link-btn">
+                            <i class="fas fa-newspaper fa-2x mb-2" style="opacity:.85;"></i>
                             <span class="font-semibold">Notícias</span>
-                            <small class="text-center text-white/90">Últimas Notícias</small>
+                            <small class="text-center" style="opacity:.8;">Últimas Notícias</small>
                         </a>
-                        <a href="https://marica.rj.leg.br/" target="_blank" class="flex h-full flex-col items-center justify-center rounded-lg bg-[#5F6F52] p-4 text-white transition hover:bg-[#4A5A3D]">
-                            <i class="fas fa-landmark fa-2x mb-2"></i>
+                        <a href="https://marica.rj.leg.br/" target="_blank" class="quick-link-btn">
+                            <i class="fas fa-landmark fa-2x mb-2" style="opacity:.85;"></i>
                             <span class="font-semibold">Câmara</span>
-                            <small class="text-center text-white/90">Câmara Municipal de Maricá</small>
+                            <small class="text-center" style="opacity:.8;">Câmara Municipal de Maricá</small>
                         </a>
-                        <a href="https://www.marica.rj.gov.br/fale-conosco/" target="_blank" class="flex h-full flex-col items-center justify-center rounded-lg bg-[#5F6F52] p-4 text-white transition hover:bg-[#4A5A3D]">
-                            <i class="fas fa-phone fa-2x mb-2"></i>
+                        <a href="https://www.marica.rj.gov.br/fale-conosco/" target="_blank" class="quick-link-btn">
+                            <i class="fas fa-phone fa-2x mb-2" style="opacity:.85;"></i>
                             <span class="font-semibold">Fale Conosco</span>
-                            <small class="text-center text-white/90">Central 156</small>
+                            <small class="text-center" style="opacity:.8;">Central 156</small>
                         </a>
                     </div>
                 </div>
             </x-card>
+            <style>
+            .quick-link-btn {
+                display: flex; flex-direction: column; align-items: center; justify-content: center;
+                border-radius: 10px; padding: 1rem .75rem;
+                background: linear-gradient(135deg, #5E7C8D, #4D6977);
+                color: #fff; text-decoration: none;
+                transition: all .2s ease;
+                box-shadow: 0 3px 10px rgba(94,124,141,.22);
+            }
+            .quick-link-btn:hover {
+                background: linear-gradient(135deg, #4D6977, #3C5864);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 18px rgba(94,124,141,.32);
+                color: #fff;
+            }
+            </style>
 
             {{-- Estatísticas Principais --}}
             <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -767,7 +1078,7 @@
             </x-card>
 
             {{-- Resumo do Sistema --}}
-            <x-card class="mt-4 border-l-4 border-[#5F6F52]">
+            <x-card class="mt-4" style="border-left: 4px solid #5E7C8D;">
                 <x-slot:header>
                     <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
                         <i class="fas fa-chart-line text-alert-primary"></i>
@@ -833,35 +1144,16 @@
 /* ── PANEL CONTAINER ── */
 #ar-block .ar-panel {
     position: relative;
-    border-radius: 20px;
+    border-radius: 16px;
     overflow: hidden;
-    background:
-        linear-gradient(180deg, rgba(255,255,255,.035) 0%, transparent 35%),
-        linear-gradient(160deg, #03091a 0%, #060f26 25%, #081830 55%, #06122a 80%, #03091a 100%);
-    border: 1px solid rgba(0,180,255,.15);
-    box-shadow:
-        inset 0 1px 0 rgba(100,180,255,.07),
-        inset 0 -1px 0 rgba(0,0,0,.35),
-        0 16px 50px rgba(0,0,0,.45),
-        0 0 35px rgba(0,70,180,.05);
+    background: rgba(255,255,255,0.72);
+    border: 1px solid rgba(255,255,255,0.55);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
-#ar-block .ar-panel::before {
-    content: '';
-    position: absolute; inset: 0;
-    background-image:
-        linear-gradient(rgba(0,160,255,.027) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,160,255,.027) 1px, transparent 1px);
-    background-size: 36px 36px;
-    pointer-events: none; z-index: 0;
-}
-#ar-block .ar-panel::after {
-    content: '';
-    position: absolute; inset: 0;
-    background:
-        radial-gradient(ellipse 35% 70% at 5% 50%,  rgba(0,100,255,.07) 0%, transparent 55%),
-        radial-gradient(ellipse 25% 50% at 95% 50%, rgba(0,140,255,.05) 0%, transparent 55%);
-    pointer-events: none; z-index: 0;
-}
+#ar-block .ar-panel::before { display: none; }
+#ar-block .ar-panel::after  { display: none; }
 
 /* ── LAYOUT ── */
 #ar-block .ar-layout {
@@ -881,32 +1173,33 @@
 #ar-block .ar-side-left  { flex: 1.55; min-width: 0; }
 #ar-block .ar-side-right {
     flex: 1; min-width: 0;
-    border-top: 1px solid rgba(255,255,255,.05);
+    border-top: 1px solid rgba(0,0,0,0.07);
 }
 @media (min-width: 1024px) {
-    #ar-block .ar-side-right { border-top: none; border-left: 1px solid rgba(0,180,255,.12); }
+    #ar-block .ar-side-right { border-top: none; border-left: 1px solid rgba(0,0,0,0.07); }
 }
 
 /* ── BLOCK HEADER ── */
 #ar-block .ar-header {
     display: flex; align-items: center; gap: .6rem;
     padding-bottom: .7rem;
-    border-bottom: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
 }
 #ar-block .ar-header-icon {
     width: 28px; height: 28px; border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
     font-size: .75rem; flex-shrink: 0;
+    background: rgba(94,124,141,0.14); border: 1px solid rgba(94,124,141,0.22);
 }
 #ar-block .ar-header-title {
     font-size: .76rem; font-weight: 700;
     text-transform: uppercase; letter-spacing: .09em;
-    color: rgba(255,255,255,.72);
-    text-shadow: 0 0 12px rgba(0,180,255,.35);
+    color: #4A4744;
+    text-shadow: none;
 }
 #ar-block .ar-header-line {
     flex: 1; height: 1px;
-    background: linear-gradient(90deg, rgba(0,180,255,.28), transparent);
+    background: linear-gradient(90deg, rgba(94,124,141,0.25), transparent);
 }
 #ar-block .ar-header-nav {
     display: flex; align-items: center; gap: .3rem;
@@ -914,11 +1207,11 @@
 #ar-block .ar-nav-btn {
     width: 22px; height: 22px; border-radius: 6px;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
-    color: rgba(255,255,255,.45); font-size: .6rem; cursor: pointer;
+    background: rgba(94,124,141,0.08); border: 1px solid rgba(94,124,141,0.18);
+    color: #6A7D8F; font-size: .6rem; cursor: pointer;
     transition: background .2s, color .2s;
 }
-#ar-block .ar-nav-btn:hover { background: rgba(0,180,255,.12); color: #00d4ff; border-color: rgba(0,180,255,.25); }
+#ar-block .ar-nav-btn:hover { background: rgba(94,124,141,0.18); color: #3d6070; border-color: rgba(94,124,141,0.3); }
 
 /* ══ ACTIVITY CARDS ══ */
 #ar-block .ar-cards-grid {
@@ -927,17 +1220,18 @@
     gap: .65rem;
 }
 #ar-block .ar-card {
-    border-radius: 14px;
+    border-radius: 12px;
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,.07);
-    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(0,0,0,0.07);
+    background: rgba(244,241,236,0.65);
     transition: border-color .25s, transform .25s, box-shadow .25s;
     cursor: pointer;
 }
 #ar-block .ar-card:hover {
-    border-color: rgba(0,180,255,.22);
+    border-color: rgba(94,124,141,0.22);
     transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgba(0,0,0,.3);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+    background: rgba(255,255,255,0.85);
 }
 
 /* Imagem / área visual */
@@ -949,30 +1243,23 @@
 }
 #ar-block .ar-card-img-overlay {
     position: absolute; inset: 0;
-    background: linear-gradient(to bottom, transparent 40%, rgba(3,9,26,.85) 100%);
+    background: linear-gradient(to bottom, transparent 40%, rgba(236,231,225,0.75) 100%);
     z-index: 1;
 }
-/* Textura de fundo simulando foto */
 #ar-block .ar-img-farm {
-    background:
-        linear-gradient(135deg, rgba(30,80,40,.6), rgba(10,50,30,.7)),
-        radial-gradient(ellipse at 30% 60%, rgba(60,120,50,.5) 0%, transparent 60%),
-        radial-gradient(ellipse at 70% 30%, rgba(20,80,60,.4) 0%, transparent 50%);
-    background-color: #0a2218;
+    background: linear-gradient(135deg, rgba(126,159,139,0.45), rgba(90,125,100,0.55));
+    background-color: #c5d9cd;
 }
 #ar-block .ar-img-meeting {
-    background:
-        linear-gradient(135deg, rgba(20,50,100,.6), rgba(10,30,70,.7)),
-        radial-gradient(ellipse at 40% 50%, rgba(40,80,140,.5) 0%, transparent 60%),
-        radial-gradient(ellipse at 70% 40%, rgba(20,60,120,.4) 0%, transparent 50%);
-    background-color: #081828;
+    background: linear-gradient(135deg, rgba(94,124,141,0.45), rgba(77,105,119,0.55));
+    background-color: #c0cdd5;
 }
 
 /* Ícone central na imagem */
 #ar-block .ar-card-img-icon {
     font-size: 2.6rem;
     position: relative; z-index: 2;
-    opacity: .35;
+    opacity: .55;
 }
 
 /* Badge no topo da imagem */
@@ -982,21 +1269,23 @@
     padding: .18rem .55rem; border-radius: 20px;
     font-size: .62rem; font-weight: 700;
     text-transform: uppercase; letter-spacing: .05em;
+    background: rgba(94,124,141,0.18); color: #3d6070;
+    border: 1px solid rgba(94,124,141,0.25);
 }
 
 /* Corpo do card */
 #ar-block .ar-card-body { padding: .65rem .75rem; }
 #ar-block .ar-card-title {
     font-size: .82rem; font-weight: 700;
-    color: rgba(255,255,255,.88); margin-bottom: .25rem;
+    color: #3A3735; margin-bottom: .25rem;
 }
 #ar-block .ar-card-desc {
-    font-size: .68rem; color: rgba(255,255,255,.38);
+    font-size: .68rem; color: #7A7269;
     margin-bottom: .3rem; line-height: 1.4;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #ar-block .ar-card-meta {
-    font-size: .62rem; color: rgba(255,255,255,.28);
+    font-size: .62rem; color: #8A8178;
     display: flex; align-items: center; gap: .3rem;
 }
 #ar-block .ar-card-meta i { font-size: .55rem; }
@@ -1016,11 +1305,11 @@
     pointer-events: none;
 }
 #ar-block .ar-donut-value {
-    font-size: 2.2rem; font-weight: 800; color: #fff; line-height: 1;
-    text-shadow: 0 0 20px rgba(0,180,255,.4);
+    font-size: 2.2rem; font-weight: 800; color: #3A3735; line-height: 1;
+    text-shadow: none;
 }
 #ar-block .ar-donut-label {
-    font-size: .62rem; color: rgba(255,255,255,.38);
+    font-size: .62rem; color: #7A7269;
     text-transform: uppercase; letter-spacing: .06em; margin-top: .15rem;
 }
 
@@ -1038,10 +1327,10 @@
     width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
 }
 #ar-block .ar-legend-text {
-    font-size: .7rem; color: rgba(255,255,255,.55);
+    font-size: .7rem; color: #5B5752;
 }
 #ar-block .ar-legend-pct {
-    font-size: .65rem; color: rgba(255,255,255,.3);
+    font-size: .65rem; color: #8A8178;
 }
 
 /* ── QUICK STATS BAR ── */
@@ -1049,12 +1338,12 @@
     display: flex; justify-content: space-around;
     padding: .6rem .5rem;
     border-radius: 10px;
-    background: rgba(255,255,255,.03);
-    border: 1px solid rgba(255,255,255,.06);
+    background: rgba(244,241,236,0.65);
+    border: 1px solid rgba(0,0,0,0.07);
 }
 #ar-block .ar-stat { text-align: center; }
 #ar-block .ar-stat-value { font-size: .85rem; font-weight: 700; }
-#ar-block .ar-stat-label { font-size: .58rem; color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: .04em; }
+#ar-block .ar-stat-label { font-size: .58rem; color: #8A8178; text-transform: uppercase; letter-spacing: .04em; }
 </style>
 
 <div class="ar-panel">
@@ -1066,9 +1355,8 @@
         <div class="ar-side ar-side-left">
 
             <div class="ar-header">
-                <div class="ar-header-icon"
-                     style="background:rgba(0,150,255,.14);border:1px solid rgba(0,150,255,.2);">
-                    <i class="fas fa-stream" style="color:#60a5fa;"></i>
+                <div class="ar-header-icon">
+                    <i class="fas fa-stream" style="color:#5E7C8D;"></i>
                 </div>
                 <span class="ar-header-title">Atividades Recentes</span>
                 <span class="ar-header-line"></span>
@@ -1130,13 +1418,12 @@
         <div class="ar-side ar-side-right">
 
             <div class="ar-header">
-                <div class="ar-header-icon"
-                     style="background:rgba(0,150,255,.14);border:1px solid rgba(0,150,255,.2);">
-                    <i class="fas fa-chart-pie" style="color:#60a5fa;"></i>
+                <div class="ar-header-icon">
+                    <i class="fas fa-chart-pie" style="color:#5E7C8D;"></i>
                 </div>
                 <span class="ar-header-title">Demandas e Processos</span>
                 <span class="ar-header-line"></span>
-                <span style="font-size:.65rem;color:rgba(255,255,255,.25);cursor:pointer;">
+                <span style="font-size:.65rem;color:#8A8178;cursor:pointer;">
                     <i class="fas fa-expand-alt"></i>
                 </span>
             </div>
@@ -1152,26 +1439,25 @@
                     </defs>
                     {{-- Track --}}
                     <circle cx="65" cy="65" r="50"
-                        fill="none" stroke="rgba(255,255,255,.05)" stroke-width="17"/>
-                    {{-- Azul: 18 novas (37.5%) = 113/301 --}}
+                        fill="none" stroke="rgba(0,0,0,.08)" stroke-width="17"/>
+                    {{-- Azul petróleo: 18 novas --}}
                     <circle cx="65" cy="65" r="50" fill="none"
-                        stroke="#0088ff" stroke-width="17"
+                        stroke="#7A97A8" stroke-width="17"
                         stroke-dasharray="113 188" stroke-dashoffset="0"
-                        transform="rotate(-90 65 65)" stroke-linecap="round"
-                        filter="url(#ar-glow-blue)"/>
-                    {{-- Verde: 12 qualificadas (25%) = 75 --}}
+                        transform="rotate(-90 65 65)" stroke-linecap="round"/>
+                    {{-- Verde institucional: 12 qualificadas --}}
                     <circle cx="65" cy="65" r="50" fill="none"
-                        stroke="#00c878" stroke-width="17"
+                        stroke="#7E9F8B" stroke-width="17"
                         stroke-dasharray="75 226" stroke-dashoffset="-113"
                         transform="rotate(-90 65 65)" stroke-linecap="round"/>
-                    {{-- Âmbar: 7 encaminhadas (14.6%) = 44 --}}
+                    {{-- Âmbar queimado: 7 encaminhadas --}}
                     <circle cx="65" cy="65" r="50" fill="none"
-                        stroke="#ffa726" stroke-width="17"
+                        stroke="#C89A62" stroke-width="17"
                         stroke-dasharray="44 257" stroke-dashoffset="-188"
                         transform="rotate(-90 65 65)" stroke-linecap="round"/>
-                    {{-- Muted: 11 concluídas (22.9%) = 69 --}}
+                    {{-- Muted: 11 concluídas --}}
                     <circle cx="65" cy="65" r="50" fill="none"
-                        stroke="rgba(255,255,255,.16)" stroke-width="17"
+                        stroke="rgba(0,0,0,.14)" stroke-width="17"
                         stroke-dasharray="69 232" stroke-dashoffset="-232"
                         transform="rotate(-90 65 65)" stroke-linecap="round"/>
                 </svg>
@@ -1184,10 +1470,10 @@
             {{-- Legenda --}}
             <div class="ar-legend">
                 @foreach([
-                    ['#0088ff', '18 novas',        '37.5%'],
-                    ['#00c878', '12 qualificadas', '25.0%'],
-                    ['#ffa726', '7 encaminhadas',  '14.6%'],
-                    ['rgba(255,255,255,.3)', '11 concluídas', '22.9%'],
+                    ['#7A97A8', '18 novas',        '37.5%'],
+                    ['#7E9F8B', '12 qualificadas', '25.0%'],
+                    ['#C89A62', '7 encaminhadas',  '14.6%'],
+                    ['rgba(0,0,0,.18)', '11 concluídas', '22.9%'],
                 ] as [$color, $label, $pct])
                 <div class="ar-legend-item">
                     <div class="ar-legend-left">
@@ -1202,17 +1488,17 @@
             {{-- Quick stats bar --}}
             <div class="ar-stats-bar">
                 <div class="ar-stat">
-                    <div class="ar-stat-value" style="color:#0088ff;">18</div>
+                    <div class="ar-stat-value" style="color:#7A97A8;">18</div>
                     <div class="ar-stat-label">novas</div>
                 </div>
-                <div style="width:1px;background:rgba(255,255,255,.07);"></div>
+                <div style="width:1px;background:rgba(0,0,0,0.07);"></div>
                 <div class="ar-stat">
-                    <div class="ar-stat-value" style="color:#00c878;">12</div>
+                    <div class="ar-stat-value" style="color:#7E9F8B;">12</div>
                     <div class="ar-stat-label">em análise</div>
                 </div>
-                <div style="width:1px;background:rgba(255,255,255,.07);"></div>
+                <div style="width:1px;background:rgba(0,0,0,0.07);"></div>
                 <div class="ar-stat">
-                    <div class="ar-stat-value" style="color:#ffa726;">7</div>
+                    <div class="ar-stat-value" style="color:#C89A62;">7</div>
                     <div class="ar-stat-label">em enc.</div>
                 </div>
             </div>
@@ -1242,39 +1528,16 @@
 /* ── PANEL CONTAINER ── */
 #ec-block .ec-panel {
     position: relative;
-    border-radius: 20px;
+    border-radius: 16px;
     overflow: hidden;
-    background:
-        linear-gradient(180deg, rgba(255,255,255,.03) 0%, transparent 40%),
-        linear-gradient(160deg, #03091a 0%, #060f26 25%, #081830 55%, #06122a 80%, #03091a 100%);
-    border: 1px solid rgba(0,180,255,.15);
-    box-shadow:
-        inset 0 1px 0 rgba(100,180,255,.07),
-        inset 0 -1px 0 rgba(0,0,0,.35),
-        0 16px 50px rgba(0,0,0,.45),
-        0 0 35px rgba(0,70,180,.05);
+    background: rgba(255,255,255,0.72);
+    border: 1px solid rgba(255,255,255,0.55);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
-#ec-block .ec-panel::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-        linear-gradient(rgba(0,160,255,.028) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,160,255,.028) 1px, transparent 1px);
-    background-size: 36px 36px;
-    pointer-events: none;
-    z-index: 0;
-}
-#ec-block .ec-panel::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(ellipse 35% 70% at 5% 50%, rgba(0,100,255,.07) 0%, transparent 55%),
-        radial-gradient(ellipse 20% 40% at 95% 50%, rgba(0,160,255,.05) 0%, transparent 55%);
-    pointer-events: none;
-    z-index: 0;
-}
+#ec-block .ec-panel::before { display: none; }
+#ec-block .ec-panel::after  { display: none; }
 
 /* ── LAYOUT HORIZONTAL ── */
 #ec-block .ec-layout {
@@ -1295,9 +1558,9 @@
     gap: .95rem;
 }
 #ec-block .ec-side-left  { flex: 1.55; min-width: 0; }
-#ec-block .ec-side-right { flex: 1; min-width: 0; border-top: 1px solid rgba(255,255,255,.05); }
+#ec-block .ec-side-right { flex: 1; min-width: 0; border-top: 1px solid rgba(0,0,0,0.07); }
 @media (min-width: 1024px) {
-    #ec-block .ec-side-right { border-top: none; border-left: 1px solid rgba(0,180,255,.12); }
+    #ec-block .ec-side-right { border-top: none; border-left: 1px solid rgba(0,0,0,0.07); }
 }
 
 /* ── BLOCK HEADER ── */
@@ -1306,7 +1569,7 @@
     align-items: center;
     gap: .6rem;
     padding-bottom: .7rem;
-    border-bottom: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
 }
 #ec-block .ec-header-icon {
     width: 28px; height: 28px;
@@ -1316,29 +1579,31 @@
     justify-content: center;
     font-size: .75rem;
     flex-shrink: 0;
+    background: rgba(94,124,141,0.14);
+    border: 1px solid rgba(94,124,141,0.22);
 }
 #ec-block .ec-header-title {
     font-size: .76rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .09em;
-    color: rgba(255,255,255,.72);
-    text-shadow: 0 0 12px rgba(0,180,255,.35);
+    color: #4A4744;
+    text-shadow: none;
 }
 #ec-block .ec-header-line {
     flex: 1;
     height: 1px;
-    background: linear-gradient(90deg, rgba(0,180,255,.28), transparent);
+    background: linear-gradient(90deg, rgba(94,124,141,0.25), transparent);
 }
 #ec-block .ec-header-nav {
     font-size: .68rem;
-    color: rgba(255,255,255,.3);
+    color: #7A7269;
     font-weight: 600;
     letter-spacing: .05em;
     cursor: pointer;
     transition: color .2s;
 }
-#ec-block .ec-header-nav:hover { color: rgba(255,255,255,.65); }
+#ec-block .ec-header-nav:hover { color: #3d6070; }
 
 /* ══ ENGAGE CARDS — 3 colunas ══ */
 #ec-block .ec-cards {
@@ -1370,23 +1635,21 @@
 
 /* Card azul — Apoiadores */
 #ec-block .ec-card-blue {
-    background: linear-gradient(145deg, #0b1e4e, #07153c);
-    border: 1px solid rgba(40,120,255,.3);
-    box-shadow: inset 0 0 22px rgba(0,80,255,.1), 0 4px 14px rgba(0,0,0,.35);
+    background: linear-gradient(145deg, #7A97A8, #6E8797);
+    border: 1px solid rgba(122,151,168,.3);
+    box-shadow: 0 4px 14px rgba(122,151,168,.22);
 }
 /* Card verde — Interações */
 #ec-block .ec-card-green {
-    background: linear-gradient(145deg, rgba(0,100,60,.55), rgba(0,60,35,.65));
-    border: 1px solid rgba(0,200,130,.28);
-    backdrop-filter: blur(10px);
-    box-shadow: inset 0 0 22px rgba(0,180,100,.08), 0 4px 14px rgba(0,0,0,.35);
+    background: linear-gradient(145deg, #7E9F8B, #6F907B);
+    border: 1px solid rgba(126,159,139,.3);
+    box-shadow: 0 4px 14px rgba(126,159,139,.22);
 }
 /* Card laranja — Tarefas */
 #ec-block .ec-card-orange {
-    background: linear-gradient(145deg, rgba(155,70,0,.5), rgba(95,38,0,.62));
-    border: 1px solid rgba(255,130,0,.28);
-    backdrop-filter: blur(10px);
-    box-shadow: inset 0 0 22px rgba(255,110,0,.08), 0 4px 14px rgba(0,0,0,.35);
+    background: linear-gradient(145deg, #C89A62, #B78652);
+    border: 1px solid rgba(200,154,98,.3);
+    box-shadow: 0 4px 14px rgba(200,154,98,.22);
 }
 
 /* ── CARD ICON CIRCLE ── */
@@ -1407,17 +1670,18 @@
     font-weight: 800;
     line-height: 1;
     letter-spacing: -.02em;
+    color: #fff;
 }
 #ec-block .ec-card-label {
     font-size: .7rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: .07em;
-    color: rgba(255,255,255,.5);
+    color: rgba(255,255,255,0.75);
 }
 #ec-block .ec-card-sub {
     font-size: .62rem;
-    color: rgba(255,255,255,.28);
+    color: rgba(255,255,255,0.65);
     margin-top: .1rem;
     letter-spacing: .02em;
 }
@@ -1433,7 +1697,7 @@
     text-align: center;
     font-size: .62rem;
     font-weight: 600;
-    color: rgba(255,255,255,.22);
+    color: #8A8178;
     padding: .2rem 0;
     letter-spacing: .04em;
 }
@@ -1449,17 +1713,17 @@
     justify-content: center;
     border-radius: 6px;
     font-size: .68rem;
-    color: rgba(255,255,255,.5);
+    color: #5B5752;
     cursor: pointer;
     transition: background .18s, color .18s;
     position: relative;
 }
-#ec-block .ec-cal-day:hover { background: rgba(0,180,255,.12); color: #fff; }
+#ec-block .ec-cal-day:hover { background: rgba(94,124,141,0.12); color: #3d6070; }
 #ec-block .ec-cal-day.today {
-    background: linear-gradient(135deg, #0066bb, #00a8cc);
+    background: linear-gradient(135deg, #7A97A8, #6E8797);
     color: #fff;
     font-weight: 700;
-    box-shadow: 0 0 12px rgba(0,170,200,.4);
+    box-shadow: 0 2px 8px rgba(122,151,168,0.28);
 }
 #ec-block .ec-cal-day.has-dot::after {
     content: '';
@@ -1469,9 +1733,9 @@
     transform: translateX(-50%);
     width: 3px; height: 3px;
     border-radius: 50%;
-    background: #00d4ff;
+    background: #C89A62;
 }
-#ec-block .ec-cal-day.today.has-dot::after { background: rgba(255,255,255,.7); }
+#ec-block .ec-cal-day.today.has-dot::after { background: rgba(255,255,255,.8); }
 
 /* ══ AGENDA ══ */
 #ec-block .ec-agenda-title {
@@ -1479,13 +1743,13 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .07em;
-    color: rgba(255,255,255,.38);
+    color: #7A7269;
     margin-bottom: .45rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
-#ec-block .ec-agenda-sub { font-size: .6rem; color: rgba(255,255,255,.2); font-weight: 400; }
+#ec-block .ec-agenda-sub { font-size: .6rem; color: #8A8178; font-weight: 400; }
 #ec-block .ec-agenda-item {
     display: flex;
     align-items: flex-start;
@@ -1495,10 +1759,10 @@
     transition: background .18s;
     margin-bottom: .25rem;
 }
-#ec-block .ec-agenda-item:hover { background: rgba(255,255,255,.04); }
+#ec-block .ec-agenda-item:hover { background: rgba(94,124,141,0.06); }
 #ec-block .ec-agenda-time {
     font-size: .62rem;
-    color: rgba(255,255,255,.4);
+    color: #7A7269;
     width: 36px;
     flex-shrink: 0;
     padding-top: .1rem;
@@ -1508,7 +1772,7 @@
 #ec-block .ec-agenda-name {
     font-size: .75rem;
     font-weight: 600;
-    color: rgba(255,255,255,.78);
+    color: #3A3735;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1526,7 +1790,7 @@
 }
 #ec-block .ec-agenda-score {
     font-size: .6rem;
-    color: rgba(255,255,255,.25);
+    color: #8A8178;
 }
 </style>
 
@@ -1539,9 +1803,8 @@
         <div class="ec-side ec-side-left">
 
             <div class="ec-header">
-                <div class="ec-header-icon"
-                     style="background:rgba(0,150,255,.14);border:1px solid rgba(0,150,255,.2);">
-                    <i class="fas fa-comments" style="color:#60a5fa;"></i>
+                <div class="ec-header-icon">
+                    <i class="fas fa-comments" style="color:#5E7C8D;"></i>
                 </div>
                 <span class="ec-header-title">Engajamento e Comunicação</span>
                 <span class="ec-header-line"></span>
@@ -1549,47 +1812,38 @@
 
             <div class="ec-cards">
 
-                {{-- APOIADORES — azul --}}
+                {{-- APOIADORES — azul petróleo --}}
                 <div class="ec-card ec-card-blue">
                     <div class="ec-icon-wrap"
-                         style="background:rgba(40,120,255,.18);box-shadow:0 0 14px rgba(40,120,255,.3);">
-                        <i class="fas fa-users" style="color:#7eb8ff;"></i>
+                         style="background:rgba(255,255,255,0.22);">
+                        <i class="fas fa-users" style="color:#fff;"></i>
                     </div>
-                    <div class="ec-card-big"
-                         style="color:#7eb8ff;text-shadow:0 0 18px rgba(80,160,255,.65),0 0 35px rgba(40,120,255,.35);">
-                        3.572
-                    </div>
+                    <div class="ec-card-big">3.572</div>
                     <div class="ec-card-label">apoiadores</div>
                     <div class="ec-card-sub">3.572 Ativos &nbsp;·&nbsp; 63 Novos</div>
                 </div>
 
-                {{-- INTERAÇÕES — verde --}}
+                {{-- INTERAÇÕES — verde institucional --}}
                 <div class="ec-card ec-card-green">
                     <div class="ec-icon-wrap"
-                         style="background:rgba(0,200,120,.18);box-shadow:0 0 14px rgba(0,200,120,.3);">
-                        <i class="fas fa-handshake" style="color:#34d399;"></i>
+                         style="background:rgba(255,255,255,0.22);">
+                        <i class="fas fa-handshake" style="color:#fff;"></i>
                     </div>
                     <div style="display:flex;align-items:baseline;gap:.3rem;">
-                        <div class="ec-card-big"
-                             style="color:#34d399;text-shadow:0 0 18px rgba(52,211,153,.65),0 0 35px rgba(0,180,100,.35);">
-                            7
-                        </div>
-                        <span style="font-size:.8rem;font-weight:700;color:rgba(52,211,153,.7);">novas</span>
+                        <div class="ec-card-big">7</div>
+                        <span style="font-size:.8rem;font-weight:700;color:rgba(255,255,255,0.75);">novas</span>
                     </div>
                     <div class="ec-card-label">interações</div>
                     <div class="ec-card-sub">7 Encontros &nbsp;·&nbsp; 62 Dados</div>
                 </div>
 
-                {{-- TAREFAS ENCERRADAS — laranja --}}
+                {{-- TAREFAS ENCERRADAS — âmbar queimado --}}
                 <div class="ec-card ec-card-orange">
                     <div class="ec-icon-wrap"
-                         style="background:rgba(255,120,0,.18);box-shadow:0 0 14px rgba(255,120,0,.3);">
-                        <i class="fas fa-bolt" style="color:#fb923c;"></i>
+                         style="background:rgba(255,255,255,0.22);">
+                        <i class="fas fa-bolt" style="color:#fff;"></i>
                     </div>
-                    <div class="ec-card-big"
-                         style="color:#fb923c;text-shadow:0 0 18px rgba(251,146,60,.65),0 0 35px rgba(255,100,0,.35);">
-                        473
-                    </div>
+                    <div class="ec-card-big">473</div>
                     <div class="ec-card-label">tarefas encerradas</div>
                     <div class="ec-card-sub">6 por mês &nbsp;·&nbsp; média</div>
                 </div>
@@ -1605,9 +1859,8 @@
 
             {{-- Header --}}
             <div class="ec-header">
-                <div class="ec-header-icon"
-                     style="background:rgba(255,160,50,.12);border:1px solid rgba(255,160,50,.18);">
-                    <i class="fas fa-calendar-alt" style="color:#fbbf24;"></i>
+                <div class="ec-header-icon">
+                    <i class="fas fa-calendar-alt" style="color:#C89A62;"></i>
                 </div>
                 <span class="ec-header-title">Calendário</span>
                 <span class="ec-header-line" style="background:linear-gradient(90deg,rgba(255,160,50,.28),transparent);"></span>
@@ -1705,24 +1958,16 @@
 
 #gim-block .gim-panel {
     position: relative;
-    border-radius: 20px;
+    border-radius: 16px;
     overflow: hidden;
-    background:
-        linear-gradient(180deg, rgba(255,255,255,.03) 0%, transparent 35%),
-        linear-gradient(160deg, #03091a 0%, #060f26 30%, #081830 55%, #06122a 80%, #03091a 100%);
-    border: 1px solid rgba(0,180,255,.13);
-    box-shadow: 0 16px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(100,180,255,.06);
+    background: rgba(255,255,255,0.72);
+    border: 1px solid rgba(255,255,255,0.55);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     padding: 1.4rem 1.6rem 1.2rem;
 }
-#gim-block .gim-panel::before {
-    content: '';
-    position: absolute; inset: 0;
-    background-image:
-        linear-gradient(rgba(0,160,255,.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,160,255,.025) 1px, transparent 1px);
-    background-size: 36px 36px;
-    pointer-events: none; z-index: 0;
-}
+#gim-block .gim-panel::before { display: none; }
 
 /* ── HEADER ── */
 #gim-block .gim-header {
@@ -1736,21 +1981,21 @@
     width: 34px; height: 34px; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
     font-size: .85rem; flex-shrink: 0;
-    background: rgba(0,150,255,.14); border: 1px solid rgba(0,150,255,.22);
+    background: rgba(94,124,141,0.14); border: 1px solid rgba(94,124,141,0.22);
 }
 #gim-block .gim-header-title {
     font-size: .8rem; font-weight: 700;
     text-transform: uppercase; letter-spacing: .07em;
-    color: rgba(255,255,255,.75);
+    color: #4A4744;
 }
 #gim-block .gim-ver-mais {
     font-size: .72rem; font-weight: 600;
-    color: #60a5fa;
-    text-decoration: none; opacity: .8;
+    color: #5E7C8D;
+    text-decoration: none; opacity: .85;
     transition: opacity .2s;
     display: flex; align-items: center; gap: .3rem;
 }
-#gim-block .gim-ver-mais:hover { opacity: 1; }
+#gim-block .gim-ver-mais:hover { opacity: 1; color: #3d6070; }
 
 /* ── GRID DE MINI CARDS ── */
 #gim-block .gim-grid {
@@ -1774,35 +2019,35 @@
 
 /* ── CARD AZUL — Tarefas ── */
 #gim-block .gim-card-blue {
-    background: linear-gradient(145deg, #0c2050, #071640);
-    border: 1px solid rgba(40,120,255,.32);
-    box-shadow: inset 0 0 22px rgba(0,80,255,.1), 0 4px 16px rgba(0,0,0,.3);
+    background: linear-gradient(145deg, #7A97A8, #6E8797);
+    border: 1px solid rgba(122,151,168,.3);
+    box-shadow: 0 4px 16px rgba(122,151,168,.22);
 }
-#gim-block .gim-card-blue:hover { box-shadow: 0 0 28px rgba(40,120,255,.2), 0 8px 24px rgba(0,0,0,.35); }
+#gim-block .gim-card-blue:hover { box-shadow: 0 8px 24px rgba(122,151,168,.32); }
 
 /* ── CARD LARANJA — Solicitações ── */
 #gim-block .gim-card-orange {
-    background: linear-gradient(145deg, rgba(130,50,0,.6), rgba(80,25,0,.7));
-    border: 1px solid rgba(255,120,30,.32);
-    box-shadow: inset 0 0 22px rgba(200,80,0,.1), 0 4px 16px rgba(0,0,0,.3);
+    background: linear-gradient(145deg, #C89A62, #B78652);
+    border: 1px solid rgba(200,154,98,.3);
+    box-shadow: 0 4px 16px rgba(200,154,98,.22);
 }
-#gim-block .gim-card-orange:hover { box-shadow: 0 0 28px rgba(255,120,30,.2), 0 8px 24px rgba(0,0,0,.35); }
+#gim-block .gim-card-orange:hover { box-shadow: 0 8px 24px rgba(200,154,98,.32); }
 
 /* ── CARD VERMELHO — Reclamações ── */
 #gim-block .gim-card-red {
-    background: linear-gradient(145deg, rgba(120,15,15,.6), rgba(70,5,5,.7));
-    border: 1px solid rgba(220,60,60,.3);
-    box-shadow: inset 0 0 22px rgba(200,0,0,.1), 0 4px 16px rgba(0,0,0,.3);
+    background: linear-gradient(145deg, #B9786F, #A5665D);
+    border: 1px solid rgba(185,120,111,.3);
+    box-shadow: 0 4px 16px rgba(185,120,111,.22);
 }
-#gim-block .gim-card-red:hover { box-shadow: 0 0 28px rgba(220,60,60,.2), 0 8px 24px rgba(0,0,0,.35); }
+#gim-block .gim-card-red:hover { box-shadow: 0 8px 24px rgba(185,120,111,.32); }
 
 /* ── CARD VERDE — Finanças ── */
 #gim-block .gim-card-green {
-    background: linear-gradient(145deg, rgba(5,80,40,.65), rgba(2,50,22,.75));
-    border: 1px solid rgba(40,200,100,.28);
-    box-shadow: inset 0 0 22px rgba(0,160,80,.1), 0 4px 16px rgba(0,0,0,.3);
+    background: linear-gradient(145deg, #7E9F8B, #6F907B);
+    border: 1px solid rgba(126,159,139,.3);
+    box-shadow: 0 4px 16px rgba(126,159,139,.22);
 }
-#gim-block .gim-card-green:hover { box-shadow: 0 0 28px rgba(40,200,100,.2), 0 8px 24px rgba(0,0,0,.35); }
+#gim-block .gim-card-green:hover { box-shadow: 0 8px 24px rgba(126,159,139,.32); }
 
 /* ── ESTRUTURA INTERNA DO CARD ── */
 #gim-block .gim-card-top {
@@ -1820,10 +2065,10 @@
 #gim-block .gim-card-title {
     font-size: .75rem; font-weight: 700;
     text-transform: uppercase; letter-spacing: .06em;
-    color: rgba(255,255,255,.65);
+    color: rgba(255,255,255,0.85);
 }
 #gim-block .gim-card-meta {
-    font-size: .68rem; color: rgba(255,255,255,.38);
+    font-size: .68rem; color: rgba(255,255,255,0.7);
     display: flex; flex-wrap: wrap; gap: .3rem;
 }
 #gim-block .gim-tag {
@@ -1839,7 +2084,7 @@
     <div class="gim-header">
         <div class="gim-header-left">
             <div class="gim-header-icon">
-                <i class="fas fa-cogs" style="color:#60a5fa;"></i>
+                <i class="fas fa-cogs" style="color:#5E7C8D;"></i>
             </div>
             <span class="gim-header-title">Gestão Interna</span>
         </div>
@@ -1959,57 +2204,17 @@
 /* ── CONTAINER PANORÂMICO PRINCIPAL ── */
 #gi-block .gp-panel {
     position: relative;
-    border-radius: 20px;
+    border-radius: 16px;
     overflow: hidden;
-    /* Gradiente metálico azul-escuro com profundidade */
-    background:
-        linear-gradient(180deg,
-            rgba(255,255,255,.03) 0%,
-            transparent 40%
-        ),
-        linear-gradient(160deg,
-            #03091a 0%,
-            #060f26 25%,
-            #081830 50%,
-            #06122a 75%,
-            #03091a 100%
-        );
-    /* Borda com brilho sutil */
-    border: 1px solid rgba(0,180,255,.16);
-    /* Sombra interna + sombra externa para profundidade */
-    box-shadow:
-        inset 0 1px 0 rgba(100,180,255,.08),
-        inset 0 -1px 0 rgba(0,0,0,.4),
-        inset 1px 0 0 rgba(0,120,255,.06),
-        inset -1px 0 0 rgba(0,120,255,.06),
-        0 20px 60px rgba(0,0,0,.5),
-        0 0 40px rgba(0,80,200,.06);
+    background: rgba(255,255,255,0.72);
+    border: 1px solid rgba(255,255,255,0.55);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
-/* Textura de grid tecnológica */
-#gi-block .gp-panel::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-        linear-gradient(rgba(0,160,255,.028) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,160,255,.028) 1px, transparent 1px);
-    background-size: 36px 36px;
-    pointer-events: none;
-    z-index: 0;
-}
-/* Iluminação difusa nas extremidades */
-#gi-block .gp-panel::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(ellipse 40% 60% at 5% 50%, rgba(0,100,255,.07) 0%, transparent 55%),
-        radial-gradient(ellipse 25% 40% at 95% 50%, rgba(0,160,255,.05) 0%, transparent 55%),
-        radial-gradient(ellipse 30% 30% at 50% 100%, rgba(0,80,200,.04) 0%, transparent 60%);
-    pointer-events: none;
-    z-index: 0;
-}
+#gi-block .gp-panel::before { display: none; }
+#gi-block .gp-panel::after  { display: none; }
 
 /* ── SEPARADOR VERTICAL ENTRE BLOCOS ── */
 #gi-block .gp-divider {
@@ -2017,9 +2222,9 @@
     background: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(0,180,255,.25) 20%,
-        rgba(0,180,255,.35) 50%,
-        rgba(0,180,255,.25) 80%,
+        rgba(0,0,0,0.1) 20%,
+        rgba(0,0,0,0.12) 50%,
+        rgba(0,0,0,0.1) 80%,
         transparent 100%
     );
     flex-shrink: 0;
@@ -2042,7 +2247,7 @@
     align-items: center;
     gap: .6rem;
     padding-bottom: .75rem;
-    border-bottom: 1px solid rgba(255,255,255,.07);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
 }
 #gi-block .gp-header-icon {
     width: 30px; height: 30px;
@@ -2052,19 +2257,21 @@
     justify-content: center;
     font-size: .8rem;
     flex-shrink: 0;
+    background: rgba(94,124,141,0.14);
+    border: 1px solid rgba(94,124,141,0.22);
 }
 #gi-block .gp-header-title {
     font-size: .78rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .1em;
-    color: rgba(255,255,255,.75);
-    text-shadow: 0 0 14px rgba(0,180,255,.4);
+    color: #4A4744;
+    text-shadow: none;
 }
 #gi-block .gp-header-line {
     flex: 1;
     height: 1px;
-    background: linear-gradient(90deg, rgba(0,180,255,.3), transparent);
+    background: linear-gradient(90deg, rgba(94,124,141,0.25), transparent);
 }
 
 /* ══ CARDS DE MÉTRICAS ══ */
@@ -2099,65 +2306,50 @@
     pointer-events: none;
 }
 
-/* ── CARD AZUL ESCURO (Tarefas, Finanças) ── */
+/* ── CARD AZUL PETRÓLEO (Tarefas, Finanças) ── */
 #gi-block .gp-card-blue {
-    background: linear-gradient(145deg, #0c2050, #071640);
-    border: 1px solid rgba(40,120,255,.32);
-    box-shadow:
-        inset 0 0 22px rgba(0,80,255,.1),
-        0 0 18px rgba(0,80,255,.08),
-        0 4px 12px rgba(0,0,0,.3);
+    background: linear-gradient(145deg, #7A97A8, #6E8797);
+    border: 1px solid rgba(122,151,168,.3);
+    box-shadow: 0 4px 12px rgba(122,151,168,.22);
 }
 #gi-block .gp-card-blue .gp-card-value {
-    color: #7eb8ff;
-    text-shadow: 0 0 16px rgba(80,160,255,.7), 0 0 30px rgba(40,120,255,.4);
+    color: #fff;
+    text-shadow: none;
 }
 
-/* ── CARD VERMELHO (Solicitações) ── */
+/* ── CARD VERMELHO QUEIMADO (Solicitações) ── */
 #gi-block .gp-card-red {
-    background: linear-gradient(145deg, rgba(140,15,15,.55), rgba(80,5,5,.65));
-    border: 1px solid rgba(220,60,60,.3);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow:
-        inset 0 0 24px rgba(200,0,0,.1),
-        0 0 18px rgba(200,0,0,.07),
-        0 4px 12px rgba(0,0,0,.3);
+    background: linear-gradient(145deg, #B9786F, #A5665D);
+    border: 1px solid rgba(185,120,111,.3);
+    box-shadow: 0 4px 12px rgba(185,120,111,.22);
 }
 #gi-block .gp-card-red .gp-card-value {
-    color: #f87171;
-    text-shadow: 0 0 16px rgba(248,113,113,.7), 0 0 30px rgba(220,0,0,.4);
+    color: #fff;
+    text-shadow: none;
 }
 
-/* ── CARD LARANJA (Reclamações) ── */
+/* ── CARD ÂMBAR (Reclamações) ── */
 #gi-block .gp-card-orange {
-    background: linear-gradient(145deg, rgba(160,75,0,.52), rgba(100,38,0,.62));
-    border: 1px solid rgba(255,130,0,.3);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow:
-        inset 0 0 24px rgba(255,110,0,.09),
-        0 0 18px rgba(255,110,0,.07),
-        0 4px 12px rgba(0,0,0,.3);
+    background: linear-gradient(145deg, #C89A62, #B78652);
+    border: 1px solid rgba(200,154,98,.3);
+    box-shadow: 0 4px 12px rgba(200,154,98,.22);
 }
 #gi-block .gp-card-orange .gp-card-value {
-    color: #fb923c;
-    text-shadow: 0 0 16px rgba(251,146,60,.7), 0 0 30px rgba(255,100,0,.4);
+    color: #fff;
+    text-shadow: none;
 }
 
-/* ── CARD GLASS AZUL (Secretarias, link territorial) ── */
+/* ── CARD GLASS (Secretarias, link territorial) ── */
 #gi-block .gp-card-glass {
-    background: rgba(15,45,100,.28);
-    border: 1px solid rgba(100,160,220,.2);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow:
-        inset 0 1px 0 rgba(150,200,255,.08),
-        0 4px 12px rgba(0,0,0,.25);
+    background: rgba(244,241,236,0.72);
+    border: 1px solid rgba(0,0,0,0.09);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.05);
 }
 #gi-block .gp-card-glass .gp-card-value {
-    color: #93c5fd;
-    text-shadow: 0 0 14px rgba(147,197,253,.5);
+    color: #5E7C8D;
+    text-shadow: none;
 }
 
 /* ── ELEMENTOS INTERNOS DO CARD ── */
@@ -2178,12 +2370,13 @@
 #gi-block .gp-card-label {
     font-size: .72rem;
     font-weight: 600;
-    color: rgba(255,255,255,.7);
+    color: rgba(255,255,255,0.82);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     letter-spacing: .02em;
 }
+#gi-block .gp-card-glass .gp-card-label { color: #5B5752; }
 #gi-block .gp-card-value {
     font-size: 1.75rem;
     font-weight: 800;
@@ -2192,19 +2385,20 @@
 }
 #gi-block .gp-card-footer {
     font-size: .62rem;
-    color: rgba(255,255,255,.3);
+    color: rgba(255,255,255,0.65);
     letter-spacing: .03em;
     line-height: 1.5;
 }
+#gi-block .gp-card-glass .gp-card-footer { color: #7A7269; }
 #gi-block .gp-card-footer .gp-sep {
-    color: rgba(255,255,255,.15);
+    color: rgba(255,255,255,0.35);
     margin: 0 .3em;
 }
 /* Barra de progresso interna */
 #gi-block .gp-mini-bar {
     height: 3px;
     border-radius: 2px;
-    background: rgba(255,255,255,.06);
+    background: rgba(255,255,255,0.22);
     overflow: hidden;
     margin-top: .25rem;
 }
@@ -2218,38 +2412,13 @@
     border-radius: 12px;
     overflow: hidden;
     position: relative;
-    background: linear-gradient(145deg, #04101e, #030c18);
-    border: 1px solid rgba(0,160,220,.2);
-    box-shadow:
-        inset 0 0 30px rgba(0,80,180,.08),
-        0 0 20px rgba(0,80,180,.06);
+    background: linear-gradient(145deg, #E7E2DB, #DDD6CE);
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
     flex: 1;
 }
-/* Grid holográfico no mapa */
-#gi-block .gp-map-container::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-        linear-gradient(rgba(0,200,255,.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,200,255,.04) 1px, transparent 1px);
-    background-size: 18px 18px;
-    z-index: 1;
-    pointer-events: none;
-}
-/* Overlay translúcido holográfico */
-#gi-block .gp-map-container::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-        ellipse at 50% 40%,
-        rgba(0,150,255,.04) 0%,
-        transparent 65%
-    );
-    z-index: 1;
-    pointer-events: none;
-}
+#gi-block .gp-map-container::before { display: none; }
+#gi-block .gp-map-container::after  { display: none; }
 
 /* ── LEGENDA DO MAPA ── */
 #gi-block .gp-legend {
@@ -2262,7 +2431,7 @@
     align-items: center;
     gap: .5rem;
     font-size: .68rem;
-    color: rgba(255,255,255,.45);
+    color: #5B5752;
     letter-spacing: .03em;
 }
 #gi-block .gp-legend-dot {
@@ -2278,18 +2447,18 @@
     gap: .5rem;
     padding: .45rem .7rem;
     border-radius: 8px;
-    background: rgba(255,255,255,.04);
-    border: 1px solid rgba(255,255,255,.07);
+    background: rgba(244,241,236,0.65);
+    border: 1px solid rgba(0,0,0,0.07);
 }
 #gi-block .gp-stat-value {
     font-size: .95rem;
     font-weight: 700;
-    color: #fff;
+    color: #3A3735;
     line-height: 1;
 }
 #gi-block .gp-stat-label {
     font-size: .6rem;
-    color: rgba(255,255,255,.35);
+    color: #7A7269;
     letter-spacing: .04em;
     text-transform: uppercase;
 }
@@ -2309,9 +2478,8 @@
 
                 {{-- Header --}}
                 <div class="gp-header">
-                    <div class="gp-header-icon"
-                         style="background:rgba(0,140,255,.15);border:1px solid rgba(0,140,255,.2);">
-                        <i class="fas fa-layer-group" style="color:#60a5fa;"></i>
+                    <div class="gp-header-icon">
+                        <i class="fas fa-layer-group" style="color:#5E7C8D;"></i>
                     </div>
                     <span class="gp-header-title">Gestão Interna</span>
                     <span class="gp-header-line"></span>
@@ -2320,12 +2488,11 @@
                 {{-- Grid de 6 cards: 3 colunas × 2 linhas --}}
                 <div class="gp-cards-grid">
 
-                    {{-- TAREFAS — azul escuro --}}
+                    {{-- TAREFAS — azul petróleo --}}
                     <div class="gp-card gp-card-blue">
                         <div class="gp-card-top">
-                            <div class="gp-card-icon"
-                                 style="background:rgba(40,120,255,.2);box-shadow:0 0 8px rgba(40,120,255,.25);">
-                                <i class="fas fa-tasks" style="color:#7eb8ff;"></i>
+                            <div class="gp-card-icon" style="background:rgba(255,255,255,0.22);">
+                                <i class="fas fa-tasks" style="color:#fff;"></i>
                             </div>
                             <span class="gp-card-label">Tarefas</span>
                         </div>
@@ -2334,16 +2501,15 @@
                             18 pendentes<span class="gp-sep">·</span>8 concluídas
                         </div>
                         <div class="gp-mini-bar">
-                            <div class="gp-mini-bar-fill" style="width:31%;background:linear-gradient(90deg,#3b82f6,#60a5fa);box-shadow:0 0 6px rgba(96,165,250,.6);"></div>
+                            <div class="gp-mini-bar-fill" style="width:31%;background:rgba(255,255,255,0.55);"></div>
                         </div>
                     </div>
 
-                    {{-- SOLICITAÇÕES — vermelho glass --}}
+                    {{-- SOLICITAÇÕES — vermelho queimado --}}
                     <div class="gp-card gp-card-red">
                         <div class="gp-card-top">
-                            <div class="gp-card-icon"
-                                 style="background:rgba(220,50,50,.25);box-shadow:0 0 8px rgba(220,50,50,.2);">
-                                <i class="fas fa-file-signature" style="color:#fca5a5;"></i>
+                            <div class="gp-card-icon" style="background:rgba(255,255,255,0.22);">
+                                <i class="fas fa-file-signature" style="color:#fff;"></i>
                             </div>
                             <span class="gp-card-label">Solicitações</span>
                         </div>
@@ -2352,16 +2518,15 @@
                             9 planejadas<span class="gp-sep">·</span>8 tarefas
                         </div>
                         <div class="gp-mini-bar">
-                            <div class="gp-mini-bar-fill" style="width:88%;background:linear-gradient(90deg,#dc2626,#f87171);box-shadow:0 0 6px rgba(248,113,113,.6);"></div>
+                            <div class="gp-mini-bar-fill" style="width:88%;background:rgba(255,255,255,0.55);"></div>
                         </div>
                     </div>
 
-                    {{-- RECLAMAÇÕES — laranja âmbar --}}
+                    {{-- RECLAMAÇÕES — âmbar queimado --}}
                     <div class="gp-card gp-card-orange">
                         <div class="gp-card-top">
-                            <div class="gp-card-icon"
-                                 style="background:rgba(255,120,0,.25);box-shadow:0 0 8px rgba(255,120,0,.2);">
-                                <i class="fas fa-exclamation-triangle" style="color:#fdba74;"></i>
+                            <div class="gp-card-icon" style="background:rgba(255,255,255,0.22);">
+                                <i class="fas fa-exclamation-triangle" style="color:#fff;"></i>
                             </div>
                             <span class="gp-card-label">Reclamações</span>
                         </div>
@@ -2370,16 +2535,15 @@
                             4 analisadas<span class="gp-sep">·</span>6 abertas
                         </div>
                         <div class="gp-mini-bar">
-                            <div class="gp-mini-bar-fill" style="width:55%;background:linear-gradient(90deg,#ea580c,#fb923c);box-shadow:0 0 6px rgba(251,146,60,.6);"></div>
+                            <div class="gp-mini-bar-fill" style="width:55%;background:rgba(255,255,255,0.55);"></div>
                         </div>
                     </div>
 
-                    {{-- FINANÇAS — azul escuro --}}
+                    {{-- FINANÇAS — azul petróleo --}}
                     <div class="gp-card gp-card-blue">
                         <div class="gp-card-top">
-                            <div class="gp-card-icon"
-                                 style="background:rgba(40,120,255,.2);box-shadow:0 0 8px rgba(40,120,255,.25);">
-                                <i class="fas fa-coins" style="color:#7eb8ff;"></i>
+                            <div class="gp-card-icon" style="background:rgba(255,255,255,0.22);">
+                                <i class="fas fa-coins" style="color:#fff;"></i>
                             </div>
                             <span class="gp-card-label">Finanças</span>
                         </div>
@@ -2388,16 +2552,16 @@
                             10 lançamentos<span class="gp-sep">·</span>4 vouchers
                         </div>
                         <div class="gp-mini-bar">
-                            <div class="gp-mini-bar-fill" style="width:72%;background:linear-gradient(90deg,#1d4ed8,#60a5fa);box-shadow:0 0 6px rgba(96,165,250,.6);"></div>
+                            <div class="gp-mini-bar-fill" style="width:72%;background:rgba(255,255,255,0.55);"></div>
                         </div>
                     </div>
 
-                    {{-- SECRETARIAS E ÓRGÃOS — glass azul --}}
+                    {{-- SECRETARIAS E ÓRGÃOS — glass institucional --}}
                     <a href="{{ route('secretarias.index') }}" class="gp-card gp-card-glass" style="text-decoration:none;">
                         <div class="gp-card-top">
                             <div class="gp-card-icon"
-                                 style="background:rgba(100,160,220,.15);border:1px solid rgba(100,160,220,.15);">
-                                <i class="fas fa-building" style="color:#93c5fd;"></i>
+                                 style="background:rgba(94,124,141,0.14);border:1px solid rgba(94,124,141,0.2);">
+                                <i class="fas fa-building" style="color:#5E7C8D;"></i>
                             </div>
                             <span class="gp-card-label">Secretarias</span>
                         </div>
@@ -2406,25 +2570,24 @@
                             e Órgãos<span class="gp-sep">·</span>vinculados
                         </div>
                         <div class="gp-mini-bar">
-                            <div class="gp-mini-bar-fill" style="width:60%;background:linear-gradient(90deg,#1e40af,#93c5fd);box-shadow:0 0 6px rgba(147,197,253,.5);"></div>
+                            <div class="gp-mini-bar-fill" style="width:60%;background:linear-gradient(90deg,#7A97A8,#8AA9BA);"></div>
                         </div>
                     </a>
 
-                    {{-- LINK ANÁLISE TERRITORIAL — glass --}}
-                    <a href="{{ route('mapeamento.index') }}" class="gp-card gp-card-glass" style="text-decoration:none;border-color:rgba(0,200,180,.2);">
+                    {{-- LINK ANÁLISE TERRITORIAL — verde institucional --}}
+                    <a href="{{ route('mapeamento.index') }}" class="gp-card gp-card-green" style="text-decoration:none;">
                         <div class="gp-card-top">
-                            <div class="gp-card-icon"
-                                 style="background:rgba(0,200,180,.15);border:1px solid rgba(0,200,180,.15);">
-                                <i class="fas fa-map-marked-alt" style="color:#34d399;"></i>
+                            <div class="gp-card-icon" style="background:rgba(255,255,255,0.22);">
+                                <i class="fas fa-map-marked-alt" style="color:#fff;"></i>
                             </div>
                             <span class="gp-card-label">Territorial</span>
                         </div>
-                        <div class="gp-card-value" style="color:#34d399;text-shadow:0 0 16px rgba(52,211,153,.7);">5</div>
+                        <div class="gp-card-value">5</div>
                         <div class="gp-card-footer">
                             análise<span class="gp-sep">·</span>áreas ativas
                         </div>
                         <div class="gp-mini-bar">
-                            <div class="gp-mini-bar-fill" style="width:50%;background:linear-gradient(90deg,#059669,#34d399);box-shadow:0 0 6px rgba(52,211,153,.5);"></div>
+                            <div class="gp-mini-bar-fill" style="width:50%;background:rgba(255,255,255,0.55);"></div>
                         </div>
                     </a>
 
@@ -2445,7 +2608,7 @@
             {{-- ══════════════════════════════════
                  BLOCO DIREITO: ANÁLISE TERRITORIAL
             ══════════════════════════════════ --}}
-            <div class="gp-side" style="flex:1;min-width:0;border-top:1px solid rgba(255,255,255,.05);"
+            <div class="gp-side" style="flex:1;min-width:0;border-top:1px solid rgba(0,0,0,0.07);"
                  id="gp-right-side">
                 <style>
                     @media (min-width:1024px) {
@@ -2457,14 +2620,13 @@
 
                 {{-- Header --}}
                 <div class="gp-header">
-                    <div class="gp-header-icon"
-                         style="background:rgba(0,200,120,.12);border:1px solid rgba(0,200,120,.18);">
-                        <i class="fas fa-globe-americas" style="color:#34d399;"></i>
+                    <div class="gp-header-icon">
+                        <i class="fas fa-globe-americas" style="color:#7E9F8B;"></i>
                     </div>
-                    <span class="gp-header-title" style="text-shadow:0 0 14px rgba(52,211,153,.4);">
+                    <span class="gp-header-title">
                         Análise Territorial
                     </span>
-                    <span class="gp-header-line" style="background:linear-gradient(90deg,rgba(0,200,120,.3),transparent);"></span>
+                    <span class="gp-header-line"></span>
                 </div>
 
                 {{-- Mapa holográfico --}}
@@ -2487,52 +2649,52 @@
                                     <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
                                 </filter>
                             </defs>
-                            {{-- Região azul --}}
+                            {{-- Região azul petróleo --}}
                             <polygon points="55,22 115,12 148,42 128,88 75,78"
-                                fill="rgba(0,90,200,.28)" stroke="rgba(0,180,255,.55)" stroke-width="1.2"
+                                fill="rgba(122,151,168,.35)" stroke="rgba(94,124,141,0.65)" stroke-width="1.2"
                                 stroke-linejoin="round"/>
-                            {{-- Região verde --}}
+                            {{-- Região verde oliva --}}
                             <polygon points="128,40 185,20 205,58 182,96 136,86"
-                                fill="rgba(0,140,80,.28)" stroke="rgba(0,210,130,.55)" stroke-width="1.2"
+                                fill="rgba(126,159,139,.35)" stroke="rgba(90,138,110,0.65)" stroke-width="1.2"
                                 stroke-linejoin="round"/>
-                            {{-- Região roxa --}}
+                            {{-- Região cinza cálida --}}
                             <polygon points="75,78 128,88 118,126 62,134 48,104"
-                                fill="rgba(110,50,180,.28)" stroke="rgba(150,100,255,.55)" stroke-width="1.2"
+                                fill="rgba(180,172,162,.35)" stroke="rgba(150,142,132,0.55)" stroke-width="1.2"
                                 stroke-linejoin="round"/>
-                            {{-- Região laranja --}}
+                            {{-- Região âmbar --}}
                             <polygon points="128,88 182,96 174,132 126,140 118,126"
-                                fill="rgba(180,80,0,.28)" stroke="rgba(255,140,0,.55)" stroke-width="1.2"
+                                fill="rgba(200,154,98,.35)" stroke="rgba(183,134,82,0.65)" stroke-width="1.2"
                                 stroke-linejoin="round"/>
                             {{-- Pontos de interesse --}}
-                            <circle cx="100" cy="55" r="4.5" fill="#00d4ff" filter="url(#gp-gb)"/>
-                            <circle cx="100" cy="55" r="9" fill="none" stroke="#00d4ff"
-                                stroke-width=".8" opacity=".3"/>
-                            <circle cx="160" cy="62" r="4.5" fill="#34d399" filter="url(#gp-gg)"/>
-                            <circle cx="160" cy="62" r="9" fill="none" stroke="#34d399"
-                                stroke-width=".8" opacity=".3"/>
-                            <circle cx="88" cy="104" r="3.5" fill="#ffa726" filter="url(#gp-go)"/>
-                            <circle cx="148" cy="112" r="3.5" fill="#f87171"/>
-                            <circle cx="130" cy="78" r="2.5" fill="rgba(255,255,255,.5)"/>
-                            {{-- Linhas de conexão holográficas --}}
+                            <circle cx="100" cy="55" r="4" fill="#7A97A8"/>
+                            <circle cx="100" cy="55" r="8" fill="none" stroke="#7A97A8"
+                                stroke-width=".8" opacity=".35"/>
+                            <circle cx="160" cy="62" r="4" fill="#7E9F8B"/>
+                            <circle cx="160" cy="62" r="8" fill="none" stroke="#7E9F8B"
+                                stroke-width=".8" opacity=".35"/>
+                            <circle cx="88" cy="104" r="3.5" fill="#C89A62"/>
+                            <circle cx="148" cy="112" r="3.5" fill="#B9786F"/>
+                            <circle cx="130" cy="78" r="2.5" fill="rgba(0,0,0,.25)"/>
+                            {{-- Linhas de conexão suaves --}}
                             <line x1="100" y1="55" x2="160" y2="62"
-                                stroke="rgba(0,200,255,.18)" stroke-width=".8" stroke-dasharray="3,3"/>
+                                stroke="rgba(94,124,141,0.22)" stroke-width=".8" stroke-dasharray="3,3"/>
                             <line x1="160" y1="62" x2="148" y2="112"
-                                stroke="rgba(0,200,180,.12)" stroke-width=".8" stroke-dasharray="3,3"/>
+                                stroke="rgba(126,159,139,0.18)" stroke-width=".8" stroke-dasharray="3,3"/>
                         </svg>
                     </div>
                     {{-- Overlay de gradiente inferior --}}
-                    <div style="position:absolute;bottom:0;left:0;right:0;height:45%;z-index:3;
-                                background:linear-gradient(to top,rgba(3,9,24,.92),transparent);"></div>
+                    <div style="position:absolute;bottom:0;left:0;right:0;height:40%;z-index:3;
+                                background:linear-gradient(to top,rgba(221,214,206,0.85),transparent);"></div>
                     {{-- Stats rodapé do mapa --}}
                     <div style="position:absolute;bottom:0;left:0;right:0;z-index:4;
                                 padding:.4rem .7rem;display:flex;gap:.4rem;justify-content:space-between;">
-                        <span style="font-size:.6rem;color:#00d4ff;font-weight:600;">
+                        <span style="font-size:.6rem;color:#5E7C8D;font-weight:600;">
                             <i class="fas fa-map-pin" style="font-size:.55rem;margin-right:.2rem;"></i>1.022 pts
                         </span>
-                        <span style="font-size:.6rem;color:#34d399;font-weight:600;">
+                        <span style="font-size:.6rem;color:#7E9F8B;font-weight:600;">
                             <i class="fas fa-th-large" style="font-size:.55rem;margin-right:.2rem;"></i>4 bairros
                         </span>
-                        <span style="font-size:.6rem;color:#ffa726;font-weight:600;">
+                        <span style="font-size:.6rem;color:#C89A62;font-weight:600;">
                             <i class="fas fa-vector-square" style="font-size:.55rem;margin-right:.2rem;"></i>5 áreas
                         </span>
                     </div>
@@ -2544,19 +2706,19 @@
                     {{-- Legenda de regiões --}}
                     <div class="gp-legend" style="flex:1;">
                         <div class="gp-legend-item">
-                            <span class="gp-legend-dot" style="background:rgba(0,160,255,.7);box-shadow:0 0 4px rgba(0,160,255,.5);"></span>
+                            <span class="gp-legend-dot" style="background:#7A97A8;"></span>
                             Centro Norte
                         </div>
                         <div class="gp-legend-item">
-                            <span class="gp-legend-dot" style="background:rgba(0,180,100,.7);box-shadow:0 0 4px rgba(0,180,100,.5);"></span>
+                            <span class="gp-legend-dot" style="background:#7E9F8B;"></span>
                             Zona Leste
                         </div>
                         <div class="gp-legend-item">
-                            <span class="gp-legend-dot" style="background:rgba(140,60,220,.7);box-shadow:0 0 4px rgba(140,60,220,.5);"></span>
+                            <span class="gp-legend-dot" style="background:rgba(150,142,132,.8);"></span>
                             Sul Expandido
                         </div>
                         <div class="gp-legend-item">
-                            <span class="gp-legend-dot" style="background:rgba(220,110,0,.7);box-shadow:0 0 4px rgba(220,110,0,.5);"></span>
+                            <span class="gp-legend-dot" style="background:#C89A62;"></span>
                             Recife de Ouro
                         </div>
                     </div>
@@ -2564,16 +2726,16 @@
                     {{-- Stat badges --}}
                     <div style="display:flex;flex-direction:column;gap:.35rem;">
                         <div class="gp-stat">
-                            <i class="fas fa-users" style="color:#60a5fa;font-size:.7rem;"></i>
+                            <i class="fas fa-users" style="color:#7A97A8;font-size:.7rem;"></i>
                             <div>
                                 <div class="gp-stat-value">3.572</div>
                                 <div class="gp-stat-label">apoiadores</div>
                             </div>
                         </div>
                         <div class="gp-stat">
-                            <i class="fas fa-map-pin" style="color:#34d399;font-size:.7rem;"></i>
+                            <i class="fas fa-map-pin" style="color:#7E9F8B;font-size:.7rem;"></i>
                             <div>
-                                <div class="gp-stat-value" style="color:#34d399;">1.022</div>
+                                <div class="gp-stat-value" style="color:#7E9F8B;">1.022</div>
                                 <div class="gp-stat-label">pontos</div>
                             </div>
                         </div>

@@ -4,10 +4,72 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Variáveis institucionais ── */
+:root {
+    --inst-bg:          #F4F1EC;
+    --inst-bg-2:        #ECE7E1;
+    --inst-bg-3:        #E7E2DB;
+    --inst-bg-4:        #DDD6CE;
+    --inst-sidebar:     #EEE7DF;
+    --inst-text:        #4A4744;
+    --inst-text-2:      #5B5752;
+    --inst-icon:        #6A7D8F;
+    --inst-primary:     #5E7C8D;
+    --inst-primary-hv:  #4D6977;
+    --inst-card-blue:   #7A97A8;
+    --inst-card-green:  #7E9F8B;
+    --inst-card-orange: #C89A62;
+    --inst-card-red:    #B9786F;
+    --inst-footer:      #E7E1DA;
+    --inst-footer-2:    #D8CEC3;
+    --inst-shadow:      0 6px 20px rgba(0,0,0,0.08);
+    --inst-shadow-md:   0 8px 28px rgba(0,0,0,0.10);
+}
+
+/* ── Reset base institucional ── */
+body {
+    background-color: var(--inst-bg);
+    background-image:
+        radial-gradient(ellipse 80% 50% at 10% 0%, rgba(94,124,141,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 100%, rgba(126,159,139,0.05) 0%, transparent 55%);
+    color: var(--inst-text);
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
 [x-cloak] {
     display: none !important;
 }
 
+/* ── Glassmorphism claro ── */
+.glass-light {
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.glass-warm {
+    background: rgba(244, 241, 236, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.40);
+}
+
+/* ── Sombra institucional ── */
+.shadow-inst {
+    box-shadow: var(--inst-shadow);
+}
+.shadow-inst-md {
+    box-shadow: var(--inst-shadow-md);
+}
+
+/* ── Scrollbar elegante ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--inst-bg-2); }
+::-webkit-scrollbar-thumb { background: var(--inst-bg-4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--inst-icon); }
+
+/* ── Acessibilidade ── */
 @layer utilities {
     .high-contrast {
         filter: contrast(1.25);
@@ -15,6 +77,15 @@
 
     .high-contrast nav,
     .high-contrast footer {
-        @apply border-2 border-white;
+        @apply border-2 border-gray-700;
     }
 }
+
+/* ── Transições suaves ── */
+a, button { transition: all 0.2s ease; }
+
+/* ── Alertas do sistema com novo visual ── */
+.alert-info    { background: rgba(94,124,141,0.1);  border-color: rgba(94,124,141,0.3);  color: #3d6070; }
+.alert-success { background: rgba(126,159,139,0.1); border-color: rgba(126,159,139,0.3); color: #4a7a5e; }
+.alert-warning { background: rgba(200,154,98,0.1);  border-color: rgba(200,154,98,0.3);  color: #8a6030; }
+.alert-danger  { background: rgba(185,120,111,0.1); border-color: rgba(185,120,111,0.3); color: #7a3e35; }

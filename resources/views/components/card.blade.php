@@ -1,14 +1,22 @@
 @props(['title' => null, 'icon' => null])
 
-<div {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800']) }}>
+<div {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl']) }}
+     style="
+        background: rgba(255,255,255,0.72);
+        border: 1px solid rgba(255,255,255,0.55);
+        box-shadow: 0 4px 16px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+     "
+>
     @if(isset($header) || $title)
-        <div class="flex items-center justify-between border-b border-gray-200 p-4">
+        <div class="flex items-center justify-between p-4" style="border-bottom: 1px solid rgba(0,0,0,0.07);">
             @isset($header)
                 {{ $header }}
             @else
-                <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <h3 class="flex items-center gap-2 text-lg font-semibold" style="color:#4A4744;">
                     @if($icon)
-                        <i class="fas fa-{{ $icon }} text-alert-primary"></i>
+                        <i class="fas fa-{{ $icon }}" style="color:#5E7C8D;"></i>
                     @endif
                     {{ $title }}
                 </h3>

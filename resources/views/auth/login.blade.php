@@ -8,14 +8,29 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body
-    class="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-500 to-purple-700 p-4"
+    class="flex min-h-screen items-center justify-center p-4"
+    style="
+        background: linear-gradient(160deg, #F4F1EC 0%, #EAE4DC 40%, #E2D9CE 75%, #F0EBE4 100%);
+        background-image: radial-gradient(ellipse 70% 60% at 15% 20%, rgba(94,124,141,0.08) 0%, transparent 55%),
+                         radial-gradient(ellipse 50% 40% at 85% 80%, rgba(126,159,139,0.06) 0%, transparent 55%);
+    "
     x-data="loginForm({ loginUrl: @js(route('login')) })"
 >
-    <div class="w-full max-w-md rounded-2xl border border-white/20 bg-white/95 p-8 shadow-xl backdrop-blur">
+    <div class="w-full max-w-md rounded-2xl p-8" style="
+        background: rgba(255,255,255,0.72);
+        border: 1px solid rgba(255,255,255,0.6);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    ">
         <div class="mb-8 text-center">
-            <h1 class="mb-2 text-2xl font-bold text-gray-800">
-                <i class="fas fa-shield-alt mr-2 text-indigo-600"></i>ALERT
-            </h1>
+            <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl" style="
+                background: linear-gradient(135deg, #5E7C8D, #4D6977);
+                box-shadow: 0 4px 16px rgba(94,124,141,0.3);
+            ">
+                <i class="fas fa-shield-alt" style="color:#fff; font-size:1.4rem;"></i>
+            </div>
+            <h1 class="mb-1 text-2xl font-bold" style="color:#3A3735; letter-spacing:-.02em;">ALERT</h1>
             <p class="text-sm text-gray-600">Sistema de Gestão Política</p>
         </div>
 

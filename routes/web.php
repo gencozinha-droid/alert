@@ -40,6 +40,7 @@ use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\GrupoAcaoController;
 use App\Http\Controllers\EquipeGabineteController;
 use App\Http\Controllers\LayoutConfigController;
+use App\Http\Controllers\AdminController;
 
 // Rotas públicas
 Route::get('/', function () {
@@ -167,6 +168,7 @@ Route::group([], function () {
      Route::get('dashboard/solicitacoes', [DashboardController::class, 'solicitacoes'])->name('dashboard.solicitacoes');
      Route::get('dashboard/reclamacoes', [DashboardController::class, 'reclamacoes'])->name('dashboard.reclamacoes');
      Route::get('dashboard/kanban', [DashboardController::class, 'kanban'])->name('dashboard.kanban');
+     Route::get('dashboard/assessor', [DashboardController::class, 'assessor'])->name('dashboard.assessor');
 
     // Configurações
     Route::get('configuracoes', [ConfiguracaoController::class, 'index'])->name('configuracoes.index');
@@ -176,8 +178,11 @@ Route::group([], function () {
     Route::get('configuracoes/logs', [ConfiguracaoController::class, 'logs'])->name('configuracoes.logs');
     Route::get('configuracoes/logs/{filename}/download', [ConfiguracaoController::class, 'downloadLog'])->name('configuracoes.download-log');
 
-    // Área Administrativa / Configurações do Layout
-    Route::get('area-administrativa', [LayoutConfigController::class, 'edit'])->name('area-administrativa');
+    // Área Administrativa
+    Route::get('admin', [AdminController::class, 'index'])->name('admin.index');
+    Route::get('area-administrativa', fn () => redirect()->route('admin.index'))->name('area-administrativa');
+
+    // Layout Config (sub-seção da área administrativa)
     Route::get('layout-configs', [LayoutConfigController::class, 'index'])->name('layout-configs.index');
     Route::get('layout-configs/edit', [LayoutConfigController::class, 'edit'])->name('layout-configs.edit');
     Route::put('layout-configs', [LayoutConfigController::class, 'update'])->name('layout-configs.update');
