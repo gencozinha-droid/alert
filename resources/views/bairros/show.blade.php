@@ -3,250 +3,202 @@
 @section('title', 'Detalhes do Bairro')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h3 class="card-title">
-                            <i class="fas fa-map-marker-alt"></i>
-                            {{ $bairro->nome }}
-                        </h3>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-map-marker-alt text-alert-primary"></i>
+                {{ $bairro->nome }}
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('bairros.edit', $bairro) }}" variant="warning">
+                <i class="fas fa-edit"></i> Editar
+            </x-button>
+            <x-button href="{{ route('bairros.index') }}" variant="secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </x-button>
+        </x-slot:actions>
+
+        @if(session('success'))
+            <x-alert variant="success">{{ session('success') }}</x-alert>
+        @endif
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+            <div class="md:col-span-6">
+                <h5 class="mb-4 text-base font-semibold text-gray-800">Informações do Bairro</h5>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Nome:</dt>
+                        <dd class="text-gray-600">{{ $bairro->nome }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Distrito:</dt>
+                        <dd class="text-gray-600">{{ $bairro->distrito->nome ?? 'N/A' }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Descrição:</dt>
+                        <dd class="text-gray-600">{{ $bairro->descricao ?? 'Sem descrição' }}</dd>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Status:</dt>
+                        <dd>
+                            @if($bairro->ativo)
+                                <x-badge variant="success">Ativo</x-badge>
+                            @else
+                                <x-badge variant="secondary">Inativo</x-badge>
+                            @endif
+                        </dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Criado em:</dt>
+                        <dd class="text-gray-600">{{ $bairro->created_at->format('d/m/Y H:i:s') }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Última atualização:</dt>
+                        <dd class="text-gray-600">{{ $bairro->updated_at->format('d/m/Y H:i:s') }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="md:col-span-6">
+                <h5 class="mb-4 text-base font-semibold text-gray-800">Estatísticas</h5>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="flex items-center gap-3 rounded-lg bg-blue-50 p-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-600 text-white">
+                            <i class="fas fa-users"></i>
+                        </div>
                         <div>
-                            <a href="{{ route('bairros.edit', $bairro) }}" class="btn btn-warning">
-                                <i class="fas fa-edit"></i> Editar
-                            </a>
-                            <a href="{{ route('bairros.index') }}" class="btn btn-secondary">
-                                <i class="fas fa-arrow-left"></i> Voltar
-                            </a>
+                            <p class="text-xs text-gray-600">Total de Apoiadores</p>
+                            <p class="text-xl font-bold text-gray-900">{{ $estatisticas['total_apoiadores'] }}</p>
                         </div>
                     </div>
-                </div>
-                <div class="card-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
+                    <div class="flex items-center gap-3 rounded-lg bg-green-50 p-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-green-600 text-white">
+                            <i class="fas fa-user-check"></i>
                         </div>
-                    @endif
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h5>Informações do Bairro</h5>
-                            <table class="table table-borderless">
-                                <tr>
-                                    <td><strong>Nome:</strong></td>
-                                    <td>{{ $bairro->nome }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Distrito:</strong></td>
-                                    <td>{{ $bairro->distrito->nome ?? 'N/A' }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Descrição:</strong></td>
-                                    <td>{{ $bairro->descricao ?? 'Sem descrição' }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Status:</strong></td>
-                                    <td>
-                                        @if($bairro->ativo)
-                                            <span class="badge badge-success">Ativo</span>
-                                        @else
-                                            <span class="badge badge-secondary">Inativo</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Criado em:</strong></td>
-                                    <td>{{ $bairro->created_at->format('d/m/Y H:i:s') }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Última atualização:</strong></td>
-                                    <td>{{ $bairro->updated_at->format('d/m/Y H:i:s') }}</td>
-                                </tr>
-                            </table>
-                        </div>
-                        
-                        <div class="col-md-6">
-                            <h5>Estatísticas</h5>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="info-box">
-                                        <span class="info-box-icon bg-primary">
-                                            <i class="fas fa-users"></i>
-                                        </span>
-                                        <div class="info-box-content">
-                                            <span class="info-box-text">Total de Apoiadores</span>
-                                            <span class="info-box-number">{{ $estatisticas['total_apoiadores'] }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="info-box">
-                                        <span class="info-box-icon bg-success">
-                                            <i class="fas fa-user-check"></i>
-                                        </span>
-                                        <div class="info-box-content">
-                                            <span class="info-box-text">Apoiadores Ativos</span>
-                                            <span class="info-box-number">{{ $estatisticas['apoiadores_ativos'] }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="row mt-3">
-                                <div class="col-md-6">
-                                    <div class="info-box">
-                                        <span class="info-box-icon bg-warning">
-                                            <i class="fas fa-exclamation-circle"></i>
-                                        </span>
-                                        <div class="info-box-content">
-                                            <span class="info-box-text">Total de Reclamações</span>
-                                            <span class="info-box-number">{{ $estatisticas['total_reclamacoes'] }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="info-box">
-                                        <span class="info-box-icon bg-info">
-                                            <i class="fas fa-check-circle"></i>
-                                        </span>
-                                        <div class="info-box-content">
-                                            <span class="info-box-text">Reclamações Resolvidas</span>
-                                            <span class="info-box-number">{{ $estatisticas['reclamacoes_resolvidas'] }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                        <div>
+                            <p class="text-xs text-gray-600">Apoiadores Ativos</p>
+                            <p class="text-xl font-bold text-gray-900">{{ $estatisticas['apoiadores_ativos'] }}</p>
                         </div>
                     </div>
-
-                    <div class="row mt-4">
-                        <div class="col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">
-                                        <i class="fas fa-users"></i>
-                                        Apoiadores ({{ $bairro->apoiadores->count() }})
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    @if($bairro->apoiadores->count() > 0)
-                                        <div class="table-responsive">
-                                            <table class="table table-sm">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Nome</th>
-                                                        <th>Status</th>
-                                                        <th>Ações</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @foreach($bairro->apoiadores->take(5) as $apoiador)
-                                                        <tr>
-                                                            <td>{{ $apoiador->nome }}</td>
-                                                            <td>
-                                                                @if($apoiador->ativo)
-                                                                    <span class="badge badge-success">Ativo</span>
-                                                                @else
-                                                                    <span class="badge badge-secondary">Inativo</span>
-                                                                @endif
-                                                            </td>
-                                                            <td>
-                                                                <a href="{{ route('apoiadores.show', $apoiador) }}" 
-                                                                   class="btn btn-sm btn-info">
-                                                                    <i class="fas fa-eye"></i>
-                                                                </a>
-                                                            </td>
-                                                        </tr>
-                                                    @endforeach
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                        @if($bairro->apoiadores->count() > 5)
-                                            <div class="text-center mt-2">
-                                                <a href="{{ route('apoiadores.index', ['bairro_id' => $bairro->id]) }}" 
-                                                   class="btn btn-sm btn-outline-primary">
-                                                    Ver todos os apoiadores
-                                                </a>
-                                            </div>
-                                        @endif
-                                    @else
-                                        <div class="alert alert-info">
-                                            <i class="fas fa-info-circle"></i>
-                                            Nenhum apoiador registrado neste bairro.
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
+                    <div class="flex items-center gap-3 rounded-lg bg-amber-50 p-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-amber-500 text-white">
+                            <i class="fas fa-exclamation-circle"></i>
                         </div>
-                        
-                        <div class="col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">
-                                        <i class="fas fa-exclamation-circle"></i>
-                                        Reclamações ({{ $bairro->reclamacoes->count() }})
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    @if($bairro->reclamacoes->count() > 0)
-                                        <div class="table-responsive">
-                                            <table class="table table-sm">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Título</th>
-                                                        <th>Status</th>
-                                                        <th>Ações</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @foreach($bairro->reclamacoes->take(5) as $reclamacao)
-                                                        <tr>
-                                                            <td>{{ Str::limit($reclamacao->titulo, 30) }}</td>
-                                                            <td>
-                                                                @if($reclamacao->status == 'pendente')
-                                                                    <span class="badge badge-warning">Pendente</span>
-                                                                @elseif($reclamacao->status == 'em_andamento')
-                                                                    <span class="badge badge-info">Em Andamento</span>
-                                                                @elseif($reclamacao->status == 'resolvida')
-                                                                    <span class="badge badge-success">Resolvida</span>
-                                                                @else
-                                                                    <span class="badge badge-secondary">{{ $reclamacao->status }}</span>
-                                                                @endif
-                                                            </td>
-                                                            <td>
-                                                                <a href="{{ route('reclamacoes.show', $reclamacao) }}" 
-                                                                   class="btn btn-sm btn-info">
-                                                                    <i class="fas fa-eye"></i>
-                                                                </a>
-                                                            </td>
-                                                        </tr>
-                                                    @endforeach
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                        @if($bairro->reclamacoes->count() > 5)
-                                            <div class="text-center mt-2">
-                                                <a href="{{ route('reclamacoes.index', ['bairro_id' => $bairro->id]) }}" 
-                                                   class="btn btn-sm btn-outline-primary">
-                                                    Ver todas as reclamações
-                                                </a>
-                                            </div>
-                                        @endif
-                                    @else
-                                        <div class="alert alert-info">
-                                            <i class="fas fa-info-circle"></i>
-                                            Nenhuma reclamação registrada neste bairro.
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
+                        <div>
+                            <p class="text-xs text-gray-600">Total de Reclamações</p>
+                            <p class="text-xl font-bold text-gray-900">{{ $estatisticas['total_reclamacoes'] }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 rounded-lg bg-cyan-50 p-4">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-cyan-600 text-white">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-600">Reclamações Resolvidas</p>
+                            <p class="text-xl font-bold text-gray-900">{{ $estatisticas['reclamacoes_resolvidas'] }}</p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-12">
+            <div class="md:col-span-6">
+                <x-card title="Apoiadores ({{ $bairro->apoiadores->count() }})" icon="users">
+                    @if($bairro->apoiadores->count() > 0)
+                        <x-table>
+                            <x-slot:head>
+                                <tr>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Nome</th>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                                </tr>
+                            </x-slot:head>
+                            @foreach($bairro->apoiadores->take(5) as $apoiador)
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-3 py-2">{{ $apoiador->nome }}</td>
+                                    <td class="px-3 py-2">
+                                        @if($apoiador->ativo)
+                                            <x-badge variant="success">Ativo</x-badge>
+                                        @else
+                                            <x-badge variant="secondary">Inativo</x-badge>
+                                        @endif
+                                    </td>
+                                    <td class="px-3 py-2">
+                                        <x-button href="{{ route('apoiadores.show', $apoiador) }}" variant="info" size="sm">
+                                            <i class="fas fa-eye"></i>
+                                        </x-button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </x-table>
+                        @if($bairro->apoiadores->count() > 5)
+                            <div class="mt-3 text-center">
+                                <x-button href="{{ route('apoiadores.index', ['bairro_id' => $bairro->id]) }}" variant="outline-primary" size="sm">
+                                    Ver todos os apoiadores
+                                </x-button>
+                            </div>
+                        @endif
+                    @else
+                        <x-alert variant="info">
+                            <i class="fas fa-info-circle"></i>
+                            Nenhum apoiador registrado neste bairro.
+                        </x-alert>
+                    @endif
+                </x-card>
+            </div>
+
+            <div class="md:col-span-6">
+                <x-card title="Reclamações ({{ $bairro->reclamacoes->count() }})" icon="exclamation-circle">
+                    @if($bairro->reclamacoes->count() > 0)
+                        <x-table>
+                            <x-slot:head>
+                                <tr>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Título</th>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                                </tr>
+                            </x-slot:head>
+                            @foreach($bairro->reclamacoes->take(5) as $reclamacao)
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-3 py-2">{{ Str::limit($reclamacao->titulo, 30) }}</td>
+                                    <td class="px-3 py-2">
+                                        @if($reclamacao->status == 'pendente')
+                                            <x-badge variant="warning">Pendente</x-badge>
+                                        @elseif($reclamacao->status == 'em_andamento')
+                                            <x-badge variant="info">Em Andamento</x-badge>
+                                        @elseif($reclamacao->status == 'resolvida')
+                                            <x-badge variant="success">Resolvida</x-badge>
+                                        @else
+                                            <x-badge variant="secondary">{{ $reclamacao->status }}</x-badge>
+                                        @endif
+                                    </td>
+                                    <td class="px-3 py-2">
+                                        <x-button href="{{ route('reclamacoes.show', $reclamacao) }}" variant="info" size="sm">
+                                            <i class="fas fa-eye"></i>
+                                        </x-button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </x-table>
+                        @if($bairro->reclamacoes->count() > 5)
+                            <div class="mt-3 text-center">
+                                <x-button href="{{ route('reclamacoes.index', ['bairro_id' => $bairro->id]) }}" variant="outline-primary" size="sm">
+                                    Ver todas as reclamações
+                                </x-button>
+                            </div>
+                        @endif
+                    @else
+                        <x-alert variant="info">
+                            <i class="fas fa-info-circle"></i>
+                            Nenhuma reclamação registrada neste bairro.
+                        </x-alert>
+                    @endif
+                </x-card>
+            </div>
+        </div>
+    </x-card>
 </div>
-@endsection 
+@endsection

@@ -4,113 +4,54 @@
 @section('page-title', 'Detalhes do Compromisso')
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    <i class="fas fa-calendar-check me-2"></i>
-                    Detalhes do Compromisso
-                </h5>
-                <div class="btn-group">
-                    <a href="{{ route('agenda.edit', $agenda) }}" class="btn btn-warning">
-                        <i class="fas fa-edit"></i> Editar
-                    </a>
-                    <a href="{{ route('agenda.index') }}" class="btn btn-secondary">
-                        <i class="fas fa-arrow-left"></i> Voltar
-                    </a>
-                </div>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card title="Detalhes do Compromisso" icon="calendar-check">
+        <x-slot:actions>
+            <x-button href="{{ route('agenda.edit', $agenda) }}" variant="warning" size="sm"><i class="fas fa-edit"></i> Editar</x-button>
+            <x-button href="{{ route('agenda.index') }}" variant="secondary" size="sm"><i class="fas fa-arrow-left"></i> Voltar</x-button>
+        </x-slot:actions>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div>
+                <h6 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Informações Básicas</h6>
+                <dl class="space-y-3 text-sm">
+                    <div><dt class="font-medium text-gray-700">Nome</dt><dd class="text-gray-900">{{ $agenda->nome }}</dd></div>
+                    <div><dt class="font-medium text-gray-700">Data</dt><dd class="text-gray-900">{{ \Carbon\Carbon::parse($agenda->data)->format('d/m/Y') }}</dd></div>
+                    <div><dt class="font-medium text-gray-700">Horário</dt><dd class="text-gray-900">{{ \Carbon\Carbon::parse($agenda->horario)->format('H:i') }}</dd></div>
+                    <div><dt class="font-medium text-gray-700">Telefone</dt><dd class="text-gray-900">{{ $agenda->telefone ?? 'Não informado' }}</dd></div>
+                </dl>
             </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-6">
-                        <h6 class="text-muted mb-3">Informações Básicas</h6>
-                        
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Nome:</label>
-                            <p class="form-control-plaintext">{{ $agenda->nome }}</p>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Data:</label>
-                            <p class="form-control-plaintext">{{ \Carbon\Carbon::parse($agenda->data)->format('d/m/Y') }}</p>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Horário:</label>
-                            <p class="form-control-plaintext">{{ \Carbon\Carbon::parse($agenda->horario)->format('H:i') }}</p>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Telefone:</label>
-                            <p class="form-control-plaintext">{{ $agenda->telefone ?? 'Não informado' }}</p>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <h6 class="text-muted mb-3">Status e Observações</h6>
-                        
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Status:</label>
-                            <div>
-                                @switch($agenda->status)
-                                    @case('agendado')
-                                        <span class="badge bg-warning">Agendado</span>
-                                        @break
-                                    @case('confirmado')
-                                        <span class="badge bg-info">Confirmado</span>
-                                        @break
-                                    @case('realizado')
-                                        <span class="badge bg-success">Realizado</span>
-                                        @break
-                                    @case('cancelado')
-                                        <span class="badge bg-danger">Cancelado</span>
-                                        @break
-                                @endswitch
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Descrição:</label>
-                            <div class="border rounded p-3 bg-light">
-                                {{ $agenda->descricao }}
-                            </div>
-                        </div>
-                        
-                        @if($agenda->observacoes)
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Observações:</label>
-                            <div class="border rounded p-3 bg-light">
-                                {{ $agenda->observacoes }}
-                            </div>
-                        </div>
-                        @endif
-                    </div>
+            <div>
+                <h6 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Status e Observações</h6>
+                <div class="mb-3">
+                    <span class="mb-1 block text-sm font-medium text-gray-700">Status</span>
+                    @switch($agenda->status)
+                        @case('agendado') <x-badge variant="warning">Agendado</x-badge> @break
+                        @case('confirmado') <x-badge variant="info">Confirmado</x-badge> @break
+                        @case('realizado') <x-badge variant="success">Realizado</x-badge> @break
+                        @case('cancelado') <x-badge variant="danger">Cancelado</x-badge> @break
+                    @endswitch
                 </div>
-                
-                <hr>
-                
-                <div class="row">
-                    <div class="col-12">
-                        <h6 class="text-muted mb-3">Informações do Sistema</h6>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <label class="form-label fw-bold">Criado em:</label>
-                                <p class="form-control-plaintext">{{ $agenda->created_at->format('d/m/Y H:i') }}</p>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-bold">Última atualização:</label>
-                                <p class="form-control-plaintext">{{ $agenda->updated_at->format('d/m/Y H:i') }}</p>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-bold">ID:</label>
-                                <p class="form-control-plaintext">{{ $agenda->id }}</p>
-                            </div>
-                        </div>
-                    </div>
+                <div class="mb-3">
+                    <span class="mb-1 block text-sm font-medium text-gray-700">Descrição</span>
+                    <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm">{{ $agenda->descricao }}</div>
                 </div>
+                @if($agenda->observacoes)
+                    <div>
+                        <span class="mb-1 block text-sm font-medium text-gray-700">Observações</span>
+                        <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm">{{ $agenda->observacoes }}</div>
+                    </div>
+                @endif
             </div>
         </div>
-    </div>
+
+        <hr class="my-6 border-gray-200">
+        <h6 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Informações do Sistema</h6>
+        <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
+            <div><dt class="font-medium text-gray-700">Criado em</dt><dd>{{ $agenda->created_at->format('d/m/Y H:i') }}</dd></div>
+            <div><dt class="font-medium text-gray-700">Última atualização</dt><dd>{{ $agenda->updated_at->format('d/m/Y H:i') }}</dd></div>
+            <div><dt class="font-medium text-gray-700">ID</dt><dd>{{ $agenda->id }}</dd></div>
+        </dl>
+    </x-card>
 </div>
-@endsection 
+@endsection

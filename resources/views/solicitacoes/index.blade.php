@@ -3,101 +3,76 @@
 @section('title', 'Solicitações')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h3 class="card-title">
-                            <i class="fas fa-clipboard-list"></i>
-                            Solicitações
-                        </h3>
-                        <a href="{{ route('solicitacoes.create') }}" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> Nova Solicitação
-                        </a>
-                    </div>
-                </div>
-                <div class="card-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-clipboard-list text-alert-primary"></i>
+                Solicitações
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('solicitacoes.create') }}" variant="primary">
+                <i class="fas fa-plus"></i> Nova Solicitação
+            </x-button>
+        </x-slot:actions>
+
+        @if(session('success'))
+            <x-alert variant="success">{{ session('success') }}</x-alert>
+        @endif
+
+        <x-table>
+            <x-slot:head>
+                <tr>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Título</th>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Solicitante</th>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Data</th>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                </tr>
+            </x-slot:head>
+
+            @forelse($solicitacoes as $solicitacao)
+                <tr class="hover:bg-gray-50">
+                    <td class="px-3 py-2 font-semibold text-gray-900">{{ $solicitacao->titulo }}</td>
+                    <td class="px-3 py-2 text-gray-600">{{ $solicitacao->apoiador->nome ?? 'N/A' }}</td>
+                    <td class="px-3 py-2">
+                        <x-badge variant="{{ $solicitacao->status_color }}">{{ $solicitacao->status_text }}</x-badge>
+                    </td>
+                    <td class="px-3 py-2 text-gray-600">{{ $solicitacao->created_at->format('d/m/Y') }}</td>
+                    <td class="px-3 py-2">
+                        <div class="flex items-center gap-1">
+                            <x-button href="{{ route('solicitacoes.show', $solicitacao) }}" variant="info" size="sm" title="Ver">
+                                <i class="fas fa-eye"></i>
+                            </x-button>
+                            <x-button href="{{ route('solicitacoes.edit', $solicitacao) }}" variant="warning" size="sm" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </x-button>
+                            <x-confirm-form action="{{ route('solicitacoes.destroy', $solicitacao) }}" method="DELETE" message="Tem certeza que deseja excluir esta solicitação?">
+                                @csrf
+                                @method('DELETE')
+                                <x-button type="submit" variant="danger" size="sm" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </x-button>
+                            </x-confirm-form>
                         </div>
-                    @endif
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5" class="px-3 py-8 text-center">
+                        <x-alert variant="info">
+                            <i class="fas fa-info-circle"></i>
+                            Nenhuma solicitação encontrada.
+                        </x-alert>
+                    </td>
+                </tr>
+            @endforelse
+        </x-table>
 
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Título</th>
-                                    <th>Solicitante</th>
-                                    <th>Status</th>
-                                    <th>Data</th>
-                                    <th>Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($solicitacoes as $solicitacao)
-                                    <tr>
-                                        <td>
-                                            <strong>{{ $solicitacao->titulo }}</strong>
-                                        </td>
-                                        <td>{{ $solicitacao->apoiador->nome ?? 'N/A' }}</td>
-                                        <td>
-                                            @if($solicitacao->status == 'pendente')
-                                                <span class="badge badge-warning">Pendente</span>
-                                            @elseif($solicitacao->status == 'em_andamento')
-                                                <span class="badge badge-info">Em Andamento</span>
-                                            @elseif($solicitacao->status == 'concluida')
-                                                <span class="badge badge-success">Concluída</span>
-                                            @else
-                                                <span class="badge badge-secondary">{{ $solicitacao->status }}</span>
-                                            @endif
-                                        </td>
-                                        <td>{{ $solicitacao->created_at->format('d/m/Y') }}</td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                <a href="{{ route('solicitacoes.show', $solicitacao) }}" 
-                                                   class="btn btn-sm btn-info" title="Ver">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                                <a href="{{ route('solicitacoes.edit', $solicitacao) }}" 
-                                                   class="btn btn-sm btn-warning" title="Editar">
-                                                    <i class="fas fa-edit"></i>
-                                                </a>
-                                                <form action="{{ route('solicitacoes.destroy', $solicitacao) }}" 
-                                                      method="POST" style="display: inline;">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger" 
-                                                            onclick="return confirm('Tem certeza que deseja excluir esta solicitação?')"
-                                                            title="Excluir">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="text-center">
-                                            <div class="alert alert-info">
-                                                <i class="fas fa-info-circle"></i>
-                                                Nenhuma solicitação encontrada.
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="d-flex justify-content-center">
-                        {{ $solicitacoes->links() }}
-                    </div>
-                </div>
-            </div>
+        <div class="mt-4 flex justify-center">
+            {{ $solicitacoes->links() }}
         </div>
-    </div>
+    </x-card>
 </div>
-@endsection 
+@endsection

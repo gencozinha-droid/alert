@@ -4,194 +4,146 @@
 @section('page-title', 'Detalhes do Apoiador')
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    <i class="fas fa-user me-2"></i>
-                    {{ $apoiador->nome }}
-                </h5>
-                <div>
-                    <a href="{{ route('apoiadores.edit', $apoiador) }}" class="btn btn-warning btn-sm">
-                        <i class="fas fa-edit me-2"></i>Editar
-                    </a>
-                    <a href="{{ route('apoiadores.index') }}" class="btn btn-secondary btn-sm">
-                        <i class="fas fa-arrow-left me-2"></i>Voltar
-                    </a>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-user text-alert-primary"></i>
+                {{ $apoiador->nome }}
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('apoiadores.edit', $apoiador) }}" variant="warning">
+                <i class="fas fa-edit"></i> Editar
+            </x-button>
+            <x-button href="{{ route('apoiadores.index') }}" variant="secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </x-button>
+        </x-slot:actions>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div class="lg:col-span-8">
+                <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div>
+                        <h5 class="mb-3 text-sm font-semibold text-gray-500">Informações Pessoais</h5>
+                        <dl class="space-y-2 text-sm">
+                            <div class="flex gap-2"><dt class="font-semibold text-gray-700">Nome:</dt><dd class="text-gray-600">{{ $apoiador->nome }}</dd></div>
+                            <div class="flex gap-2"><dt class="font-semibold text-gray-700">Email:</dt><dd class="text-gray-600">{{ $apoiador->email }}</dd></div>
+                            <div class="flex gap-2"><dt class="font-semibold text-gray-700">Telefone:</dt><dd class="text-gray-600">{{ $apoiador->telefone }}</dd></div>
+                            @if($apoiador->data_nascimento)
+                            <div class="flex gap-2"><dt class="font-semibold text-gray-700">Data de Nascimento:</dt><dd class="text-gray-600">{{ $apoiador->data_nascimento->format('d/m/Y') }}</dd></div>
+                            @endif
+                            <div class="flex items-center gap-2">
+                                <dt class="font-semibold text-gray-700">Status:</dt>
+                                <dd>
+                                    @if($apoiador->ativo)
+                                        <x-badge variant="success">Ativo</x-badge>
+                                    @else
+                                        <x-badge variant="secondary">Inativo</x-badge>
+                                    @endif
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div>
+                        <h5 class="mb-3 text-sm font-semibold text-gray-500">Endereço</h5>
+                        <dl class="space-y-2 text-sm">
+                            @if($apoiador->endereco)
+                            <div class="flex gap-2"><dt class="font-semibold text-gray-700">Endereço:</dt><dd class="text-gray-600">{{ $apoiador->endereco }}</dd></div>
+                            @endif
+                            @if($apoiador->bairro)
+                            <div class="flex gap-2"><dt class="font-semibold text-gray-700">Bairro:</dt><dd class="text-gray-600">{{ $apoiador->bairro }}</dd></div>
+                            @endif
+                            @if($apoiador->cidade)
+                            <div class="flex gap-2"><dt class="font-semibold text-gray-700">Cidade:</dt><dd class="text-gray-600">{{ $apoiador->cidade }}, {{ $apoiador->estado }}</dd></div>
+                            @endif
+                            @if($apoiador->cep)
+                            <div class="flex gap-2"><dt class="font-semibold text-gray-700">CEP:</dt><dd class="text-gray-600">{{ $apoiador->cep }}</dd></div>
+                            @endif
+                        </dl>
+                    </div>
                 </div>
+
+                @if($apoiador->observacoes)
+                <div class="mt-6">
+                    <h5 class="mb-2 text-sm font-semibold text-gray-500">Observações</h5>
+                    <p class="text-sm text-gray-600">{{ $apoiador->observacoes }}</p>
+                </div>
+                @endif
             </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-8">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <h6 class="text-muted mb-3">Informações Pessoais</h6>
-                                <table class="table table-borderless">
-                                    <tr>
-                                        <td><strong>Nome:</strong></td>
-                                        <td>{{ $apoiador->nome }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Email:</strong></td>
-                                        <td>{{ $apoiador->email }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Telefone:</strong></td>
-                                        <td>{{ $apoiador->telefone }}</td>
-                                    </tr>
-                                    @if($apoiador->data_nascimento)
-                                    <tr>
-                                        <td><strong>Data de Nascimento:</strong></td>
-                                        <td>{{ $apoiador->data_nascimento->format('d/m/Y') }}</td>
-                                    </tr>
-                                    @endif
-                                    <tr>
-                                        <td><strong>Status:</strong></td>
-                                        <td>
-                                            @if($apoiador->ativo)
-                                                <span class="badge bg-success">Ativo</span>
-                                            @else
-                                                <span class="badge bg-secondary">Inativo</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <h6 class="text-muted mb-3">Endereço</h6>
-                                <table class="table table-borderless">
-                                    @if($apoiador->endereco)
-                                    <tr>
-                                        <td><strong>Endereço:</strong></td>
-                                        <td>{{ $apoiador->endereco }}</td>
-                                    </tr>
-                                    @endif
-                                    @if($apoiador->bairro)
-                                    <tr>
-                                        <td><strong>Bairro:</strong></td>
-                                        <td>{{ $apoiador->bairro }}</td>
-                                    </tr>
-                                    @endif
-                                    @if($apoiador->cidade)
-                                    <tr>
-                                        <td><strong>Cidade:</strong></td>
-                                        <td>{{ $apoiador->cidade }}, {{ $apoiador->estado }}</td>
-                                    </tr>
-                                    @endif
-                                    @if($apoiador->cep)
-                                    <tr>
-                                        <td><strong>CEP:</strong></td>
-                                        <td>{{ $apoiador->cep }}</td>
-                                    </tr>
-                                    @endif
-                                </table>
-                            </div>
-                        </div>
-                        
-                        @if($apoiador->observacoes)
-                        <div class="mt-4">
-                            <h6 class="text-muted mb-3">Observações</h6>
-                            <p class="text-muted">{{ $apoiador->observacoes }}</p>
-                        </div>
-                        @endif
+
+            <div class="lg:col-span-4">
+                <div class="rounded-lg bg-gray-50 p-6 text-center">
+                    <div class="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-alert-primary text-3xl font-semibold text-white">
+                        {{ strtoupper(substr($apoiador->nome, 0, 1)) }}
                     </div>
-                    
-                    <div class="col-md-4">
-                        <div class="card bg-light">
-                            <div class="card-body text-center">
-                                <div class="avatar-lg mx-auto mb-3">
-                                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 80px; height: 80px; font-size: 2rem;">
-                                        {{ strtoupper(substr($apoiador->nome, 0, 1)) }}
-                                    </div>
-                                </div>
-                                <h5>{{ $apoiador->nome }}</h5>
-                                <p class="text-muted">{{ $apoiador->email }}</p>
-                                
-                                <div class="row text-center mt-4">
-                                    <div class="col-6">
-                                        <h4 class="text-primary">{{ $apoiador->reclamacoes->count() }}</h4>
-                                        <small class="text-muted">Reclamações</small>
-                                    </div>
-                                    <div class="col-6">
-                                        <h4 class="text-success">{{ $apoiador->engajamentos->count() }}</h4>
-                                        <small class="text-muted">Engajamentos</small>
-                                    </div>
-                                </div>
-                            </div>
+                    <h5 class="font-semibold text-gray-900">{{ $apoiador->nome }}</h5>
+                    <p class="text-sm text-gray-500">{{ $apoiador->email }}</p>
+                    <div class="mt-4 grid grid-cols-2 gap-4 text-center">
+                        <div>
+                            <p class="text-2xl font-bold text-alert-primary">{{ $apoiador->reclamacoes->count() }}</p>
+                            <p class="text-xs text-gray-500">Reclamações</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-green-600">{{ $apoiador->engajamentos->count() }}</p>
+                            <p class="text-xs text-gray-500">Engajamentos</p>
                         </div>
                     </div>
                 </div>
-                
-                @if($apoiador->documentos->count() > 0)
-                <div class="mt-4">
-                    <h6 class="text-muted mb-3">
-                        <i class="fas fa-file me-2"></i>
-                        Documentos ({{ $apoiador->documentos->count() }})
-                    </h6>
-                    <div class="row">
-                        @foreach($apoiador->documentos as $documento)
-                        <div class="col-md-4 mb-3">
-                            <div class="card">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center">
-                                        <div class="flex-shrink-0">
-                                            <i class="fas fa-file-pdf fa-2x text-danger"></i>
-                                        </div>
-                                        <div class="flex-grow-1 ms-3">
-                                            <h6 class="mb-1">{{ $documento->nome_original }}</h6>
-                                            <small class="text-muted">{{ $documento->tamanho_formatado }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="mt-3">
-                                        <a href="{{ route('documentos.download', ['apoiador' => $apoiador, 'documento' => $documento]) }}" 
-                                           class="btn btn-sm btn-outline-primary">
-                                            <i class="fas fa-download me-2"></i>Download
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        @endforeach
-                    </div>
-                </div>
-                @endif
-                
-                @if($apoiador->reclamacoes->count() > 0)
-                <div class="mt-4">
-                    <h6 class="text-muted mb-3">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        Reclamações Recentes
-                    </h6>
-                    <div class="table-responsive">
-                        <table class="table table-sm">
-                            <thead>
-                                <tr>
-                                    <th>Título</th>
-                                    <th>Status</th>
-                                    <th>Data</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($apoiador->reclamacoes->take(5) as $reclamacao)
-                                <tr>
-                                    <td>{{ $reclamacao->titulo }}</td>
-                                    <td>
-                                        <span class="badge bg-{{ $reclamacao->status_color }}">
-                                            {{ $reclamacao->status }}
-                                        </span>
-                                    </td>
-                                    <td>{{ $reclamacao->created_at->format('d/m/Y') }}</td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                @endif
             </div>
         </div>
-    </div>
+
+        @if($apoiador->documentos->count() > 0)
+        <div class="mt-6 border-t border-gray-200 pt-6">
+            <h5 class="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-700">
+                <i class="fas fa-file"></i> Documentos ({{ $apoiador->documentos->count() }})
+            </h5>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                @foreach($apoiador->documentos as $documento)
+                <div class="rounded-lg border border-gray-200 p-4">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-file-pdf text-2xl text-red-500"></i>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-medium text-gray-900">{{ $documento->nome_original }}</p>
+                            <p class="text-xs text-gray-500">{{ $documento->tamanho_formatado }}</p>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <x-button href="{{ route('documentos.download', ['apoiador' => $apoiador, 'documento' => $documento]) }}" variant="outline-primary" size="sm">
+                            <i class="fas fa-download"></i> Download
+                        </x-button>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
+        @if($apoiador->reclamacoes->count() > 0)
+        <div class="mt-6 border-t border-gray-200 pt-6">
+            <h5 class="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-700">
+                <i class="fas fa-exclamation-triangle"></i> Reclamações Recentes
+            </h5>
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Título</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Data</th>
+                    </tr>
+                </x-slot:head>
+                @foreach($apoiador->reclamacoes->take(5) as $reclamacao)
+                <tr class="hover:bg-gray-50">
+                    <td class="px-3 py-2 text-gray-900">{{ $reclamacao->titulo }}</td>
+                    <td class="px-3 py-2">
+                        <x-badge variant="{{ $reclamacao->status_color }}">{{ $reclamacao->status }}</x-badge>
+                    </td>
+                    <td class="px-3 py-2 text-gray-600">{{ $reclamacao->created_at->format('d/m/Y') }}</td>
+                </tr>
+                @endforeach
+            </x-table>
+        </div>
+        @endif
+    </x-card>
 </div>
-@endsection 
+@endsection

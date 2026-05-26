@@ -15,8 +15,12 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        if (! auth()->check()) {
+            return $this->dashboardDefault();
+        }
+
         $user = auth()->user();
-        
+
         // Dashboard dinâmico baseado no role do usuário
         if ($user->isVereador()) {
             return $this->dashboardVereador();

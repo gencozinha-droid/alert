@@ -3,122 +3,106 @@
 @section('title', 'Detalhes da Solicitação')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h3 class="card-title">
-                            <i class="fas fa-clipboard-list"></i>
-                            Detalhes da Solicitação
-                        </h3>
-                        <div>
-                            <a href="{{ route('solicitacoes.edit', $solicitacao) }}" class="btn btn-warning">
-                                <i class="fas fa-edit"></i> Editar
-                            </a>
-                            <a href="{{ route('solicitacoes.index') }}" class="btn btn-secondary">
-                                <i class="fas fa-arrow-left"></i> Voltar
-                            </a>
-                        </div>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-clipboard-list text-alert-primary"></i>
+                {{ $solicitacao->titulo }}
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('solicitacoes.edit', $solicitacao) }}" variant="warning">
+                <i class="fas fa-edit"></i> Editar
+            </x-button>
+            <x-button href="{{ route('solicitacoes.index') }}" variant="secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </x-button>
+        </x-slot:actions>
+
+        @if(session('success'))
+            <x-alert variant="success">{{ session('success') }}</x-alert>
+        @endif
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+            <div class="md:col-span-8">
+                <h5 class="mb-4 text-base font-semibold text-gray-800">Informações da Solicitação</h5>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Título:</dt>
+                        <dd class="text-gray-600">{{ $solicitacao->titulo }}</dd>
                     </div>
-                </div>
-                <div class="card-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
-                        </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Descrição:</dt>
+                        <dd class="text-gray-600">{{ $solicitacao->descricao }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Tipo:</dt>
+                        <dd class="text-gray-600">{{ $solicitacao->tipo_text }}</dd>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Status:</dt>
+                        <dd>
+                            <x-badge variant="{{ $solicitacao->status_color }}">{{ $solicitacao->status_text }}</x-badge>
+                        </dd>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Prioridade:</dt>
+                        <dd>
+                            <x-badge variant="{{ $solicitacao->prioridade_color }}">{{ $solicitacao->prioridade_text }}</x-badge>
+                        </dd>
+                    </div>
+                    @if($solicitacao->data_limite)
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Data Limite:</dt>
+                        <dd class="text-gray-600">{{ $solicitacao->data_limite->format('d/m/Y') }}</dd>
+                    </div>
                     @endif
-
-                    <div class="row">
-                        <div class="col-md-8">
-                            <h5>Informações da Solicitação</h5>
-                            <table class="table table-borderless">
-                                <tr>
-                                    <td><strong>Título:</strong></td>
-                                    <td>{{ $solicitacao->titulo }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Descrição:</strong></td>
-                                    <td>{{ $solicitacao->descricao }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Tipo:</strong></td>
-                                    <td>{{ $solicitacao->tipo_text }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Status:</strong></td>
-                                    <td>
-                                        <span class="badge badge-{{ $solicitacao->status_color }}">
-                                            {{ $solicitacao->status_text }}
-                                        </span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Prioridade:</strong></td>
-                                    <td>
-                                        <span class="badge badge-{{ $solicitacao->prioridade_color }}">
-                                            {{ $solicitacao->prioridade_text }}
-                                        </span>
-                                    </td>
-                                </tr>
-                                @if($solicitacao->data_limite)
-                                <tr>
-                                    <td><strong>Data Limite:</strong></td>
-                                    <td>{{ $solicitacao->data_limite->format('d/m/Y') }}</td>
-                                </tr>
-                                @endif
-                                @if($solicitacao->observacoes)
-                                <tr>
-                                    <td><strong>Observações:</strong></td>
-                                    <td>{{ $solicitacao->observacoes }}</td>
-                                </tr>
-                                @endif
-                            </table>
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <h5>Informações do Solicitante</h5>
-                            <table class="table table-borderless">
-                                <tr>
-                                    <td><strong>Nome:</strong></td>
-                                    <td>{{ $solicitacao->apoiador->nome }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Telefone:</strong></td>
-                                    <td>{{ $solicitacao->apoiador->telefone ?? 'Não informado' }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Responsável:</strong></td>
-                                    <td>{{ $solicitacao->user->name }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Criado em:</strong></td>
-                                    <td>{{ $solicitacao->created_at->format('d/m/Y H:i') }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Última atualização:</strong></td>
-                                    <td>{{ $solicitacao->updated_at->format('d/m/Y H:i') }}</td>
-                                </tr>
-                            </table>
-                        </div>
+                    @if($solicitacao->observacoes)
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Observações:</dt>
+                        <dd class="text-gray-600">{{ $solicitacao->observacoes }}</dd>
                     </div>
+                    @endif
+                </dl>
+            </div>
 
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <form action="{{ route('solicitacoes.destroy', $solicitacao) }}" method="POST" style="display: inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger" 
-                                        onclick="return confirm('Tem certeza que deseja excluir esta solicitação?')">
-                                    <i class="fas fa-trash"></i> Excluir Solicitação
-                                </button>
-                            </form>
-                        </div>
+            <div class="md:col-span-4">
+                <h5 class="mb-4 text-base font-semibold text-gray-800">Informações do Solicitante</h5>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex gap-4">
+                        <dt class="w-32 font-semibold text-gray-700">Nome:</dt>
+                        <dd class="text-gray-600">{{ $solicitacao->apoiador->nome }}</dd>
                     </div>
-                </div>
+                    <div class="flex gap-4">
+                        <dt class="w-32 font-semibold text-gray-700">Telefone:</dt>
+                        <dd class="text-gray-600">{{ $solicitacao->apoiador->telefone ?? 'Não informado' }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-32 font-semibold text-gray-700">Responsável:</dt>
+                        <dd class="text-gray-600">{{ $solicitacao->user->name }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-32 font-semibold text-gray-700">Criado em:</dt>
+                        <dd class="text-gray-600">{{ $solicitacao->created_at->format('d/m/Y H:i') }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-32 font-semibold text-gray-700">Atualização:</dt>
+                        <dd class="text-gray-600">{{ $solicitacao->updated_at->format('d/m/Y H:i') }}</dd>
+                    </div>
+                </dl>
             </div>
         </div>
-    </div>
+
+        <div class="mt-6">
+            <x-confirm-form action="{{ route('solicitacoes.destroy', $solicitacao) }}" method="DELETE" message="Tem certeza que deseja excluir esta solicitação?">
+                @csrf
+                @method('DELETE')
+                <x-button type="submit" variant="danger">
+                    <i class="fas fa-trash"></i> Excluir Solicitação
+                </x-button>
+            </x-confirm-form>
+        </div>
+    </x-card>
 </div>
-@endsection 
+@endsection

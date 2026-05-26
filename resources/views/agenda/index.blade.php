@@ -4,171 +4,109 @@
 @section('page-title', 'Agenda Diária')
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    <i class="fas fa-calendar-day me-2"></i>
-                    Compromissos do Dia
-                </h5>
-                <div class="d-flex gap-2">
-                    <form method="GET" class="d-flex gap-2">
-                        <input type="date" name="data" value="{{ $data }}" class="form-control" style="width: auto;">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-search"></i>
-                        </button>
-                    </form>
-                    <a href="{{ route('agenda.create') }}" class="btn btn-success">
-                        <i class="fas fa-plus"></i> Novo Compromisso
-                    </a>
-                </div>
-            </div>
-            <div class="card-body">
-                @if($agendas->count() > 0)
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Horário</th>
-                                    <th>Nome</th>
-                                    <th>Telefone</th>
-                                    <th>Descrição</th>
-                                    <th>Status</th>
-                                    <th>Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($agendas as $agenda)
-                                <tr>
-                                    <td>
-                                        <strong>{{ \Carbon\Carbon::parse($agenda->horario)->format('H:i') }}</strong>
-                                    </td>
-                                    <td>{{ $agenda->nome }}</td>
-                                    <td>{{ $agenda->telefone ?? '-' }}</td>
-                                    <td>
-                                        <span class="text-truncate d-inline-block" style="max-width: 200px;" title="{{ $agenda->descricao }}">
-                                            {{ $agenda->descricao }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        @switch($agenda->status)
-                                            @case('agendado')
-                                                <span class="badge bg-warning">Agendado</span>
-                                                @break
-                                            @case('confirmado')
-                                                <span class="badge bg-info">Confirmado</span>
-                                                @break
-                                            @case('realizado')
-                                                <span class="badge bg-success">Realizado</span>
-                                                @break
-                                            @case('cancelado')
-                                                <span class="badge bg-danger">Cancelado</span>
-                                                @break
-                                        @endswitch
-                                    </td>
-                                    <td>
-                                        <div class="btn-group" role="group">
-                                            <a href="{{ route('agenda.show', $agenda) }}" class="btn btn-sm btn-outline-primary">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                            <a href="{{ route('agenda.edit', $agenda) }}" class="btn btn-sm btn-outline-warning">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <form method="POST" action="{{ route('agenda.destroy', $agenda) }}" class="d-inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Tem certeza que deseja excluir este compromisso?')">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    
-                    <div class="d-flex justify-content-center mt-3">
-                        {{ $agendas->links() }}
-                    </div>
-                @else
-                    <div class="text-center py-5">
-                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
-                        <h5 class="text-muted">Nenhum compromisso encontrado para esta data</h5>
-                        <p class="text-muted">Clique em "Novo Compromisso" para adicionar um compromisso.</p>
-                    </div>
-                @endif
-            </div>
-        </div>
-    </div>
-</div>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card title="Compromissos do Dia" icon="calendar-day">
+        <x-slot:actions>
+            <form method="GET" class="flex flex-wrap items-center gap-2">
+                <x-input name="data" type="date" :value="$data" class="mb-0" />
+                <x-button type="submit" variant="primary" size="sm">
+                    <i class="fas fa-search"></i>
+                </x-button>
+            </form>
+            <x-button href="{{ route('agenda.create') }}" variant="success">
+                <i class="fas fa-plus"></i> Novo Compromisso
+            </x-button>
+        </x-slot:actions>
 
-<!-- Estatísticas Rápidas -->
-<div class="row mt-4">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="flex-shrink-0">
-                        <i class="fas fa-calendar-check fa-2x"></i>
-                    </div>
-                    <div class="flex-grow-1 ms-3">
-                        <h6 class="card-title mb-1">Total Hoje</h6>
-                        <h3 class="mb-0">{{ $agendas->total() }}</h3>
-                    </div>
+        @if($agendas->count() > 0)
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Horário</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Nome</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Telefone</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Descrição</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                    </tr>
+                </x-slot:head>
+                @foreach($agendas as $agenda)
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-3 py-2 font-semibold">{{ \Carbon\Carbon::parse($agenda->horario)->format('H:i') }}</td>
+                        <td class="px-3 py-2">{{ $agenda->nome }}</td>
+                        <td class="px-3 py-2 text-gray-600">{{ $agenda->telefone ?? '-' }}</td>
+                        <td class="max-w-[200px] truncate px-3 py-2 text-gray-600" title="{{ $agenda->descricao }}">{{ $agenda->descricao }}</td>
+                        <td class="px-3 py-2">
+                            @switch($agenda->status)
+                                @case('agendado') <x-badge variant="warning">Agendado</x-badge> @break
+                                @case('confirmado') <x-badge variant="info">Confirmado</x-badge> @break
+                                @case('realizado') <x-badge variant="success">Realizado</x-badge> @break
+                                @case('cancelado') <x-badge variant="danger">Cancelado</x-badge> @break
+                            @endswitch
+                        </td>
+                        <td class="px-3 py-2">
+                            <div class="flex items-center gap-1">
+                                <x-button href="{{ route('agenda.show', $agenda) }}" variant="outline-primary" size="sm" title="Ver"><i class="fas fa-eye"></i></x-button>
+                                <x-button href="{{ route('agenda.edit', $agenda) }}" variant="outline-warning" size="sm" title="Editar"><i class="fas fa-edit"></i></x-button>
+                                <x-confirm-form action="{{ route('agenda.destroy', $agenda) }}" method="DELETE" message="Tem certeza que deseja excluir este compromisso?">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-button type="submit" variant="outline-danger" size="sm" title="Excluir">
+                                        <i class="fas fa-trash"></i>
+                                    </x-button>
+                                </x-confirm-form>
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
+            <div class="mt-4 flex justify-center">{{ $agendas->links() }}</div>
+        @else
+            <div class="py-12 text-center text-gray-500">
+                <i class="fas fa-calendar-times mb-3 text-4xl"></i>
+                <h5 class="font-medium">Nenhum compromisso encontrado para esta data</h5>
+                <p class="mt-1 text-sm">Clique em "Novo Compromisso" para adicionar um compromisso.</p>
+            </div>
+        @endif
+    </x-card>
+
+    <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-lg bg-alert-primary p-4 text-white shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm opacity-90">Total Hoje</p>
+                    <p class="text-2xl font-bold">{{ $agendas->total() }}</p>
                 </div>
+                <i class="fas fa-calendar-check text-3xl opacity-75"></i>
             </div>
         </div>
-    </div>
-    
-    <div class="col-md-3">
-        <div class="card bg-warning text-white">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="flex-shrink-0">
-                        <i class="fas fa-clock fa-2x"></i>
-                    </div>
-                    <div class="flex-grow-1 ms-3">
-                        <h6 class="card-title mb-1">Agendados</h6>
-                        <h3 class="mb-0">{{ $agendas->where('status', 'agendado')->count() }}</h3>
-                    </div>
+        <div class="rounded-lg bg-amber-500 p-4 text-white shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm opacity-90">Agendados</p>
+                    <p class="text-2xl font-bold">{{ $agendas->where('status', 'agendado')->count() }}</p>
                 </div>
+                <i class="fas fa-clock text-3xl opacity-75"></i>
             </div>
         </div>
-    </div>
-    
-    <div class="col-md-3">
-        <div class="card bg-info text-white">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="flex-shrink-0">
-                        <i class="fas fa-check-circle fa-2x"></i>
-                    </div>
-                    <div class="flex-grow-1 ms-3">
-                        <h6 class="card-title mb-1">Confirmados</h6>
-                        <h3 class="mb-0">{{ $agendas->where('status', 'confirmado')->count() }}</h3>
-                    </div>
+        <div class="rounded-lg bg-cyan-600 p-4 text-white shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm opacity-90">Confirmados</p>
+                    <p class="text-2xl font-bold">{{ $agendas->where('status', 'confirmado')->count() }}</p>
                 </div>
+                <i class="fas fa-check-circle text-3xl opacity-75"></i>
             </div>
         </div>
-    </div>
-    
-    <div class="col-md-3">
-        <div class="card bg-success text-white">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="flex-shrink-0">
-                        <i class="fas fa-check-double fa-2x"></i>
-                    </div>
-                    <div class="flex-grow-1 ms-3">
-                        <h6 class="card-title mb-1">Realizados</h6>
-                        <h3 class="mb-0">{{ $agendas->where('status', 'realizado')->count() }}</h3>
-                    </div>
+        <div class="rounded-lg bg-green-600 p-4 text-white shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm opacity-90">Realizados</p>
+                    <p class="text-2xl font-bold">{{ $agendas->where('status', 'realizado')->count() }}</p>
                 </div>
+                <i class="fas fa-check-double text-3xl opacity-75"></i>
             </div>
         </div>
     </div>
 </div>
-@endsection 
+@endsection

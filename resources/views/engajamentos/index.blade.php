@@ -1,272 +1,227 @@
-s@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Engajamentos - ALERT')
 @section('page-title', 'Engajamentos')
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    <i class="fas fa-handshake me-2"></i>
-                    Gestão de Engajamentos
-                </h5>
-                <div>
-                    <a href="{{ route('engajamentos.relatorio') }}" class="btn btn-info btn-sm me-2">
-                        <i class="fas fa-chart-bar me-1"></i>Relatório
-                    </a>
-                    <a href="{{ route('engajamentos.create') }}" class="btn btn-primary">
-                        <i class="fas fa-plus me-2"></i>Novo Engajamento
-                    </a>
-                </div>
-            </div>
-            <div class="card-body">
-                @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
+@php
+    $tipoBadge = fn($tipo) => match($tipo) {
+        'voluntario' => 'success',
+        'apoio' => 'info',
+        'participacao' => 'warning',
+        'doacao' => 'primary',
+        'evento' => 'secondary',
+        default => 'secondary',
+    };
+    $tipoLabel = fn($tipo) => match($tipo) {
+        'voluntario' => 'Voluntário',
+        'apoio' => 'Apoio',
+        'participacao' => 'Participação',
+        'doacao' => 'Doação',
+        'evento' => 'Evento',
+        default => ucfirst($tipo),
+    };
+    $sentimentoBadge = fn($s) => match($s) {
+        'Positivo' => 'success',
+        'Negativo' => 'danger',
+        default => 'secondary',
+    };
+@endphp
+<div
+    class="mx-auto max-w-7xl p-4"
+    x-data="{
+        filtroStatus: '',
+        filtroTipo: '',
+        filtroData: '',
+        busca: '',
+        matchesSentimento(sentimento) {
+            if (!this.filtroStatus) return true;
+            const map = { ativo: 'Positivo', inativo: 'Negativo', pendente: 'Neutro' };
+            return sentimento === map[this.filtroStatus];
+        },
+        matchesPeriodo(dataIso) {
+            if (!this.filtroData || !dataIso) return !this.filtroData;
+            const data = new Date(dataIso + 'T00:00:00');
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            if (this.filtroData === 'hoje') {
+                return data.getTime() === hoje.getTime();
+            }
+            if (this.filtroData === 'semana') {
+                const inicio = new Date(hoje);
+                inicio.setDate(hoje.getDate() - hoje.getDay());
+                return data >= inicio && data <= hoje;
+            }
+            if (this.filtroData === 'mes') {
+                return data.getMonth() === hoje.getMonth() && data.getFullYear() === hoje.getFullYear();
+            }
+            return true;
+        },
+        matchesRow(tipo, sentimento, dataIso, texto) {
+            if (this.filtroTipo && tipo !== this.filtroTipo) return false;
+            if (!this.matchesSentimento(sentimento)) return false;
+            if (!this.matchesPeriodo(dataIso)) return false;
+            if (this.busca && !texto.includes(this.busca.toLowerCase())) return false;
+            return true;
+        }
+    }"
+>
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-handshake text-alert-primary"></i>
+                Gestão de Engajamentos
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('engajamentos.relatorio') }}" variant="info" size="sm"><i class="fas fa-chart-bar"></i> Relatório</x-button>
+            <x-button href="{{ route('engajamentos.create') }}" variant="primary" size="sm"><i class="fas fa-plus"></i> Novo Engajamento</x-button>
+        </x-slot:actions>
 
-                @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
+        @if(session('success'))
+            <x-alert variant="success" class="mb-4">{{ session('success') }}</x-alert>
+        @endif
 
-                <!-- Filtros -->
-                <div class="row mb-4">
-                    <div class="col-md-3">
-                        <label for="filtro_status" class="form-label">Status</label>
-                        <select class="form-select" id="filtro_status">
-                            <option value="">Todos</option>
-                            <option value="ativo">Ativo</option>
-                            <option value="inativo">Inativo</option>
-                            <option value="pendente">Pendente</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label for="filtro_tipo" class="form-label">Tipo</label>
-                        <select class="form-select" id="filtro_tipo">
-                            <option value="">Todos</option>
-                            <option value="voluntario">Voluntário</option>
-                            <option value="apoio">Apoio</option>
-                            <option value="participacao">Participação</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label for="filtro_data" class="form-label">Período</label>
-                        <select class="form-select" id="filtro_data">
-                            <option value="">Todos</option>
-                            <option value="hoje">Hoje</option>
-                            <option value="semana">Esta Semana</option>
-                            <option value="mes">Este Mês</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label for="busca" class="form-label">Buscar</label>
-                        <input type="text" class="form-control" id="busca" placeholder="Nome, descrição...">
-                    </div>
-                </div>
+        @if(session('error'))
+            <x-alert variant="danger" class="mb-4">{{ session('error') }}</x-alert>
+        @endif
 
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Apoiador</th>
-                                <th>Tipo</th>
-                                <th>Conteúdo</th>
-                                <th>Data</th>
-                                <th>Sentimento</th>
-                                <th>Rede Social</th>
-                                <th>Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($engajamentos as $engajamento)
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="avatar-sm me-3">
-                                                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 40px; height: 40px;">
-                                                    {{ strtoupper(substr($engajamento->apoiador->nome, 0, 1)) }}
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <strong>{{ $engajamento->apoiador->nome }}</strong>
-                                                <br><small class="text-muted">{{ $engajamento->apoiador->cidade ?: 'Cidade não informada' }}</small>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        @switch($engajamento->tipo_interacao)
-                                            @case('voluntario')
-                                                <span class="badge bg-success">Voluntário</span>
-                                                @break
-                                            @case('apoio')
-                                                <span class="badge bg-info">Apoio</span>
-                                                @break
-                                            @case('participacao')
-                                                <span class="badge bg-warning">Participação</span>
-                                                @break
-                                            @default
-                                                <span class="badge bg-secondary">{{ ucfirst($engajamento->tipo_interacao) }}</span>
-                                        @endswitch
-                                    </td>
-                                    <td>
-                                        <div class="text-truncate" style="max-width: 200px;" title="{{ $engajamento->conteudo }}">
-                                            {{ $engajamento->conteudo ?: 'Sem conteúdo' }}
-                                        </div>
-                                    </td>
-                                    <td>
-                                        @if($engajamento->data_interacao)
-                                            <small>{{ $engajamento->data_interacao->format('d/m/Y') }}</small>
-                                            <br><small class="text-muted">{{ $engajamento->data_interacao->format('H:i') }}</small>
-                                        @else
-                                            <small class="text-muted">Data não informada</small>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-{{ $engajamento->sentimento == 'Positivo' ? 'success' : ($engajamento->sentimento == 'Negativo' ? 'danger' : 'secondary') }}">
-                                            {{ $engajamento->sentimento }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-info">{{ $engajamento->rede_social }}</span>
-                                    </td>
-                                    <td>
-                                        <div class="btn-group" role="group">
-                                            <a href="{{ route('engajamentos.show', $engajamento) }}" class="btn btn-sm btn-outline-primary" title="Visualizar">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                            <a href="{{ route('engajamentos.edit', $engajamento) }}" class="btn btn-sm btn-outline-warning" title="Editar">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <form method="POST" action="{{ route('engajamentos.destroy', $engajamento) }}" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja excluir este engajamento?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" class="text-center py-4">
-                                        <div class="text-muted">
-                                            <i class="fas fa-handshake fa-3x mb-3"></i>
-                                            <h5>Nenhum engajamento registrado</h5>
-                                            <p>Clique no botão "Novo Engajamento" para começar a registrar.</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                @if(method_exists($engajamentos, 'hasPages') && $engajamentos->hasPages())
-                    <div class="d-flex justify-content-center mt-4">
-                        {{ $engajamentos->links() }}
+        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach([
+                ['label' => 'Total de Engajamentos', 'value' => $totalEngajamentos, 'bg' => 'bg-blue-50', 'icon' => 'bg-blue-600', 'fa' => 'handshake'],
+                ['label' => 'Engajamentos Positivos', 'value' => $engajamentosPositivos, 'bg' => 'bg-green-50', 'icon' => 'bg-green-600', 'fa' => 'check-circle'],
+                ['label' => 'Tempo Médio de Resposta (min)', 'value' => number_format($mediaTempoResposta, 1), 'bg' => 'bg-cyan-50', 'icon' => 'bg-cyan-600', 'fa' => 'star'],
+                ['label' => 'Este Mês', 'value' => $engajamentosMes, 'bg' => 'bg-amber-50', 'icon' => 'bg-amber-500', 'fa' => 'calendar'],
+            ] as $stat)
+                <div class="flex items-center gap-3 rounded-lg {{ $stat['bg'] }} p-4">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-lg {{ $stat['icon'] }} text-white">
+                        <i class="fas fa-{{ $stat['fa'] }}"></i>
                     </div>
-                @endif
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Estatísticas Rápidas -->
-<div class="row mt-4">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
                     <div>
-                        <h4 class="mb-0">{{ $totalEngajamentos }}</h4>
-                        <small>Total de Engajamentos</small>
-                    </div>
-                    <div class="align-self-center">
-                        <i class="fas fa-handshake fa-2x"></i>
+                        <p class="text-xs text-gray-600">{{ $stat['label'] }}</p>
+                        <p class="text-xl font-bold text-gray-900">{{ is_numeric($stat['value']) ? number_format($stat['value']) : $stat['value'] }}</p>
                     </div>
                 </div>
-            </div>
+            @endforeach
         </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-success text-white">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <h4 class="mb-0">{{ $engajamentosPositivos }}</h4>
-                        <small>Engajamentos Positivos</small>
-                    </div>
-                    <div class="align-self-center">
-                        <i class="fas fa-check-circle fa-2x"></i>
-                    </div>
+
+        <x-card title="Filtros" icon="filter" class="mb-6">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="md:col-span-3">
+                    <x-select label="Status" name="filtro_status" x-model="filtroStatus">
+                        <option value="">Todos</option>
+                        <option value="ativo">Ativo</option>
+                        <option value="inativo">Inativo</option>
+                        <option value="pendente">Pendente</option>
+                    </x-select>
+                </div>
+                <div class="md:col-span-3">
+                    <x-select label="Tipo" name="filtro_tipo" x-model="filtroTipo">
+                        <option value="">Todos</option>
+                        <option value="voluntario">Voluntário</option>
+                        <option value="apoio">Apoio</option>
+                        <option value="participacao">Participação</option>
+                    </x-select>
+                </div>
+                <div class="md:col-span-3">
+                    <x-select label="Período" name="filtro_data" x-model="filtroData">
+                        <option value="">Todos</option>
+                        <option value="hoje">Hoje</option>
+                        <option value="semana">Esta Semana</option>
+                        <option value="mes">Este Mês</option>
+                    </x-select>
+                </div>
+                <div class="md:col-span-3">
+                    <x-input label="Buscar" name="busca" x-model.debounce.300ms="busca" placeholder="Nome, descrição..." />
                 </div>
             </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-info text-white">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <h4 class="mb-0">{{ $mediaTempoResposta }}</h4>
-                        <small>Tempo Médio de Resposta (min)</small>
-                    </div>
-                    <div class="align-self-center">
-                        <i class="fas fa-star fa-2x"></i>
-                    </div>
+        </x-card>
+
+        <x-card title="Todos os Engajamentos" icon="list">
+            @if($engajamentos->count() > 0)
+                <x-table>
+                    <x-slot:head>
+                        <tr>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Apoiador</th>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Tipo</th>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Conteúdo</th>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Data</th>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Sentimento</th>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Rede Social</th>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                        </tr>
+                    </x-slot:head>
+                    @foreach($engajamentos as $engajamento)
+                        @php
+                            $dataIso = $engajamento->data_interacao?->format('Y-m-d') ?? '';
+                            $buscaTexto = strtolower(
+                                ($engajamento->apoiador->nome ?? '') . ' ' .
+                                ($engajamento->conteudo ?? '') . ' ' .
+                                ($engajamento->apoiador->cidade ?? '')
+                            );
+                        @endphp
+                        <tr
+                            class="hover:bg-gray-50"
+                            x-show="matchesRow('{{ $engajamento->tipo_interacao }}', '{{ $engajamento->sentimento }}', '{{ $dataIso }}', @js($buscaTexto))"
+                            x-transition
+                        >
+                            <td class="px-3 py-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-alert-primary text-sm font-semibold text-white">
+                                        {{ strtoupper(substr($engajamento->apoiador->nome, 0, 1)) }}
+                                    </div>
+                                    <div>
+                                        <span class="font-semibold text-gray-900">{{ $engajamento->apoiador->nome }}</span>
+                                        <br><span class="text-xs text-gray-500">{{ $engajamento->apoiador->cidade ?: 'Cidade não informada' }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-3 py-2">
+                                <x-badge variant="{{ $tipoBadge($engajamento->tipo_interacao) }}">{{ $tipoLabel($engajamento->tipo_interacao) }}</x-badge>
+                            </td>
+                            <td class="px-3 py-2">
+                                <div class="max-w-[200px] truncate text-gray-600" title="{{ $engajamento->conteudo }}">
+                                    {{ $engajamento->conteudo ?: 'Sem conteúdo' }}
+                                </div>
+                            </td>
+                            <td class="px-3 py-2 text-sm text-gray-600">
+                                @if($engajamento->data_interacao)
+                                    {{ $engajamento->data_interacao->format('d/m/Y') }}
+                                    <br><span class="text-xs text-gray-500">{{ $engajamento->data_interacao->format('H:i') }}</span>
+                                @else
+                                    <span class="text-gray-400">Data não informada</span>
+                                @endif
+                            </td>
+                            <td class="px-3 py-2">
+                                <x-badge variant="{{ $sentimentoBadge($engajamento->sentimento) }}">{{ $engajamento->sentimento }}</x-badge>
+                            </td>
+                            <td class="px-3 py-2">
+                                <x-badge variant="info">{{ $engajamento->rede_social }}</x-badge>
+                            </td>
+                            <td class="px-3 py-2">
+                                <div class="flex items-center gap-1">
+                                    <x-button href="{{ route('engajamentos.show', $engajamento) }}" variant="info" size="sm" title="Visualizar"><i class="fas fa-eye"></i></x-button>
+                                    <x-button href="{{ route('engajamentos.edit', $engajamento) }}" variant="warning" size="sm" title="Editar"><i class="fas fa-edit"></i></x-button>
+                                    <x-confirm-form action="{{ route('engajamentos.destroy', $engajamento) }}" method="DELETE" message="Tem certeza que deseja excluir este engajamento?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-button type="submit" variant="danger" size="sm" title="Excluir"><i class="fas fa-trash"></i></x-button>
+                                    </x-confirm-form>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-table>
+                <div class="mt-4 flex justify-center">{{ $engajamentos->links() }}</div>
+            @else
+                <div class="py-8 text-center">
+                    <i class="fas fa-handshake mb-3 text-4xl text-gray-300"></i>
+                    <h5 class="font-semibold text-gray-700">Nenhum engajamento registrado</h5>
+                    <p class="mb-4 text-gray-500">Clique em "Novo Engajamento" para começar a registrar.</p>
+                    <x-button href="{{ route('engajamentos.create') }}" variant="primary"><i class="fas fa-plus"></i> Novo Engajamento</x-button>
                 </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-warning text-white">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <h4 class="mb-0">{{ $engajamentosMes }}</h4>
-                        <small>Este Mês</small>
-                    </div>
-                    <div class="align-self-center">
-                        <i class="fas fa-calendar fa-2x"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+            @endif
+        </x-card>
+    </x-card>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Filtros
-    const filtros = ['filtro_status', 'filtro_tipo', 'filtro_data', 'busca'];
-    
-    filtros.forEach(filtro => {
-        document.getElementById(filtro).addEventListener('change', aplicarFiltros);
-        if (filtro === 'busca') {
-            document.getElementById(filtro).addEventListener('input', aplicarFiltros);
-        }
-    });
-
-    function aplicarFiltros() {
-        const status = document.getElementById('filtro_status').value;
-        const tipo = document.getElementById('filtro_tipo').value;
-        const data = document.getElementById('filtro_data').value;
-        const busca = document.getElementById('busca').value;
-
-        // Aqui você implementaria a lógica de filtro
-        // Por enquanto, apenas simula
-        console.log('Aplicando filtros:', { status, tipo, data, busca });
-    }
-});
-</script>
-@endpush 

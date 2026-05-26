@@ -1,350 +1,217 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <!-- Header do Dashboard -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <h1 class="h3 mb-0">
-                        <i class="fas fa-user-cog text-warning me-2"></i>
-                        Dashboard Operacional - Coordenador
-                    </h1>
-                    <p class="text-muted mb-0">Gestão de atendimentos, impedimentos e projetos</p>
-                </div>
-                <div class="d-flex align-items-center">
-                    <span class="badge bg-warning fs-6 me-3">
-                        <i class="fas fa-user-cog me-1"></i>
-                        {{ auth()->user()->getRoleLabel() }}
-                    </span>
-                    <small class="text-muted">{{ now()->format('d/m/Y H:i') }}</small>
-                </div>
-            </div>
-
-            <!-- Estatísticas Principais -->
-            <div class="row mb-4">
-                <div class="col-md-3">
-                    <div class="card bg-danger text-white">
-                        <div class="card-body text-center">
-                            <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
-                            <h4 class="mb-0">{{ number_format($estatisticas['total_reclamacoes']) }}</h4>
-                            <small>Reclamações</small>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="card bg-warning text-white">
-                        <div class="card-body text-center">
-                            <i class="fas fa-ban fa-2x mb-2"></i>
-                            <h4 class="mb-0">{{ number_format($estatisticas['total_impedimentos']) }}</h4>
-                            <small>Impedimentos</small>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="card bg-info text-white">
-                        <div class="card-body text-center">
-                            <i class="fas fa-hard-hat fa-2x mb-2"></i>
-                            <h4 class="mb-0">{{ number_format($estatisticas['total_obras']) }}</h4>
-                            <small>Obras</small>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="card bg-success text-white">
-                        <div class="card-body text-center">
-                            <i class="fas fa-clipboard-list fa-2x mb-2"></i>
-                            <h4 class="mb-0">{{ number_format($estatisticas['total_registros']) }}</h4>
-                            <small>Atividades</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Gráficos Operacionais -->
-            <div class="row mb-4">
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">
-                                <i class="fas fa-chart-pie me-2"></i>
-                                Reclamações por Status
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <canvas id="reclamacoesPorStatusChart" width="400" height="200"></canvas>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">
-                                <i class="fas fa-chart-bar me-2"></i>
-                                Impedimentos por Tipo
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <canvas id="impedimentosPorTipoChart" width="400" height="200"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Status Operacional -->
-            <div class="row mb-4">
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">
-                                <i class="fas fa-exclamation-triangle me-2"></i>
-                                Reclamações
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="text-center">
-                                <h3 class="text-danger">{{ number_format($estatisticas['reclamacoes_pendentes']) }}</h3>
-                                <p class="text-muted">Pendentes</p>
-                                <div class="progress mb-2">
-                                    @php
-                                        $percentual = $estatisticas['total_reclamacoes'] > 0 
-                                            ? ($estatisticas['reclamacoes_resolvidas'] / $estatisticas['total_reclamacoes']) * 100 
-                                            : 0;
-                                    @endphp
-                                    <div class="progress-bar bg-success" style="width: {{ $percentual }}%"></div>
-                                </div>
-                                <small class="text-muted">{{ number_format($estatisticas['reclamacoes_resolvidas']) }} resolvidas</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">
-                                <i class="fas fa-ban me-2"></i>
-                                Impedimentos
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="text-center">
-                                <h3 class="text-warning">{{ number_format($estatisticas['impedimentos_ativos']) }}</h3>
-                                <p class="text-muted">Ativos</p>
-                                <div class="progress mb-2">
-                                    @php
-                                        $percentual = $estatisticas['total_impedimentos'] > 0 
-                                            ? ($estatisticas['impedimentos_resolvidos'] / $estatisticas['total_impedimentos']) * 100 
-                                            : 0;
-                                    @endphp
-                                    <div class="progress-bar bg-success" style="width: {{ $percentual }}%"></div>
-                                </div>
-                                <small class="text-muted">{{ number_format($estatisticas['impedimentos_resolvidos']) }} resolvidos</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">
-                                <i class="fas fa-hard-hat me-2"></i>
-                                Obras
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="text-center">
-                                <h3 class="text-info">{{ number_format($estatisticas['obras_em_andamento']) }}</h3>
-                                <p class="text-muted">Em Andamento</p>
-                                <div class="progress mb-2">
-                                    @php
-                                        $percentual = $estatisticas['total_obras'] > 0 
-                                            ? ($estatisticas['obras_em_andamento'] / $estatisticas['total_obras']) * 100 
-                                            : 0;
-                                    @endphp
-                                    <div class="progress-bar bg-info" style="width: {{ $percentual }}%"></div>
-                                </div>
-                                <small class="text-muted">de {{ number_format($estatisticas['total_obras']) }} total</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Análise Detalhada -->
-            <div class="row mb-4">
-                <div class="col-md-8">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">
-                                <i class="fas fa-chart-line me-2"></i>
-                                Obras por Status
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <canvas id="obrasPorStatusChart" width="400" height="200"></canvas>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">
-                                <i class="fas fa-lightbulb me-2"></i>
-                                Insights Operacionais
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="alert alert-danger">
-                                <i class="fas fa-exclamation-triangle me-2"></i>
-                                <strong>Urgente:</strong> {{ number_format($estatisticas['reclamacoes_pendentes']) }} reclamações pendentes
-                            </div>
-                            <div class="alert alert-warning">
-                                <i class="fas fa-ban me-2"></i>
-                                <strong>Bloqueios:</strong> {{ number_format($estatisticas['impedimentos_ativos']) }} impedimentos ativos
-                            </div>
-                            <div class="alert alert-info">
-                                <i class="fas fa-hard-hat me-2"></i>
-                                <strong>Projetos:</strong> {{ number_format($estatisticas['obras_em_andamento']) }} obras em andamento
-                            </div>
-                            <div class="alert alert-success">
-                                <i class="fas fa-clipboard-list me-2"></i>
-                                <strong>Atividades:</strong> {{ number_format($estatisticas['registros_hoje']) }} atividades hoje
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Ações Rápidas -->
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">
-                                <i class="fas fa-bolt me-2"></i>
-                                Ações Rápidas
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-3">
-                                    <a href="{{ route('reclamacoes.index') }}" class="btn btn-outline-danger w-100 mb-2">
-                                        <i class="fas fa-exclamation-triangle me-2"></i>
-                                        Gerenciar Reclamações
-                                    </a>
-                                </div>
-                                <div class="col-md-3">
-                                    <a href="{{ route('impedimentos.index') }}" class="btn btn-outline-warning w-100 mb-2">
-                                        <i class="fas fa-ban me-2"></i>
-                                        Gerenciar Impedimentos
-                                    </a>
-                                </div>
-                                <div class="col-md-3">
-                                    <a href="{{ route('obras.index') }}" class="btn btn-outline-info w-100 mb-2">
-                                        <i class="fas fa-hard-hat me-2"></i>
-                                        Gerenciar Obras
-                                    </a>
-                                </div>
-                                <div class="col-md-3">
-                                    <a href="{{ route('registros.index') }}" class="btn btn-outline-success w-100 mb-2">
-                                        <i class="fas fa-clipboard-list me-2"></i>
-                                        Gerenciar Atividades
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<div class="mx-auto max-w-7xl p-4">
+    <div class="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="flex items-center gap-2 text-2xl font-bold text-gray-900">
+                <i class="fas fa-user-cog text-amber-500"></i>
+                Dashboard Operacional - Coordenador
+            </h1>
+            <p class="text-gray-500">Gestão de atendimentos, impedimentos e projetos</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <x-badge variant="warning">
+                <i class="fas fa-user-cog mr-1"></i>
+                {{ optional(auth()->user())->getRoleLabel() ?? 'Visitante' }}
+            </x-badge>
+            <small class="text-gray-500">{{ now()->format('d/m/Y H:i') }}</small>
         </div>
     </div>
+
+    <div class="mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-lg bg-red-600 p-4 text-center text-white shadow transition-shadow hover:shadow-lg">
+            <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+            <h4 class="text-2xl font-bold">{{ number_format($estatisticas['total_reclamacoes']) }}</h4>
+            <small class="text-white/90">Reclamações</small>
+        </div>
+        <div class="rounded-lg bg-amber-500 p-4 text-center text-white shadow transition-shadow hover:shadow-lg">
+            <i class="fas fa-ban fa-2x mb-2"></i>
+            <h4 class="text-2xl font-bold">{{ number_format($estatisticas['total_impedimentos']) }}</h4>
+            <small class="text-white/90">Impedimentos</small>
+        </div>
+        <div class="rounded-lg bg-cyan-600 p-4 text-center text-white shadow transition-shadow hover:shadow-lg">
+            <i class="fas fa-hard-hat fa-2x mb-2"></i>
+            <h4 class="text-2xl font-bold">{{ number_format($estatisticas['total_obras']) }}</h4>
+            <small class="text-white/90">Obras</small>
+        </div>
+        <div class="rounded-lg bg-green-600 p-4 text-center text-white shadow transition-shadow hover:shadow-lg">
+            <i class="fas fa-clipboard-list fa-2x mb-2"></i>
+            <h4 class="text-2xl font-bold">{{ number_format($estatisticas['total_registros']) }}</h4>
+            <small class="text-white/90">Atividades</small>
+        </div>
+    </div>
+
+    <div class="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <x-card>
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                    <i class="fas fa-chart-pie text-alert-primary"></i>
+                    Reclamações por Status
+                </h3>
+            </x-slot:header>
+            <canvas id="reclamacoesPorStatusChart" height="200"
+                x-data="chartWidget('reclamacoesPorStatusChart', 'doughnut',
+                    @js(['labels' => ['Pendentes', 'Resolvidas'], 'datasets' => [['data' => [$reclamacoesPorStatus['Aberto'] ?? 0, $reclamacoesPorStatus['Feito'] ?? 0], 'backgroundColor' => ['#ffc107', '#28a745']]]]),
+                    { responsive: true, plugins: { legend: { position: 'bottom' } } }
+                )"
+            ></canvas>
+        </x-card>
+        <x-card>
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                    <i class="fas fa-chart-bar text-alert-primary"></i>
+                    Impedimentos por Tipo
+                </h3>
+            </x-slot:header>
+            <canvas id="impedimentosPorTipoChart" height="200"
+                x-data="chartWidget('impedimentosPorTipoChart', 'bar',
+                    @js(['labels' => ['Infraestrutura', 'Licenciamento', 'Recursos', 'Outros'], 'datasets' => [['label' => 'Quantidade', 'data' => [$impedimentosPorTipo['infraestrutura'] ?? 0, $impedimentosPorTipo['licenciamento'] ?? 0, $impedimentosPorTipo['recursos'] ?? 0, $impedimentosPorTipo['outros'] ?? 0], 'backgroundColor' => ['#007bff', '#28a745', '#ffc107', '#6c757d']]]]),
+                    { responsive: true, scales: { y: { beginAtZero: true } } }
+                )"
+            ></canvas>
+        </x-card>
+    </div>
+
+    <div class="mb-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <x-card>
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                    <i class="fas fa-exclamation-triangle text-red-600"></i>
+                    Reclamações
+                </h3>
+            </x-slot:header>
+            <div class="text-center">
+                <h3 class="text-3xl font-bold text-red-600">{{ number_format($estatisticas['reclamacoes_pendentes']) }}</h3>
+                <p class="text-gray-500">Pendentes</p>
+                @php
+                    $percentual = $estatisticas['total_reclamacoes'] > 0
+                        ? ($estatisticas['reclamacoes_resolvidas'] / $estatisticas['total_reclamacoes']) * 100
+                        : 0;
+                @endphp
+                <div class="mb-2 mt-3 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                    <div class="h-full rounded-full bg-green-600" style="width: {{ $percentual }}%"></div>
+                </div>
+                <small class="text-gray-500">{{ number_format($estatisticas['reclamacoes_resolvidas']) }} resolvidas</small>
+            </div>
+        </x-card>
+        <x-card>
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                    <i class="fas fa-ban text-amber-500"></i>
+                    Impedimentos
+                </h3>
+            </x-slot:header>
+            <div class="text-center">
+                <h3 class="text-3xl font-bold text-amber-500">{{ number_format($estatisticas['impedimentos_ativos']) }}</h3>
+                <p class="text-gray-500">Ativos</p>
+                @php
+                    $percentual = $estatisticas['total_impedimentos'] > 0
+                        ? ($estatisticas['impedimentos_resolvidos'] / $estatisticas['total_impedimentos']) * 100
+                        : 0;
+                @endphp
+                <div class="mb-2 mt-3 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                    <div class="h-full rounded-full bg-green-600" style="width: {{ $percentual }}%"></div>
+                </div>
+                <small class="text-gray-500">{{ number_format($estatisticas['impedimentos_resolvidos']) }} resolvidos</small>
+            </div>
+        </x-card>
+        <x-card>
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                    <i class="fas fa-hard-hat text-cyan-600"></i>
+                    Obras
+                </h3>
+            </x-slot:header>
+            <div class="text-center">
+                <h3 class="text-3xl font-bold text-cyan-600">{{ number_format($estatisticas['obras_em_andamento']) }}</h3>
+                <p class="text-gray-500">Em Andamento</p>
+                @php
+                    $percentual = $estatisticas['total_obras'] > 0
+                        ? ($estatisticas['obras_em_andamento'] / $estatisticas['total_obras']) * 100
+                        : 0;
+                @endphp
+                <div class="mb-2 mt-3 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                    <div class="h-full rounded-full bg-cyan-600" style="width: {{ $percentual }}%"></div>
+                </div>
+                <small class="text-gray-500">de {{ number_format($estatisticas['total_obras']) }} total</small>
+            </div>
+        </x-card>
+    </div>
+
+    <div class="mb-4 grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="md:col-span-8">
+        <x-card>
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                    <i class="fas fa-chart-line text-alert-primary"></i>
+                    Obras por Status
+                </h3>
+            </x-slot:header>
+            <canvas id="obrasPorStatusChart" height="200"
+                x-data="chartWidget('obrasPorStatusChart', 'line',
+                    @js(['labels' => ['Planejamento', 'Em Andamento', 'Concluída', 'Suspensa'], 'datasets' => [['label' => 'Quantidade', 'data' => [$obrasPorStatus['planejamento'] ?? 0, $obrasPorStatus['em_andamento'] ?? 0, $obrasPorStatus['concluida'] ?? 0, $obrasPorStatus['suspensa'] ?? 0], 'borderColor' => '#17a2b8', 'backgroundColor' => 'rgba(23,162,184,0.1)', 'tension' => 0.4]]]),
+                    { responsive: true, scales: { y: { beginAtZero: true } } }
+                )"
+            ></canvas>
+        </x-card>
+        </div>
+        <div class="md:col-span-4">
+            <x-card>
+                <x-slot:header>
+                    <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                        <i class="fas fa-lightbulb text-alert-primary"></i>
+                        Insights Operacionais
+                    </h3>
+                </x-slot:header>
+                <div class="space-y-3">
+                    <x-alert variant="danger">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        <strong>Urgente:</strong> {{ number_format($estatisticas['reclamacoes_pendentes']) }} reclamações pendentes
+                    </x-alert>
+                    <x-alert variant="warning">
+                        <i class="fas fa-ban mr-2"></i>
+                        <strong>Bloqueios:</strong> {{ number_format($estatisticas['impedimentos_ativos']) }} impedimentos ativos
+                    </x-alert>
+                    <x-alert variant="info">
+                        <i class="fas fa-hard-hat mr-2"></i>
+                        <strong>Projetos:</strong> {{ number_format($estatisticas['obras_em_andamento']) }} obras em andamento
+                    </x-alert>
+                    <x-alert variant="success">
+                        <i class="fas fa-clipboard-list mr-2"></i>
+                        <strong>Atividades:</strong> {{ number_format($estatisticas['registros_hoje']) }} atividades hoje
+                    </x-alert>
+                </div>
+            </x-card>
+        </div>
+    </div>
+
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-bolt text-alert-primary"></i>
+                Ações Rápidas
+            </h3>
+        </x-slot:header>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <x-button href="{{ route('reclamacoes.index') }}" variant="outline-primary" class="w-full">
+                <i class="fas fa-exclamation-triangle"></i>
+                Gerenciar Reclamações
+            </x-button>
+            <x-button href="{{ route('impedimentos.index') }}" variant="warning" class="w-full">
+                <i class="fas fa-ban"></i>
+                Gerenciar Impedimentos
+            </x-button>
+            <x-button href="{{ route('obras.index') }}" variant="info" class="w-full">
+                <i class="fas fa-hard-hat"></i>
+                Gerenciar Obras
+            </x-button>
+            <x-button href="{{ route('registros.index') }}" variant="primary" class="w-full">
+                <i class="fas fa-clipboard-list"></i>
+                Gerenciar Atividades
+            </x-button>
+        </div>
+    </x-card>
 </div>
 @endsection
 
-@push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-$(document).ready(function() {
-    // Gráfico de Reclamações por Status
-    const reclamacoesCtx = document.getElementById('reclamacoesPorStatusChart').getContext('2d');
-    new Chart(reclamacoesCtx, {
-        type: 'doughnut',
-        data: {
-            labels: ['Pendentes', 'Resolvidas'],
-            datasets: [{
-                data: [
-                    {{ $reclamacoesPorStatus['Aberto'] ?? 0 }},
-                    {{ $reclamacoesPorStatus['Feito'] ?? 0 }}
-                ],
-                backgroundColor: ['#ffc107', '#28a745']
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        }
-    });
-
-    // Gráfico de Impedimentos por Tipo
-    const impedimentosCtx = document.getElementById('impedimentosPorTipoChart').getContext('2d');
-    new Chart(impedimentosCtx, {
-        type: 'bar',
-        data: {
-            labels: ['Infraestrutura', 'Licenciamento', 'Recursos', 'Outros'],
-            datasets: [{
-                label: 'Quantidade',
-                data: [
-                    {{ $impedimentosPorTipo['infraestrutura'] ?? 0 }},
-                    {{ $impedimentosPorTipo['licenciamento'] ?? 0 }},
-                    {{ $impedimentosPorTipo['recursos'] ?? 0 }},
-                    {{ $impedimentosPorTipo['outros'] ?? 0 }}
-                ],
-                backgroundColor: ['#007bff', '#28a745', '#ffc107', '#6c757d']
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-
-    // Gráfico de Obras por Status
-    const obrasCtx = document.getElementById('obrasPorStatusChart').getContext('2d');
-    new Chart(obrasCtx, {
-        type: 'line',
-        data: {
-            labels: ['Planejamento', 'Em Andamento', 'Concluída', 'Suspensa'],
-            datasets: [{
-                label: 'Quantidade',
-                data: [
-                    {{ $obrasPorStatus['planejamento'] ?? 0 }},
-                    {{ $obrasPorStatus['em_andamento'] ?? 0 }},
-                    {{ $obrasPorStatus['concluida'] ?? 0 }},
-                    {{ $obrasPorStatus['suspensa'] ?? 0 }}
-                ],
-                borderColor: '#17a2b8',
-                backgroundColor: 'rgba(23, 162, 184, 0.1)',
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-});
-</script>
-@endpush 

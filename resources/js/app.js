@@ -1,260 +1,88 @@
+import '../css/app.css';
+
+import Alpine from 'alpinejs';
+import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js';
+
 import './bootstrap';
-import 'bootstrap/dist/js/bootstrap.bundle.min.js';
-import 'chart.js/auto';
-import 'fullcalendar/index.global.min.js';
-import 'sweetalert2/dist/sweetalert2.min.js';
+import { initLayout } from './layout';
+import { initChart } from './modules/charts';
+import { api } from './modules/api';
+import { registerCalendar } from './modules/calendar';
+import { registerFormatters } from './modules/formatters';
+import { registerFilePreview } from './modules/file-preview';
+import { registerLeafletMap } from './modules/leaflet-map';
+import { registerKanbanTarefa } from './pages/kanban-tarefa';
+import { registerRelatoriosPersonalizados } from './pages/relatorios-personalizados';
+import { registerComunicacao } from './pages/comunicacao';
+import { registerAuth } from './pages/auth';
+import { registerProcessos } from './pages/processos';
 
-// Global ALERT namespace
-window.ALERT = {
-    // Configurações globais
-    config: {
-        apiUrl: '/api',
-        csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
-        locale: 'pt-BR'
-    },
+// ---------- Alpine stores ----------
 
-    // Utilitários
-    utils: {
-        // Formatar data
-        formatDate: (date, format = 'DD/MM/YYYY') => {
-            return moment(date).format(format);
-        },
-
-        // Formatar moeda
-        formatCurrency: (value) => {
-            return new Intl.NumberFormat('pt-BR', {
-                style: 'currency',
-                currency: 'BRL'
-            }).format(value);
-        },
-
-        // Mostrar notificação
-        showNotification: (message, type = 'success') => {
+document.addEventListener('alpine:init', () => {
+    Alpine.store('toast', {
+        show(message, type = 'success') {
             Swal.fire({
                 icon: type,
                 title: message,
                 toast: true,
                 position: 'top-end',
                 showConfirmButton: false,
-                timer: 3000
+                timer: 3000,
             });
         },
-
-        // Confirmar ação
-        confirm: (message, callback) => {
-            Swal.fire({
-                title: 'Tem certeza?',
-                text: message,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#1e3a8a',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Sim',
-                cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.isConfirmed && callback) {
-                    callback();
-                }
-            });
-        }
-    },
-
-    // API helpers
-    api: {
-        // Requisição GET
-        get: async (url, params = {}) => {
-            const queryString = new URLSearchParams(params).toString();
-            const fullUrl = queryString ? `${url}?${queryString}` : url;
-            
-            try {
-                const response = await fetch(fullUrl, {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': ALERT.config.csrfToken
-                    }
-                });
-                
-                return await response.json();
-            } catch (error) {
-                console.error('API Error:', error);
-                throw error;
-            }
-        },
-
-        // Requisição POST
-        post: async (url, data = {}) => {
-            try {
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': ALERT.config.csrfToken
-                    },
-                    body: JSON.stringify(data)
-                });
-                
-                return await response.json();
-            } catch (error) {
-                console.error('API Error:', error);
-                throw error;
-            }
-        },
-
-        // Requisição PUT
-        put: async (url, data = {}) => {
-            try {
-                const response = await fetch(url, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': ALERT.config.csrfToken
-                    },
-                    body: JSON.stringify(data)
-                });
-                
-                return await response.json();
-            } catch (error) {
-                console.error('API Error:', error);
-                throw error;
-            }
-        },
-
-        // Requisição DELETE
-        delete: async (url) => {
-            try {
-                const response = await fetch(url, {
-                    method: 'DELETE',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': ALERT.config.csrfToken
-                    }
-                });
-                
-                return await response.json();
-            } catch (error) {
-                console.error('API Error:', error);
-                throw error;
-            }
-        }
-    },
-
-    // Componentes
-    components: {
-        // Inicializar DataTables
-        initDataTables: () => {
-            $('.datatable').DataTable({
-                responsive: true,
-                language: {
-                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/pt-BR.json'
-                }
-            });
-        },
-
-        // Inicializar FullCalendar
-        initCalendar: (elementId, events = []) => {
-            const calendarEl = document.getElementById(elementId);
-            if (!calendarEl) return;
-
-            const calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth',
-                locale: 'pt-br',
-                headerToolbar: {
-                    left: 'prev,next today',
-                    center: 'title',
-                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
-                },
-                events: events,
-                eventClick: function(info) {
-                    // Handle event click
-                    console.log('Event clicked:', info.event);
-                }
-            });
-
-            calendar.render();
-            return calendar;
-        },
-
-        // Inicializar Chart.js
-        initChart: (elementId, type, data, options = {}) => {
-            const ctx = document.getElementById(elementId);
-            if (!ctx) return;
-
-            const defaultOptions = {
-                responsive: true,
-                maintainAspectRatio: false
-            };
-
-            return new Chart(ctx, {
-                type: type,
-                data: data,
-                options: { ...defaultOptions, ...options }
-            });
-        },
-
-        // Inicializar accordions da sidebar
-        initSidebarAccordions: () => {
-            // Garantir que os accordions da sidebar funcionem corretamente
-            const sidebarAccordion = document.getElementById('sidebar-accordion');
-            if (sidebarAccordion) {
-                // Configurar comportamento dos accordions
-                const accordionButtons = sidebarAccordion.querySelectorAll('.accordion-button');
-                accordionButtons.forEach(button => {
-                    button.addEventListener('click', function() {
-                        // Adicionar classe ativa ao botão clicado
-                        const isCollapsed = this.classList.contains('collapsed');
-                        if (!isCollapsed) {
-                            // Se está expandindo, adicionar classe ativa
-                            this.classList.add('active');
-                        } else {
-                            // Se está colapsando, remover classe ativa
-                            this.classList.remove('active');
-                        }
-                    });
-                });
-            }
-        }
-    }
-};
-
-// Inicialização quando o DOM estiver pronto
-document.addEventListener('DOMContentLoaded', function() {
-    // Inicializar componentes
-    ALERT.components.initDataTables();
-    ALERT.components.initSidebarAccordions();
-    
-    // Inicializar tooltips do Bootstrap
-    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 
-    // Inicializar popovers do Bootstrap
-    const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
-    popoverTriggerList.map(function (popoverTriggerEl) {
-        return new bootstrap.Popover(popoverTriggerEl);
-    });
-
-    // Sidebar mobile toggle
-    const sidebarToggle = document.querySelector('[data-bs-toggle="collapse"]');
-    if (sidebarToggle) {
-        sidebarToggle.addEventListener('click', function() {
-            const sidebar = document.querySelector('.sidebar');
-            if (sidebar) {
-                sidebar.classList.toggle('show');
-            }
-        });
-    }
-
-    // Auto-hide alerts
-    const alerts = document.querySelectorAll('.alert');
-    alerts.forEach(alert => {
-        setTimeout(() => {
-            const bsAlert = new bootstrap.Alert(alert);
-            bsAlert.close();
-        }, 5000);
-    });
+    Alpine.store('api', api);
 });
 
-// Exportar para uso global
-window.ALERT = ALERT; 
+// Bridge: custom DOM event → Alpine toast store
+window.addEventListener('app:toast', ({ detail }) => {
+    Alpine.store('toast').show(detail.message, detail.type ?? 'success');
+});
+
+// ---------- Alpine components ----------
+
+Alpine.data('chartWidget', (id, type, data, options = {}) => ({
+    init() {
+        this.$nextTick(() => initChart(id, type, data, options));
+    },
+}));
+
+Alpine.data('toggleStatus', (endpoint) => ({
+    toggleId: null,
+    async executarToggle() {
+        if (!this.toggleId) return;
+        try {
+            const data = await api.patch(`${endpoint}/${this.toggleId}/toggle-status`);
+            if (data.success) {
+                location.reload();
+            } else {
+                Alpine.store('toast').show('Erro: ' + data.message, 'error');
+            }
+        } catch {
+            Alpine.store('toast').show('Erro ao alterar status', 'error');
+        }
+    },
+}));
+
+// ---------- Módulos Alpine registrados ----------
+
+registerCalendar(Alpine);
+registerFormatters(Alpine);
+registerFilePreview(Alpine);
+registerLeafletMap(Alpine);
+registerKanbanTarefa();
+registerRelatoriosPersonalizados();
+registerComunicacao();
+registerAuth();
+registerProcessos();
+
+// ---------- Bootstrap ----------
+
+window.Alpine = Alpine; // required for Alpine DevTools
+Alpine.start();
+
+document.addEventListener('DOMContentLoaded', () => {
+    initLayout();
+});

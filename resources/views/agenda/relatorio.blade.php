@@ -4,126 +4,59 @@
 @section('page-title', 'Relatório de Agenda')
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">
-                    <i class="fas fa-chart-line me-2"></i>
-                    Relatório de Agenda
-                </h5>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card title="Relatório de Agenda" icon="chart-line">
+        <form method="GET" class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4 md:items-end">
+            <x-input label="Data Início" name="data_inicio" type="date" :value="$dataInicio" class="mb-0" />
+            <x-input label="Data Fim" name="data_fim" type="date" :value="$dataFim" class="mb-0" />
+            <div class="md:col-span-2">
+                <x-button type="submit" variant="primary"><i class="fas fa-search"></i> Filtrar</x-button>
             </div>
-            <div class="card-body">
-                <!-- Filtros -->
-                <form method="GET" class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <label for="data_inicio" class="form-label">Data Início</label>
-                        <input type="date" class="form-control" id="data_inicio" name="data_inicio" 
-                               value="{{ $dataInicio }}">
-                    </div>
-                    <div class="col-md-4">
-                        <label for="data_fim" class="form-label">Data Fim</label>
-                        <input type="date" class="form-control" id="data_fim" name="data_fim" 
-                               value="{{ $dataFim }}">
-                    </div>
-                    <div class="col-md-4 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-search"></i> Filtrar
-                        </button>
-                    </div>
-                </form>
+        </form>
 
-                <!-- Estatísticas -->
-                <div class="row mb-4">
-                    <div class="col-md-3">
-                        <div class="card bg-primary text-white">
-                            <div class="card-body text-center">
-                                <h3>{{ $estatisticas['total'] }}</h3>
-                                <p class="mb-0">Total de Compromissos</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card bg-warning text-white">
-                            <div class="card-body text-center">
-                                <h3>{{ $estatisticas['agendados'] }}</h3>
-                                <p class="mb-0">Agendados</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card bg-info text-white">
-                            <div class="card-body text-center">
-                                <h3>{{ $estatisticas['confirmados'] }}</h3>
-                                <p class="mb-0">Confirmados</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card bg-success text-white">
-                            <div class="card-body text-center">
-                                <h3>{{ $estatisticas['realizados'] }}</h3>
-                                <p class="mb-0">Realizados</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tabela de Compromissos -->
-                @if($agendas->count() > 0)
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Data</th>
-                                    <th>Horário</th>
-                                    <th>Nome</th>
-                                    <th>Telefone</th>
-                                    <th>Descrição</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($agendas as $agenda)
-                                <tr>
-                                    <td>{{ \Carbon\Carbon::parse($agenda->data)->format('d/m/Y') }}</td>
-                                    <td>{{ \Carbon\Carbon::parse($agenda->horario)->format('H:i') }}</td>
-                                    <td>{{ $agenda->nome }}</td>
-                                    <td>{{ $agenda->telefone ?? '-' }}</td>
-                                    <td>
-                                        <span class="text-truncate d-inline-block" style="max-width: 200px;" title="{{ $agenda->descricao }}">
-                                            {{ $agenda->descricao }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        @switch($agenda->status)
-                                            @case('agendado')
-                                                <span class="badge bg-warning">Agendado</span>
-                                                @break
-                                            @case('confirmado')
-                                                <span class="badge bg-info">Confirmado</span>
-                                                @break
-                                            @case('realizado')
-                                                <span class="badge bg-success">Realizado</span>
-                                                @break
-                                            @case('cancelado')
-                                                <span class="badge bg-danger">Cancelado</span>
-                                                @break
-                                        @endswitch
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <div class="text-center py-5">
-                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
-                        <h5 class="text-muted">Nenhum compromisso encontrado no período selecionado</h5>
-                    </div>
-                @endif
-            </div>
+        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-lg bg-alert-primary p-4 text-center text-white"><h3 class="text-2xl font-bold">{{ $estatisticas['total'] }}</h3><p class="text-sm opacity-90">Total de Compromissos</p></div>
+            <div class="rounded-lg bg-amber-500 p-4 text-center text-white"><h3 class="text-2xl font-bold">{{ $estatisticas['agendados'] }}</h3><p class="text-sm opacity-90">Agendados</p></div>
+            <div class="rounded-lg bg-cyan-600 p-4 text-center text-white"><h3 class="text-2xl font-bold">{{ $estatisticas['confirmados'] }}</h3><p class="text-sm opacity-90">Confirmados</p></div>
+            <div class="rounded-lg bg-green-600 p-4 text-center text-white"><h3 class="text-2xl font-bold">{{ $estatisticas['realizados'] }}</h3><p class="text-sm opacity-90">Realizados</p></div>
         </div>
-    </div>
+
+        @if($agendas->count() > 0)
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Data</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Horário</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Nome</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Telefone</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Descrição</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                    </tr>
+                </x-slot:head>
+                @foreach($agendas as $agenda)
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-3 py-2">{{ \Carbon\Carbon::parse($agenda->data)->format('d/m/Y') }}</td>
+                        <td class="px-3 py-2">{{ \Carbon\Carbon::parse($agenda->horario)->format('H:i') }}</td>
+                        <td class="px-3 py-2">{{ $agenda->nome }}</td>
+                        <td class="px-3 py-2 text-gray-600">{{ $agenda->telefone ?? '-' }}</td>
+                        <td class="max-w-[200px] truncate px-3 py-2 text-gray-600" title="{{ $agenda->descricao }}">{{ $agenda->descricao }}</td>
+                        <td class="px-3 py-2">
+                            @switch($agenda->status)
+                                @case('agendado') <x-badge variant="warning">Agendado</x-badge> @break
+                                @case('confirmado') <x-badge variant="info">Confirmado</x-badge> @break
+                                @case('realizado') <x-badge variant="success">Realizado</x-badge> @break
+                                @case('cancelado') <x-badge variant="danger">Cancelado</x-badge> @break
+                            @endswitch
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
+        @else
+            <div class="py-12 text-center text-gray-500">
+                <i class="fas fa-calendar-times mb-3 text-4xl"></i>
+                <h5 class="font-medium">Nenhum compromisso encontrado no período selecionado</h5>
+            </div>
+        @endif
+    </x-card>
 </div>
-@endsection 
+@endsection

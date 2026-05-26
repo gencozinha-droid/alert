@@ -3,7 +3,7 @@
         'name' => 'alert/political-management',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '1fe04f9a998d7a89ef7781582ad316c88813cb48',
+        'reference' => '5361a20239849151edccf47d7ada200d9183ae2f',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'alert/political-management' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '1fe04f9a998d7a89ef7781582ad316c88813cb48',
+            'reference' => '5361a20239849151edccf47d7ada200d9183ae2f',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

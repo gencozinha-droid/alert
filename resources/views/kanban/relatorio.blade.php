@@ -5,370 +5,248 @@
 @section('page-title', 'Relatório Kanban')
 
 @section('content')
-<div class="row">
-    <!-- Estatísticas Gerais -->
-    <div class="col-12 mb-4">
-        <div class="row">
-            <div class="col-md-3 mb-3">
-                <div class="card bg-primary text-white">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <h4 class="mb-0">{{ $totalTarefas }}</h4>
-                                <small>Total de Tarefas</small>
-                            </div>
-                            <div class="align-self-center">
-                                <i class="fas fa-tasks fa-2x"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="card bg-success text-white">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <h4 class="mb-0">{{ $tarefasConcluidas }}</h4>
-                                <small>Concluídas</small>
-                            </div>
-                            <div class="align-self-center">
-                                <i class="fas fa-check-circle fa-2x"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="card bg-warning text-white">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <h4 class="mb-0">{{ $tarefasUrgentes }}</h4>
-                                <small>Urgentes</small>
-                            </div>
-                            <div class="align-self-center">
-                                <i class="fas fa-exclamation-triangle fa-2x"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="card bg-danger text-white">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between">
-                            <div>
-                                <h4 class="mb-0">{{ $tarefasAtrasadas }}</h4>
-                                <small>Atrasadas</small>
-                            </div>
-                            <div class="align-self-center">
-                                <i class="fas fa-clock fa-2x"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+@php $badge = fn($color) => in_array($color, ['success', 'secondary', 'warning', 'info', 'danger', 'primary']) ? $color : 'secondary'; @endphp
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-chart-bar text-alert-primary"></i>
+                Relatório Kanban
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('kanban.index') }}" variant="secondary" size="sm">
+                <i class="fas fa-arrow-left"></i> Voltar ao Kanban
+            </x-button>
+        </x-slot:actions>
 
-    <!-- Progresso Geral -->
-    <div class="col-12 mb-4">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Progresso Geral</h5>
-            </div>
-            <div class="card-body">
-                <div class="progress" style="height: 25px;">
-                    <div class="progress-bar bg-success" role="progressbar" 
-                         style="width: {{ $progressoGeral }}%" 
-                         aria-valuenow="{{ $progressoGeral }}" 
-                         aria-valuemin="0" 
-                         aria-valuemax="100">
-                        {{ $progressoGeral }}%
+        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach([
+                [$totalTarefas, 'Total de Tarefas', 'tasks', 'bg-blue-600'],
+                [$tarefasConcluidas, 'Concluídas', 'check-circle', 'bg-green-600'],
+                [$tarefasUrgentes, 'Urgentes', 'exclamation-triangle', 'bg-amber-500'],
+                [$tarefasAtrasadas, 'Atrasadas', 'clock', 'bg-red-600'],
+            ] as [$value, $label, $icon, $bg])
+                <div class="flex items-center justify-between rounded-lg {{ $bg }} p-4 text-white shadow">
+                    <div>
+                        <p class="text-2xl font-bold">{{ $value }}</p>
+                        <p class="text-sm opacity-90">{{ $label }}</p>
                     </div>
+                    <i class="fas fa-{{ $icon }} text-3xl opacity-80"></i>
                 </div>
-                <small class="text-muted">Percentual de tarefas concluídas</small>
-            </div>
+            @endforeach
         </div>
-    </div>
 
-    <!-- Estatísticas por Coluna -->
-    <div class="col-md-6 mb-4">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-columns"></i> Estatísticas por Coluna</h5>
+        <x-card title="Progresso Geral" icon="chart-line" class="mb-6">
+            <div class="h-6 w-full overflow-hidden rounded-full bg-gray-200">
+                <div class="flex h-6 items-center justify-center rounded-full bg-green-600 text-xs font-semibold text-white" style="width: {{ $progressoGeral }}%">
+                    {{ $progressoGeral }}%
+                </div>
             </div>
-            <div class="card-body">
+            <p class="mt-2 text-xs text-gray-500">Percentual de tarefas concluídas</p>
+        </x-card>
+
+        <div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <x-card title="Estatísticas por Coluna" icon="columns">
                 @foreach($estatisticasColunas as $estatistica)
-                    <div class="row mb-3">
-                        <div class="col-8">
-                            <h6 class="mb-1">{{ $estatistica['nome'] }}</h6>
-                            <small class="text-muted">
-                                {{ $estatistica['tarefas_concluidas'] }} de {{ $estatistica['total_tarefas'] }} concluídas
-                            </small>
-                        </div>
-                        <div class="col-4 text-end">
-                            <div class="progress" style="height: 20px;">
-                                <div class="progress-bar bg-success" role="progressbar" 
-                                     style="width: {{ $estatistica['progresso'] }}%" 
-                                     aria-valuenow="{{ $estatistica['progresso'] }}" 
-                                     aria-valuemin="0" 
-                                     aria-valuemax="100">
-                                    {{ $estatistica['progresso'] }}%
+                    <div class="mb-4 border-b border-gray-100 pb-4 last:mb-0 last:border-0 last:pb-0">
+                        <div class="mb-2 flex items-start justify-between gap-4">
+                            <div>
+                                <h6 class="font-semibold text-gray-900">{{ $estatistica['nome'] }}</h6>
+                                <p class="text-xs text-gray-500">
+                                    {{ $estatistica['tarefas_concluidas'] }} de {{ $estatistica['total_tarefas'] }} concluídas
+                                </p>
+                            </div>
+                            <div class="w-32 shrink-0">
+                                <div class="h-5 w-full overflow-hidden rounded-full bg-gray-200">
+                                    <div class="flex h-5 items-center justify-center rounded-full bg-green-600 text-xs font-semibold text-white" style="width: {{ $estatistica['progresso'] }}%">
+                                        {{ $estatistica['progresso'] }}%
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    
-                    @if($estatistica['tarefas_urgentes'] > 0)
-                        <div class="mb-2">
-                            <small class="text-warning">
+                        @if($estatistica['tarefas_urgentes'] > 0)
+                            <p class="text-xs text-amber-600">
                                 <i class="fas fa-exclamation-triangle"></i>
                                 {{ $estatistica['tarefas_urgentes'] }} urgentes
-                            </small>
-                        </div>
-                    @endif
-                    
-                    @if($estatistica['tarefas_atrasadas'] > 0)
-                        <div class="mb-2">
-                            <small class="text-danger">
+                            </p>
+                        @endif
+                        @if($estatistica['tarefas_atrasadas'] > 0)
+                            <p class="text-xs text-red-600">
                                 <i class="fas fa-clock"></i>
                                 {{ $estatistica['tarefas_atrasadas'] }} atrasadas
-                            </small>
-                        </div>
-                    @endif
-                    
-                    @if(!$loop->last)
-                        <hr>
-                    @endif
+                            </p>
+                        @endif
+                    </div>
                 @endforeach
-            </div>
-        </div>
-    </div>
+            </x-card>
 
-    <!-- Estatísticas por Responsável -->
-    <div class="col-md-6 mb-4">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-users"></i> Estatísticas por Responsável</h5>
-            </div>
-            <div class="card-body">
+            <x-card title="Estatísticas por Responsável" icon="users">
                 @foreach($estatisticasResponsaveis as $estatistica)
-                    <div class="row mb-3">
-                        <div class="col-8">
-                            <h6 class="mb-1">{{ $estatistica['nome'] }}</h6>
-                            <small class="text-muted">
-                                {{ $estatistica['tarefas_concluidas'] }} de {{ $estatistica['total_tarefas'] }} concluídas
-                            </small>
-                        </div>
-                        <div class="col-4 text-end">
-                            <div class="progress" style="height: 20px;">
-                                <div class="progress-bar bg-info" role="progressbar" 
-                                     style="width: {{ $estatistica['progresso'] }}%" 
-                                     aria-valuenow="{{ $estatistica['progresso'] }}" 
-                                     aria-valuemin="0" 
-                                     aria-valuemax="100">
-                                    {{ $estatistica['progresso'] }}%
+                    <div class="mb-4 border-b border-gray-100 pb-4 last:mb-0 last:border-0 last:pb-0">
+                        <div class="mb-2 flex items-start justify-between gap-4">
+                            <div>
+                                <h6 class="font-semibold text-gray-900">{{ $estatistica['nome'] }}</h6>
+                                <p class="text-xs text-gray-500">
+                                    {{ $estatistica['tarefas_concluidas'] }} de {{ $estatistica['total_tarefas'] }} concluídas
+                                </p>
+                            </div>
+                            <div class="w-32 shrink-0">
+                                <div class="h-5 w-full overflow-hidden rounded-full bg-gray-200">
+                                    <div class="flex h-5 items-center justify-center rounded-full bg-cyan-600 text-xs font-semibold text-white" style="width: {{ $estatistica['progresso'] }}%">
+                                        {{ $estatistica['progresso'] }}%
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    
-                    @if($estatistica['tarefas_urgentes'] > 0)
-                        <div class="mb-2">
-                            <small class="text-warning">
+                        @if($estatistica['tarefas_urgentes'] > 0)
+                            <p class="text-xs text-amber-600">
                                 <i class="fas fa-exclamation-triangle"></i>
                                 {{ $estatistica['tarefas_urgentes'] }} urgentes
-                            </small>
-                        </div>
-                    @endif
-                    
-                    @if($estatistica['tarefas_atrasadas'] > 0)
-                        <div class="mb-2">
-                            <small class="text-danger">
+                            </p>
+                        @endif
+                        @if($estatistica['tarefas_atrasadas'] > 0)
+                            <p class="text-xs text-red-600">
                                 <i class="fas fa-clock"></i>
                                 {{ $estatistica['tarefas_atrasadas'] }} atrasadas
-                            </small>
-                        </div>
-                    @endif
-                    
-                    @if(!$loop->last)
-                        <hr>
-                    @endif
+                            </p>
+                        @endif
+                    </div>
                 @endforeach
-            </div>
+            </x-card>
         </div>
-    </div>
 
-    <!-- Estatísticas por Tipo -->
-    <div class="col-md-6 mb-4">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-tags"></i> Estatísticas por Tipo</h5>
-            </div>
-            <div class="card-body">
+        <x-card title="Estatísticas por Tipo" icon="tags" class="mb-6">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 @foreach($estatisticasTipos as $estatistica)
-                    <div class="row mb-3">
-                        <div class="col-8">
-                            <h6 class="mb-1">{{ $estatistica['nome'] }}</h6>
-                            <small class="text-muted">
-                                {{ $estatistica['tarefas_concluidas'] }} de {{ $estatistica['total_tarefas'] }} concluídas
-                            </small>
-                        </div>
-                        <div class="col-4 text-end">
-                            <div class="progress" style="height: 20px;">
-                                <div class="progress-bar bg-warning" role="progressbar" 
-                                     style="width: {{ $estatistica['progresso'] }}%" 
-                                     aria-valuenow="{{ $estatistica['progresso'] }}" 
-                                     aria-valuemin="0" 
-                                     aria-valuemax="100">
-                                    {{ $estatistica['progresso'] }}%
+                    <div class="rounded-lg border border-gray-100 p-4">
+                        <div class="mb-2 flex items-start justify-between gap-4">
+                            <div>
+                                <h6 class="font-semibold text-gray-900">{{ $estatistica['nome'] }}</h6>
+                                <p class="text-xs text-gray-500">
+                                    {{ $estatistica['tarefas_concluidas'] }} de {{ $estatistica['total_tarefas'] }} concluídas
+                                </p>
+                            </div>
+                            <div class="w-32 shrink-0">
+                                <div class="h-5 w-full overflow-hidden rounded-full bg-gray-200">
+                                    <div class="flex h-5 items-center justify-center rounded-full bg-amber-500 text-xs font-semibold text-white" style="width: {{ $estatistica['progresso'] }}%">
+                                        {{ $estatistica['progresso'] }}%
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    
-                    @if($estatistica['tarefas_urgentes'] > 0)
-                        <div class="mb-2">
-                            <small class="text-warning">
+                        @if($estatistica['tarefas_urgentes'] > 0)
+                            <p class="text-xs text-amber-600">
                                 <i class="fas fa-exclamation-triangle"></i>
                                 {{ $estatistica['tarefas_urgentes'] }} urgentes
-                            </small>
-                        </div>
-                    @endif
-                    
-                    @if($estatistica['tarefas_atrasadas'] > 0)
-                        <div class="mb-2">
-                            <small class="text-danger">
+                            </p>
+                        @endif
+                        @if($estatistica['tarefas_atrasadas'] > 0)
+                            <p class="text-xs text-red-600">
                                 <i class="fas fa-clock"></i>
                                 {{ $estatistica['tarefas_atrasadas'] }} atrasadas
-                            </small>
-                        </div>
-                    @endif
-                    
-                    @if(!$loop->last)
-                        <hr>
-                    @endif
+                            </p>
+                        @endif
+                    </div>
                 @endforeach
             </div>
-        </div>
-    </div>
+        </x-card>
 
-    <!-- Ações -->
-    <div class="col-12 mb-4">
-        <div class="d-flex justify-content-between align-items-center">
-            <h5><i class="fas fa-list"></i> Lista Completa de Tarefas</h5>
-            <div>
-                <a href="{{ route('kanban.index') }}" class="btn btn-secondary btn-sm">
-                    <i class="fas fa-arrow-left"></i> Voltar ao Kanban
-                </a>
-            </div>
+        <div class="mb-4">
+            <h5 class="flex items-center gap-2 text-base font-semibold text-gray-800">
+                <i class="fas fa-list text-alert-primary"></i>
+                Lista Completa de Tarefas
+            </h5>
         </div>
-    </div>
 
-    <!-- Tabela Completa -->
-    <div class="col-12">
-        <div class="card">
-            <div class="card-body">
-                @if($colunas->sum('tarefas_count') > 0)
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Título</th>
-                                    <th>Tipo</th>
-                                    <th>Coluna</th>
-                                    <th>Responsável</th>
-                                    <th>Status</th>
-                                    <th>Prioridade</th>
-                                    <th>Data Limite</th>
-                                    <th>Criado por</th>
-                                    <th>Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($colunas as $coluna)
-                                    @foreach($coluna->tarefas as $tarefa)
-                                        <tr>
-                                            <td>
-                                                <strong>{{ $tarefa->titulo }}</strong>
-                                                @if($tarefa->descricao)
-                                                    <br><small class="text-muted">{{ Str::limit($tarefa->descricao, 50) }}</small>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-{{ $tarefa->tipo_color }}">
-                                                    <i class="{{ $tarefa->tipo_icon }}"></i>
-                                                    {{ $tarefa->tipo_label }}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span class="badge" style="background-color: {{ $coluna->cor }}; color: white;">
-                                                    {{ $coluna->nome }}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                @if($tarefa->responsavel)
-                                                    <span class="badge bg-info">{{ $tarefa->responsavel->nome }}</span>
-                                                @else
-                                                    <span class="text-muted">Não atribuído</span>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-{{ $tarefa->status_color }}">
-                                                    <i class="{{ $tarefa->status_icon }}"></i>
-                                                    {{ $tarefa->status_label }}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-{{ $tarefa->prioridade_color }}">
-                                                    <i class="{{ $tarefa->prioridade_icon }}"></i>
-                                                    {{ $tarefa->prioridade_label }}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                @if($tarefa->data_limite)
-                                                    <span class="text-{{ $tarefa->is_atrasada ? 'danger' : 'dark' }}">
-                                                        {{ $tarefa->formatted_data_limite }}
-                                                        @if($tarefa->is_atrasada)
-                                                            <i class="fas fa-exclamation-triangle text-danger"></i>
-                                                        @endif
-                                                    </span>
-                                                @else
-                                                    <span class="text-muted">Não definida</span>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                <small class="text-muted">{{ $tarefa->criadoPor->nome }}</small>
-                                            </td>
-                                            <td>
-                                                <div class="btn-group btn-group-sm" role="group">
-                                                    <a href="{{ route('kanban.show', $tarefa) }}" 
-                                                       class="btn btn-outline-info" 
-                                                       title="Ver detalhes">
-                                                        <i class="fas fa-eye"></i>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <div class="text-center py-5">
-                        <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
-                        <h5 class="text-muted">Nenhuma tarefa registrada</h5>
-                        <p class="text-muted">Comece criando a primeira tarefa no quadro Kanban.</p>
-                        <a href="{{ route('kanban.index') }}" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> Criar Primeira Tarefa
-                        </a>
-                    </div>
-                @endif
+        @if($colunas->sum('tarefas_count') > 0)
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Título</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Tipo</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Coluna</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Responsável</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Prioridade</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Data Limite</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Criado por</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                    </tr>
+                </x-slot:head>
+                @foreach($colunas as $coluna)
+                    @foreach($coluna->tarefas as $tarefa)
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-3 py-2">
+                                <strong class="text-gray-900">{{ $tarefa->titulo }}</strong>
+                                @if($tarefa->descricao)
+                                    <br><span class="text-xs text-gray-500">{{ Str::limit($tarefa->descricao, 50) }}</span>
+                                @endif
+                            </td>
+                            <td class="px-3 py-2">
+                                <x-badge variant="{{ $badge($tarefa->tipo_color) }}">
+                                    <i class="{{ $tarefa->tipo_icon }}"></i>
+                                    {{ $tarefa->tipo_label }}
+                                </x-badge>
+                            </td>
+                            <td class="px-3 py-2">
+                                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold text-white" style="background-color: {{ $coluna->cor }};">
+                                    {{ $coluna->nome }}
+                                </span>
+                            </td>
+                            <td class="px-3 py-2">
+                                @if($tarefa->responsavel)
+                                    <x-badge variant="info">{{ $tarefa->responsavel->nome }}</x-badge>
+                                @else
+                                    <span class="text-sm text-gray-400">Não atribuído</span>
+                                @endif
+                            </td>
+                            <td class="px-3 py-2">
+                                <x-badge variant="{{ $badge($tarefa->status_color) }}">
+                                    <i class="{{ $tarefa->status_icon }}"></i>
+                                    {{ $tarefa->status_label }}
+                                </x-badge>
+                            </td>
+                            <td class="px-3 py-2">
+                                <x-badge variant="{{ $badge($tarefa->prioridade_color) }}">
+                                    <i class="{{ $tarefa->prioridade_icon }}"></i>
+                                    {{ $tarefa->prioridade_label }}
+                                </x-badge>
+                            </td>
+                            <td class="px-3 py-2">
+                                @if($tarefa->data_limite)
+                                    <span class="{{ $tarefa->is_atrasada ? 'text-red-600' : 'text-gray-900' }}">
+                                        {{ $tarefa->formatted_data_limite }}
+                                        @if($tarefa->is_atrasada)
+                                            <i class="fas fa-exclamation-triangle text-red-600"></i>
+                                        @endif
+                                    </span>
+                                @else
+                                    <span class="text-sm text-gray-400">Não definida</span>
+                                @endif
+                            </td>
+                            <td class="px-3 py-2 text-sm text-gray-500">{{ $tarefa->criadoPor->nome }}</td>
+                            <td class="px-3 py-2">
+                                <x-button href="{{ route('kanban.show', $tarefa) }}" variant="info" size="sm" title="Ver detalhes">
+                                    <i class="fas fa-eye"></i>
+                                </x-button>
+                            </td>
+                        </tr>
+                    @endforeach
+                @endforeach
+            </x-table>
+        @else
+            <div class="py-12 text-center">
+                <i class="fas fa-tasks mb-3 text-5xl text-gray-300"></i>
+                <h5 class="text-lg font-medium text-gray-500">Nenhuma tarefa registrada</h5>
+                <p class="mt-1 text-sm text-gray-400">Comece criando a primeira tarefa no quadro Kanban.</p>
+                <div class="mt-4">
+                    <x-button href="{{ route('kanban.index') }}" variant="primary">
+                        <i class="fas fa-plus"></i> Criar Primeira Tarefa
+                    </x-button>
+                </div>
             </div>
-        </div>
-    </div>
+        @endif
+    </x-card>
 </div>
-@endsection 
+@endsection

@@ -3,110 +3,94 @@
 @section('title', 'Detalhes da Transação - Finanças')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title">
-                        <i class="fas fa-eye"></i>
-                        Detalhes da Transação
-                    </h3>
-                    <div>
-                        <a href="{{ route('financas.edit', 1) }}" class="btn btn-warning">
-                            <i class="fas fa-edit"></i> Editar
-                        </a>
-                        <a href="{{ route('financas.index') }}" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left"></i> Voltar
-                        </a>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card title="Detalhes da Transação" icon="eye">
+        <x-slot:actions>
+            <x-button href="{{ route('financas.edit', 1) }}" variant="warning">
+                <i class="fas fa-edit"></i> Editar
+            </x-button>
+            <x-button href="{{ route('financas.index') }}" variant="secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </x-button>
+        </x-slot:actions>
+
+        @if(session('success'))
+            <x-alert variant="success" class="mb-4">{{ session('success') }}</x-alert>
+        @endif
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+            <div class="md:col-span-8">
+                <h5 class="mb-4 text-sm font-semibold text-gray-800">Informações da Transação</h5>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex flex-wrap gap-2">
+                        <dt class="font-semibold text-gray-700">Tipo:</dt>
+                        <dd>
+                            <x-badge variant="{{ ($tipo ?? 'receita') == 'receita' ? 'success' : 'danger' }}">
+                                {{ ucfirst($tipo ?? 'Receita') }}
+                            </x-badge>
+                        </dd>
                     </div>
-                </div>
-                <div class="card-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
+                    <div class="flex flex-wrap gap-2">
+                        <dt class="font-semibold text-gray-700">Categoria:</dt>
+                        <dd class="text-gray-600">{{ ucfirst($categoria ?? 'Campanha') }}</dd>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <dt class="font-semibold text-gray-700">Valor:</dt>
+                        <dd class="text-gray-600">R$ {{ number_format($valor ?? 0, 2, ',', '.') }}</dd>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <dt class="font-semibold text-gray-700">Data:</dt>
+                        <dd class="text-gray-600">{{ $data ?? date('d/m/Y') }}</dd>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <dt class="font-semibold text-gray-700">Descrição:</dt>
+                        <dd class="text-gray-600">{{ $descricao ?? 'Descrição da transação' }}</dd>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <dt class="font-semibold text-gray-700">Forma de Pagamento:</dt>
+                        <dd class="text-gray-600">{{ ucfirst($forma_pagamento ?? 'Dinheiro') }}</dd>
+                    </div>
+                    @if(isset($observacoes) && $observacoes)
+                        <div class="flex flex-wrap gap-2">
+                            <dt class="font-semibold text-gray-700">Observações:</dt>
+                            <dd class="text-gray-600">{{ $observacoes }}</dd>
                         </div>
                     @endif
+                </dl>
+            </div>
 
-                    <div class="row">
-                        <div class="col-md-8">
-                            <h5>Informações da Transação</h5>
-                            <table class="table table-borderless">
-                                <tr>
-                                    <td><strong>Tipo:</strong></td>
-                                    <td>
-                                        <span class="badge badge-{{ $tipo == 'receita' ? 'success' : 'danger' }}">
-                                            {{ ucfirst($tipo ?? 'Receita') }}
-                                        </span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Categoria:</strong></td>
-                                    <td>{{ ucfirst($categoria ?? 'Campanha') }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Valor:</strong></td>
-                                    <td>R$ {{ number_format($valor ?? 0, 2, ',', '.') }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Data:</strong></td>
-                                    <td>{{ $data ?? date('d/m/Y') }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Descrição:</strong></td>
-                                    <td>{{ $descricao ?? 'Descrição da transação' }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Forma de Pagamento:</strong></td>
-                                    <td>{{ ucfirst($forma_pagamento ?? 'Dinheiro') }}</td>
-                                </tr>
-                                @if(isset($observacoes) && $observacoes)
-                                <tr>
-                                    <td><strong>Observações:</strong></td>
-                                    <td>{{ $observacoes }}</td>
-                                </tr>
-                                @endif
-                            </table>
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <h5>Informações do Sistema</h5>
-                            <table class="table table-borderless">
-                                <tr>
-                                    <td><strong>ID:</strong></td>
-                                    <td>#{{ $id ?? 1 }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Criado em:</strong></td>
-                                    <td>{{ $created_at ?? date('d/m/Y H:i') }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Última atualização:</strong></td>
-                                    <td>{{ $updated_at ?? date('d/m/Y H:i') }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Responsável:</strong></td>
-                                    <td>{{ $user ?? 'Sistema' }}</td>
-                                </tr>
-                            </table>
-                        </div>
+            <div class="md:col-span-4">
+                <h5 class="mb-4 text-sm font-semibold text-gray-800">Informações do Sistema</h5>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex flex-wrap gap-2">
+                        <dt class="font-semibold text-gray-700">ID:</dt>
+                        <dd class="text-gray-600">#{{ $id ?? 1 }}</dd>
                     </div>
-
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <form action="{{ route('financas.destroy', 1) }}" method="POST" style="display: inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger" 
-                                        onclick="return confirm('Tem certeza que deseja excluir esta transação?')">
-                                    <i class="fas fa-trash"></i> Excluir Transação
-                                </button>
-                            </form>
-                        </div>
+                    <div class="flex flex-wrap gap-2">
+                        <dt class="font-semibold text-gray-700">Criado em:</dt>
+                        <dd class="text-gray-600">{{ $created_at ?? date('d/m/Y H:i') }}</dd>
                     </div>
-                </div>
+                    <div class="flex flex-wrap gap-2">
+                        <dt class="font-semibold text-gray-700">Última atualização:</dt>
+                        <dd class="text-gray-600">{{ $updated_at ?? date('d/m/Y H:i') }}</dd>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <dt class="font-semibold text-gray-700">Responsável:</dt>
+                        <dd class="text-gray-600">{{ $user ?? 'Sistema' }}</dd>
+                    </div>
+                </dl>
             </div>
         </div>
-    </div>
+
+        <div class="mt-6 border-t border-gray-200 pt-4">
+            <x-confirm-form action="{{ route('financas.destroy', 1) }}" method="DELETE" message="Tem certeza que deseja excluir esta transação?" class="inline">
+                @csrf
+                @method('DELETE')
+                <x-button type="submit" variant="danger">
+                    <i class="fas fa-trash"></i> Excluir Transação
+                </x-button>
+            </x-confirm-form>
+        </div>
+    </x-card>
 </div>
-@endsection 
+@endsection

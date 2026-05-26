@@ -3,304 +3,215 @@
 @section('title', 'Calendário')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h3 class="card-title">
-                            <i class="fas fa-calendar-alt"></i>
-                            Calendário
-                        </h3>
-                        <div>
-                            <button class="btn btn-success" onclick="adicionarEvento()">
-                                <i class="fas fa-plus"></i> Novo Evento
-                            </button>
-                            <button class="btn btn-info" onclick="exportarCalendario()">
-                                <i class="fas fa-download"></i> Exportar
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
-                        </div>
-                    @endif
+<div class="mx-auto max-w-7xl p-4"
+     x-data="{
+        tipoEvento: '',
+        statusEvento: '',
+        responsavel: '',
+        modalTitulo: 'Novo Evento',
+        titulo: '',
+        tipo: '',
+        dataInicio: '',
+        dataFim: '',
+        status: 'agendado',
+        descricao: '',
+        local: '',
+        resetForm() {
+            this.titulo = '';
+            this.tipo = '';
+            this.dataInicio = '';
+            this.dataFim = '';
+            this.status = 'agendado';
+            this.descricao = '';
+            this.local = '';
+        },
+        abrirNovo(inicio = '', fim = '') {
+            this.modalTitulo = 'Novo Evento';
+            this.resetForm();
+            this.dataInicio = inicio ? inicio.slice(0, 16) : '';
+            this.dataFim = fim ? fim.slice(0, 16) : '';
+            this.$dispatch('open-modal', { name: 'evento' });
+        },
+        abrirEditar(evento) {
+            this.modalTitulo = 'Editar Evento';
+            this.titulo = evento.title;
+            this.dataInicio = evento.start ? evento.start.toISOString().slice(0, 16) : '';
+            this.dataFim = evento.end ? evento.end.toISOString().slice(0, 16) : '';
+            this.$dispatch('open-modal', { name: 'evento' });
+        },
+        salvarEvento() {
+            Alpine.store('toast').show('Evento salvo com sucesso!', 'success');
+            this.$dispatch('close-modal', 'evento');
+        },
+        aplicarFiltros() {
+            Alpine.store('toast').show('Filtros aplicados!', 'info');
+        },
+        exportarCalendario() {
+            Alpine.store('toast').show('Calendário exportado!', 'success');
+        }
+     }"
+     @calendario-novo.window="abrirNovo($event.detail.inicio, $event.detail.fim)"
+     @calendario-editar.window="abrirEditar($event.detail.evento)"
+>
+    <x-page-header title="Calendário" subtitle="Agende e acompanhe eventos, reuniões e visitas" icon="calendar-alt">
+        <x-slot:actions>
+            <x-button type="button" variant="primary" @click="abrirNovo()">
+                <i class="fas fa-plus"></i> Novo Evento
+            </x-button>
+            <x-button type="button" variant="info" @click="exportarCalendario()">
+                <i class="fas fa-download"></i> Exportar
+            </x-button>
+        </x-slot:actions>
+    </x-page-header>
 
-                    <div class="row">
-                        <div class="col-md-3">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">
-                                        <i class="fas fa-filter"></i>
-                                        Filtros
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <div class="form-group">
-                                        <label for="tipo_evento">Tipo de Evento</label>
-                                        <select id="tipo_evento" class="form-control">
-                                            <option value="">Todos</option>
-                                            <option value="encontro">Encontros</option>
-                                            <option value="reuniao">Reuniões</option>
-                                            <option value="visita">Visitas</option>
-                                            <option value="evento">Eventos</option>
-                                        </select>
-                                    </div>
-                                    
-                                    <div class="form-group">
-                                        <label for="status_evento">Status</label>
-                                        <select id="status_evento" class="form-control">
-                                            <option value="">Todos</option>
-                                            <option value="agendado">Agendado</option>
-                                            <option value="em_andamento">Em Andamento</option>
-                                            <option value="concluido">Concluído</option>
-                                            <option value="cancelado">Cancelado</option>
-                                        </select>
-                                    </div>
-                                    
-                                    <div class="form-group">
-                                        <label for="responsavel">Responsável</label>
-                                        <select id="responsavel" class="form-control">
-                                            <option value="">Todos</option>
-                                            <option value="usuario1">Usuário 1</option>
-                                            <option value="usuario2">Usuário 2</option>
-                                        </select>
-                                    </div>
-                                    
-                                    <button class="btn btn-primary btn-block" onclick="aplicarFiltros()">
-                                        <i class="fas fa-search"></i> Aplicar Filtros
-                                    </button>
-                                </div>
-                            </div>
-                            
-                            <div class="card mt-3">
-                                <div class="card-header">
-                                    <h5 class="card-title">
-                                        <i class="fas fa-list"></i>
-                                        Próximos Eventos
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <div id="proximos-eventos">
-                                        <div class="alert alert-info">
-                                            <i class="fas fa-info-circle"></i>
-                                            Nenhum evento próximo.
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-9">
-                            <div id="calendario"></div>
-                        </div>
+    @if(session('success'))
+        <x-alert variant="success">{{ session('success') }}</x-alert>
+    @endif
+
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div class="lg:col-span-3 space-y-4">
+            <x-card>
+                <x-slot:header>
+                    <h3 class="text-base font-semibold text-gray-800">
+                        <i class="fas fa-filter text-alert-primary mr-2"></i>Filtros
+                    </h3>
+                </x-slot:header>
+                <div class="space-y-4">
+                    <div class="space-y-2">
+                        <label for="tipo_evento" class="block text-sm font-medium text-gray-700">Tipo de Evento</label>
+                        <select id="tipo_evento" x-model="tipoEvento"
+                            class="w-full rounded border border-gray-300 p-2 text-sm focus:border-alert-primary focus:ring-2 focus:ring-alert-primary/20">
+                            <option value="">Todos</option>
+                            <option value="encontro">Encontros</option>
+                            <option value="reuniao">Reuniões</option>
+                            <option value="visita">Visitas</option>
+                            <option value="evento">Eventos</option>
+                        </select>
                     </div>
+                    <div class="space-y-2">
+                        <label for="status_evento" class="block text-sm font-medium text-gray-700">Status</label>
+                        <select id="status_evento" x-model="statusEvento"
+                            class="w-full rounded border border-gray-300 p-2 text-sm focus:border-alert-primary focus:ring-2 focus:ring-alert-primary/20">
+                            <option value="">Todos</option>
+                            <option value="agendado">Agendado</option>
+                            <option value="em_andamento">Em Andamento</option>
+                            <option value="concluido">Concluído</option>
+                            <option value="cancelado">Cancelado</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <label for="filtro_responsavel" class="block text-sm font-medium text-gray-700">Responsável</label>
+                        <select id="filtro_responsavel" x-model="responsavel"
+                            class="w-full rounded border border-gray-300 p-2 text-sm focus:border-alert-primary focus:ring-2 focus:ring-alert-primary/20">
+                            <option value="">Todos</option>
+                            <option value="usuario1">Usuário 1</option>
+                            <option value="usuario2">Usuário 2</option>
+                        </select>
+                    </div>
+                    <x-button type="button" variant="primary" class="w-full" @click="aplicarFiltros()">
+                        <i class="fas fa-search"></i> Aplicar Filtros
+                    </x-button>
                 </div>
-            </div>
+            </x-card>
+
+            <x-card>
+                <x-slot:header>
+                    <h3 class="text-base font-semibold text-gray-800">
+                        <i class="fas fa-list text-alert-primary mr-2"></i>Próximos Eventos
+                    </h3>
+                </x-slot:header>
+                <div id="proximos-eventos" class="grid grid-cols-1 gap-2">
+                    <x-alert variant="info">
+                        <i class="fas fa-info-circle"></i>
+                        Nenhum evento próximo.
+                    </x-alert>
+                </div>
+            </x-card>
+        </div>
+
+        <div class="lg:col-span-9">
+            <x-card>
+                <div
+                    id="calendario"
+                    class="min-h-[600px]"
+                    x-data="calendarWidget('calendario', @js([
+                        ['title' => 'Reunião com Apoiadores', 'start' => now()->format('Y-m') . '-15T10:00:00', 'end' => now()->format('Y-m') . '-15T12:00:00', 'color' => '#5F6F52'],
+                        ['title' => 'Visita ao Bairro', 'start' => now()->format('Y-m') . '-16T14:00:00', 'end' => now()->format('Y-m') . '-16T16:00:00', 'color' => '#16a34a'],
+                    ]))"
+                ></div>
+            </x-card>
         </div>
     </div>
-</div>
 
-<!-- Modal para Adicionar/Editar Evento -->
-<div class="modal fade" id="eventoModal" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="eventoModalTitle">
-                    <i class="fas fa-calendar-plus"></i>
-                    Novo Evento
-                </h5>
-                <button type="button" class="close" data-dismiss="modal">
-                    <span>&times;</span>
-                </button>
+    <x-modal name="evento" maxWidth="2xl">
+        <x-slot:header>
+            <h3 class="text-lg font-semibold text-gray-800" x-text="modalTitulo"></h3>
+        </x-slot:header>
+        <form id="eventoForm" @submit.prevent="salvarEvento()">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="md:col-span-6">
+                    <label for="titulo" class="mb-1 block text-sm font-medium text-gray-700">Título *</label>
+                    <input type="text" id="titulo" x-model="titulo" required
+                        class="w-full rounded border border-gray-300 p-2 text-sm focus:border-alert-primary focus:ring-2 focus:ring-alert-primary/20">
+                </div>
+                <div class="md:col-span-6">
+                    <label for="tipo" class="mb-1 block text-sm font-medium text-gray-700">Tipo *</label>
+                    <select id="tipo" x-model="tipo" required
+                        class="w-full rounded border border-gray-300 p-2 text-sm focus:border-alert-primary focus:ring-2 focus:ring-alert-primary/20">
+                        <option value="">Selecione</option>
+                        <option value="encontro">Encontro</option>
+                        <option value="reuniao">Reunião</option>
+                        <option value="visita">Visita</option>
+                        <option value="evento">Evento</option>
+                    </select>
+                </div>
+                <div class="md:col-span-6">
+                    <label for="data_inicio" class="mb-1 block text-sm font-medium text-gray-700">Início *</label>
+                    <input type="datetime-local" id="data_inicio" x-model="dataInicio" required
+                        class="w-full rounded border border-gray-300 p-2 text-sm focus:border-alert-primary focus:ring-2 focus:ring-alert-primary/20">
+                </div>
+                <div class="md:col-span-6">
+                    <label for="data_fim" class="mb-1 block text-sm font-medium text-gray-700">Fim *</label>
+                    <input type="datetime-local" id="data_fim" x-model="dataFim" required
+                        class="w-full rounded border border-gray-300 p-2 text-sm focus:border-alert-primary focus:ring-2 focus:ring-alert-primary/20">
+                </div>
+                <div class="md:col-span-6">
+                    <label for="evento_responsavel" class="mb-1 block text-sm font-medium text-gray-700">Responsável</label>
+                    <select id="evento_responsavel" x-model="responsavel"
+                        class="w-full rounded border border-gray-300 p-2 text-sm focus:border-alert-primary focus:ring-2 focus:ring-alert-primary/20">
+                        <option value="">Selecione</option>
+                        <option value="usuario1">Usuário 1</option>
+                        <option value="usuario2">Usuário 2</option>
+                    </select>
+                </div>
+                <div class="md:col-span-6">
+                    <label for="evento_status" class="mb-1 block text-sm font-medium text-gray-700">Status</label>
+                    <select id="evento_status" x-model="status"
+                        class="w-full rounded border border-gray-300 p-2 text-sm focus:border-alert-primary focus:ring-2 focus:ring-alert-primary/20">
+                        <option value="agendado">Agendado</option>
+                        <option value="em_andamento">Em Andamento</option>
+                        <option value="concluido">Concluído</option>
+                        <option value="cancelado">Cancelado</option>
+                    </select>
+                </div>
+                <div class="col-span-12">
+                    <label for="descricao" class="mb-1 block text-sm font-medium text-gray-700">Descrição</label>
+                    <textarea id="descricao" x-model="descricao" rows="3"
+                        class="w-full rounded border border-gray-300 p-2 text-sm focus:border-alert-primary focus:ring-2 focus:ring-alert-primary/20"></textarea>
+                </div>
+                <div class="col-span-12">
+                    <label for="local" class="mb-1 block text-sm font-medium text-gray-700">Local</label>
+                    <input type="text" id="local" x-model="local"
+                        class="w-full rounded border border-gray-300 p-2 text-sm focus:border-alert-primary focus:ring-2 focus:ring-alert-primary/20">
+                </div>
             </div>
-            <div class="modal-body">
-                <form id="eventoForm">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="titulo">Título *</label>
-                                <input type="text" id="titulo" name="titulo" class="form-control" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="tipo">Tipo *</label>
-                                <select id="tipo" name="tipo" class="form-control" required>
-                                    <option value="">Selecione</option>
-                                    <option value="encontro">Encontro</option>
-                                    <option value="reuniao">Reunião</option>
-                                    <option value="visita">Visita</option>
-                                    <option value="evento">Evento</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="data_inicio">Data de Início *</label>
-                                <input type="datetime-local" id="data_inicio" name="data_inicio" class="form-control" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="data_fim">Data de Fim *</label>
-                                <input type="datetime-local" id="data_fim" name="data_fim" class="form-control" required>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="responsavel">Responsável</label>
-                                <select id="responsavel" name="responsavel" class="form-control">
-                                    <option value="">Selecione</option>
-                                    <option value="usuario1">Usuário 1</option>
-                                    <option value="usuario2">Usuário 2</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="status">Status</label>
-                                <select id="status" name="status" class="form-control">
-                                    <option value="agendado">Agendado</option>
-                                    <option value="em_andamento">Em Andamento</option>
-                                    <option value="concluido">Concluído</option>
-                                    <option value="cancelado">Cancelado</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="descricao">Descrição</label>
-                        <textarea id="descricao" name="descricao" rows="3" class="form-control"></textarea>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="local">Local</label>
-                        <input type="text" id="local" name="local" class="form-control">
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-primary" onclick="salvarEvento()">
+            <div class="mt-6 flex justify-end gap-2">
+                <x-button type="button" variant="secondary" @click="$dispatch('close-modal', 'evento')">Cancelar</x-button>
+                <x-button type="submit" variant="primary">
                     <i class="fas fa-save"></i> Salvar
-                </button>
+                </x-button>
             </div>
-        </div>
-    </div>
+        </form>
+    </x-modal>
 </div>
-
-@push('scripts')
-<link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
-<script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
-<script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/pt-br.js'></script>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    var calendarEl = document.getElementById('calendario');
-    var calendar = new FullCalendar.Calendar(calendarEl, {
-        locale: 'pt-br',
-        initialView: 'dayGridMonth',
-        headerToolbar: {
-            left: 'prev,next today',
-            center: 'title',
-            right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
-        },
-        buttonText: {
-            today: 'Hoje',
-            month: 'Mês',
-            week: 'Semana',
-            day: 'Dia',
-            list: 'Lista'
-        },
-        editable: true,
-        selectable: true,
-        selectMirror: true,
-        dayMaxEvents: true,
-        weekends: true,
-        
-        select: function(arg) {
-            adicionarEvento(arg.startStr, arg.endStr);
-        },
-        
-        eventClick: function(arg) {
-            editarEvento(arg.event);
-        },
-        
-        eventDrop: function(arg) {
-            // Atualizar data do evento
-            console.log('Evento movido:', arg.event.title);
-        },
-        
-        events: [
-            // Eventos de exemplo
-            {
-                title: 'Reunião com Apoiadores',
-                start: '2024-01-15T10:00:00',
-                end: '2024-01-15T12:00:00',
-                color: '#007bff'
-            },
-            {
-                title: 'Visita ao Bairro',
-                start: '2024-01-16T14:00:00',
-                end: '2024-01-16T16:00:00',
-                color: '#28a745'
-            }
-        ]
-    });
-    
-    calendar.render();
-});
-
-function adicionarEvento(dataInicio = '', dataFim = '') {
-    $('#eventoModalTitle').html('<i class="fas fa-calendar-plus"></i> Novo Evento');
-    $('#eventoForm')[0].reset();
-    
-    if (dataInicio) {
-        $('#data_inicio').val(dataInicio);
-    }
-    if (dataFim) {
-        $('#data_fim').val(dataFim);
-    }
-    
-    $('#eventoModal').modal('show');
-}
-
-function editarEvento(evento) {
-    $('#eventoModalTitle').html('<i class="fas fa-edit"></i> Editar Evento');
-    $('#titulo').val(evento.title);
-    $('#data_inicio').val(evento.start.toISOString().slice(0, 16));
-    $('#data_fim').val(evento.end.toISOString().slice(0, 16));
-    
-    $('#eventoModal').modal('show');
-}
-
-function salvarEvento() {
-    // Lógica para salvar evento
-    alert('Evento salvo com sucesso!');
-    $('#eventoModal').modal('hide');
-}
-
-function aplicarFiltros() {
-    // Lógica para aplicar filtros
-    alert('Filtros aplicados!');
-}
-
-function exportarCalendario() {
-    // Lógica para exportar calendário
-    alert('Calendário exportado!');
-}
-</script>
-@endpush
-@endsection 
+@endsection

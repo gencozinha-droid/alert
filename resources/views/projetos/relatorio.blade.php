@@ -1,308 +1,137 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Relatório - Projetos e Ações')
 
 @section('content')
-<div class="container-fluid">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1 class="h3 mb-0">
-                <i class="fas fa-chart-bar text-primary"></i>
-                Relatório - Projetos e Ações
-            </h1>
-            <p class="text-muted">Análise completa dos projetos, obras, impedimentos e ações</p>
-        </div>
-        <div>
-            <a href="{{ route('projetos.index') }}" class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-left"></i> Voltar
-            </a>
-        </div>
-    </div>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <div>
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                    <i class="fas fa-chart-bar text-alert-primary"></i>
+                    Relatório - Projetos e Ações
+                </h3>
+                <p class="mt-1 text-sm text-gray-500">Análise completa dos projetos, obras, impedimentos e ações</p>
+            </div>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('projetos.index') }}" variant="secondary"><i class="fas fa-arrow-left"></i> Voltar</x-button>
+        </x-slot:actions>
 
-    <!-- Estatísticas Gerais -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card bg-primary text-white">
-                <div class="card-body text-center">
-                    <h3>{{ $estatisticas['total'] }}</h3>
-                    <p class="mb-0">Total de Projetos</p>
+        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach([
+                ['label' => 'Total de Projetos', 'value' => $estatisticas['total'], 'bg' => 'bg-blue-50', 'icon' => 'bg-blue-600'],
+                ['label' => 'Projetos Urgentes', 'value' => $estatisticas['urgentes'], 'bg' => 'bg-amber-50', 'icon' => 'bg-amber-500'],
+                ['label' => 'Em Andamento', 'value' => $estatisticas['em_andamento'], 'bg' => 'bg-cyan-50', 'icon' => 'bg-cyan-600'],
+                ['label' => 'Concluídos', 'value' => $estatisticas['concluidos'], 'bg' => 'bg-green-50', 'icon' => 'bg-green-600'],
+            ] as $stat)
+                <div class="rounded-lg {{ $stat['bg'] }} p-4 text-center">
+                    <p class="text-3xl font-bold text-gray-900">{{ $stat['value'] }}</p>
+                    <p class="text-sm text-gray-600">{{ $stat['label'] }}</p>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body text-center">
-                    <h3>{{ $estatisticas['urgentes'] }}</h3>
-                    <p class="mb-0">Projetos Urgentes</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-info text-white">
-                <div class="card-body text-center">
-                    <h3>{{ $estatisticas['em_andamento'] }}</h3>
-                    <p class="mb-0">Em Andamento</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                    <h3>{{ $estatisticas['concluidos'] }}</h3>
-                    <p class="mb-0">Concluídos</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row">
-        <!-- Gráfico por Tipo -->
-        <div class="col-lg-6 mb-4">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">
-                        <i class="fas fa-chart-pie"></i>
-                        Projetos por Tipo
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <canvas id="tipoChart" width="400" height="200"></canvas>
-                </div>
-            </div>
+            @endforeach
         </div>
 
-        <!-- Gráfico por Status -->
-        <div class="col-lg-6 mb-4">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">
-                        <i class="fas fa-chart-bar"></i>
-                        Projetos por Status
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <canvas id="statusChart" width="400" height="200"></canvas>
-                </div>
-            </div>
+        <div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <x-card title="Projetos por Tipo" icon="chart-pie">
+                <canvas id="tipoChart" height="200"
+                    x-data="chartWidget('tipoChart', 'doughnut',
+                        @js(['labels' => ['Obras', 'Reclamações', 'Impedimentos', 'Solicitações', 'Entregas'], 'datasets' => [['data' => [$estatisticas['por_tipo']['obra'], $estatisticas['por_tipo']['reclamacao'], $estatisticas['por_tipo']['impedimento'], $estatisticas['por_tipo']['solicitacao'], $estatisticas['por_tipo']['entrega']], 'backgroundColor' => ['#0891b2','#dc2626','#f59e0b','#2563eb','#16a34a']]]]),
+                        { responsive: true, plugins: { legend: { position: 'bottom' } } }
+                    )"
+                ></canvas>
+            </x-card>
+            <x-card title="Projetos por Status" icon="chart-bar">
+                <canvas id="statusChart" height="200"
+                    x-data="chartWidget('statusChart', 'bar',
+                        @js(['labels' => ['Pendente', 'Em Análise', 'Aprovado', 'Em Andamento', 'Resolvido', 'Cancelado'], 'datasets' => [['label' => 'Quantidade', 'data' => [$estatisticas['por_status']['pendente'], $estatisticas['por_status']['em_analise'], $estatisticas['por_status']['aprovado'], $estatisticas['por_status']['em_andamento'], $estatisticas['por_status']['resolvido'], $estatisticas['por_status']['cancelado']], 'backgroundColor' => ['#6b7280','#0891b2','#16a34a','#f59e0b','#16a34a','#dc2626']]]]),
+                        { responsive: true, scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } }
+                    )"
+                ></canvas>
+            </x-card>
         </div>
-    </div>
 
-    <div class="row">
-        <!-- Projetos por Bairro -->
-        <div class="col-lg-8 mb-4">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">
-                        <i class="fas fa-map-marker-alt"></i>
-                        Projetos por Bairro
-                    </h5>
-                </div>
-                <div class="card-body">
+        <div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div class="lg:col-span-8">
+                <x-card title="Projetos por Bairro" icon="map-marker-alt">
                     @if($projetosPorBairro->count() > 0)
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Bairro</th>
-                                        <th>Total de Projetos</th>
-                                        <th>Obras</th>
-                                        <th>Reclamações</th>
-                                        <th>Impedimentos</th>
-                                        <th>Entregas</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($projetosPorBairro as $bairro)
-                                        <tr>
-                                            <td><strong>{{ $bairro->bairro }}</strong></td>
-                                            <td>
-                                                <span class="badge bg-primary">{{ $bairro->total }}</span>
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-info">{{ \App\Models\Projeto::where('bairro', $bairro->bairro)->where('tipo', 'obra')->count() }}</span>
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-danger">{{ \App\Models\Projeto::where('bairro', $bairro->bairro)->where('tipo', 'reclamacao')->count() }}</span>
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-warning">{{ \App\Models\Projeto::where('bairro', $bairro->bairro)->where('tipo', 'impedimento')->count() }}</span>
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-success">{{ \App\Models\Projeto::where('bairro', $bairro->bairro)->where('tipo', 'entrega')->count() }}</span>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
+                        <x-table>
+                            <x-slot:head>
+                                <tr>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Bairro</th>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Total</th>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Obras</th>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Reclamações</th>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Impedimentos</th>
+                                    <th class="px-3 py-2 font-semibold text-gray-700">Entregas</th>
+                                </tr>
+                            </x-slot:head>
+                            @foreach($projetosPorBairro as $bairro)
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-3 py-2 font-semibold">{{ $bairro->bairro }}</td>
+                                    <td class="px-3 py-2"><x-badge variant="primary">{{ $bairro->total }}</x-badge></td>
+                                    <td class="px-3 py-2"><x-badge variant="info">{{ \App\Models\Projeto::where('bairro', $bairro->bairro)->where('tipo', 'obra')->count() }}</x-badge></td>
+                                    <td class="px-3 py-2"><x-badge variant="danger">{{ \App\Models\Projeto::where('bairro', $bairro->bairro)->where('tipo', 'reclamacao')->count() }}</x-badge></td>
+                                    <td class="px-3 py-2"><x-badge variant="warning">{{ \App\Models\Projeto::where('bairro', $bairro->bairro)->where('tipo', 'impedimento')->count() }}</x-badge></td>
+                                    <td class="px-3 py-2"><x-badge variant="success">{{ \App\Models\Projeto::where('bairro', $bairro->bairro)->where('tipo', 'entrega')->count() }}</x-badge></td>
+                                </tr>
+                            @endforeach
+                        </x-table>
                     @else
-                        <p class="text-muted text-center">Nenhum projeto registrado por bairro.</p>
+                        <p class="py-4 text-center text-gray-500">Nenhum projeto registrado por bairro.</p>
                     @endif
-                </div>
+                </x-card>
             </div>
-        </div>
-
-        <!-- Projetos Urgentes -->
-        <div class="col-lg-4 mb-4">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">
-                        <i class="fas fa-exclamation-triangle text-warning"></i>
-                        Projetos Urgentes
-                    </h5>
-                </div>
-                <div class="card-body">
+            <div class="lg:col-span-4">
+                <x-card title="Projetos Urgentes" icon="exclamation-triangle">
                     @if($projetosUrgentes->count() > 0)
-                        <div class="list-group list-group-flush">
+                        <div class="divide-y divide-gray-100">
                             @foreach($projetosUrgentes as $projeto)
-                                <div class="list-group-item">
-                                    <div class="d-flex justify-content-between align-items-start">
+                                <div class="py-3">
+                                    <div class="flex items-start justify-between gap-2">
                                         <div>
-                                            <h6 class="mb-1">{{ $projeto->titulo }}</h6>
-                                            <small class="text-muted">{{ $projeto->bairro }}</small>
+                                            <p class="font-medium text-gray-900">{{ $projeto->titulo }}</p>
+                                            <p class="text-xs text-gray-500">{{ $projeto->bairro }}</p>
                                         </div>
-                                        <span class="badge bg-{{ $projeto->getTipoColor() }}">
-                                            {{ $projeto->getTipoLabel() }}
-                                        </span>
+                                        <x-badge variant="{{ $projeto->getTipoColor() }}">{{ $projeto->getTipoLabel() }}</x-badge>
                                     </div>
-                                    <small class="text-danger">
-                                        <i class="fas fa-clock"></i>
-                                        {{ $projeto->created_at->diffForHumans() }}
-                                    </small>
+                                    <p class="mt-1 text-xs text-red-600"><i class="fas fa-clock"></i> {{ $projeto->created_at->diffForHumans() }}</p>
                                 </div>
                             @endforeach
                         </div>
                     @else
-                        <p class="text-muted text-center">Nenhum projeto urgente.</p>
+                        <p class="py-4 text-center text-gray-500">Nenhum projeto urgente.</p>
                     @endif
-                </div>
+                </x-card>
             </div>
         </div>
-    </div>
 
-    <!-- Projetos Recentes -->
-    <div class="card mb-4">
-        <div class="card-header">
-            <h5 class="mb-0">
-                <i class="fas fa-clock"></i>
-                Projetos Recentes
-            </h5>
-        </div>
-        <div class="card-body">
+        <x-card title="Projetos Recentes" icon="clock">
             @if($projetosRecentes->count() > 0)
-                <div class="row">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                     @foreach($projetosRecentes as $projeto)
-                        <div class="col-md-6 col-lg-4 mb-3">
-                            <div class="card h-100">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <span class="badge bg-{{ $projeto->getTipoColor() }}">
-                                            {{ $projeto->getTipoLabel() }}
-                                        </span>
-                                        <span class="badge bg-{{ $projeto->getStatusColor() }}">
-                                            {{ $projeto->getStatusLabel() }}
-                                        </span>
-                                    </div>
-                                    <h6 class="card-title">{{ $projeto->titulo }}</h6>
-                                    <p class="card-text text-muted small">{{ Str::limit($projeto->descricao, 100) }}</p>
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <small class="text-muted">{{ $projeto->bairro }}</small>
-                                        <small class="text-muted">{{ $projeto->created_at->format('d/m/Y') }}</small>
-                                    </div>
-                                </div>
-                                <div class="card-footer">
-                                    <a href="{{ route('projetos.show', $projeto) }}" class="btn btn-sm btn-outline-primary">
-                                        Ver Detalhes
-                                    </a>
-                                </div>
+                        <div class="rounded-lg border border-gray-200 p-4">
+                            <div class="mb-2 flex flex-wrap gap-1">
+                                <x-badge variant="{{ $projeto->getTipoColor() }}">{{ $projeto->getTipoLabel() }}</x-badge>
+                                <x-badge variant="{{ $projeto->getStatusColor() }}">{{ $projeto->getStatusLabel() }}</x-badge>
+                            </div>
+                            <h6 class="font-semibold text-gray-900">{{ $projeto->titulo }}</h6>
+                            <p class="mb-2 text-sm text-gray-500">{{ Str::limit($projeto->descricao, 100) }}</p>
+                            <div class="flex justify-between text-xs text-gray-400">
+                                <span>{{ $projeto->bairro }}</span>
+                                <span>{{ $projeto->created_at->format('d/m/Y') }}</span>
+                            </div>
+                            <div class="mt-3">
+                                <x-button href="{{ route('projetos.show', $projeto) }}" variant="primary" size="sm">Ver Detalhes</x-button>
                             </div>
                         </div>
                     @endforeach
                 </div>
             @else
-                <p class="text-muted text-center">Nenhum projeto recente.</p>
+                <p class="py-4 text-center text-gray-500">Nenhum projeto recente.</p>
             @endif
-        </div>
-    </div>
+        </x-card>
+    </x-card>
 </div>
 @endsection
 
-@push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-// Gráfico por Tipo
-const tipoCtx = document.getElementById('tipoChart').getContext('2d');
-const tipoChart = new Chart(tipoCtx, {
-    type: 'doughnut',
-    data: {
-        labels: ['Obras', 'Reclamações', 'Impedimentos', 'Solicitações', 'Entregas'],
-        datasets: [{
-            data: [
-                {{ $estatisticas['por_tipo']['obra'] }},
-                {{ $estatisticas['por_tipo']['reclamacao'] }},
-                {{ $estatisticas['por_tipo']['impedimento'] }},
-                {{ $estatisticas['por_tipo']['solicitacao'] }},
-                {{ $estatisticas['por_tipo']['entrega'] }}
-            ],
-            backgroundColor: [
-                '#17a2b8', // info
-                '#dc3545', // danger
-                '#ffc107', // warning
-                '#007bff', // primary
-                '#28a745'  // success
-            ]
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: {
-            legend: {
-                position: 'bottom'
-            }
-        }
-    }
-});
-
-// Gráfico por Status
-const statusCtx = document.getElementById('statusChart').getContext('2d');
-const statusChart = new Chart(statusCtx, {
-    type: 'bar',
-    data: {
-        labels: ['Pendente', 'Em Análise', 'Aprovado', 'Em Andamento', 'Resolvido', 'Cancelado'],
-        datasets: [{
-            label: 'Quantidade',
-            data: [
-                {{ $estatisticas['por_status']['pendente'] }},
-                {{ $estatisticas['por_status']['em_analise'] }},
-                {{ $estatisticas['por_status']['aprovado'] }},
-                {{ $estatisticas['por_status']['em_andamento'] }},
-                {{ $estatisticas['por_status']['resolvido'] }},
-                {{ $estatisticas['por_status']['cancelado'] }}
-            ],
-            backgroundColor: [
-                '#6c757d', // secondary
-                '#17a2b8', // info
-                '#28a745', // success
-                '#ffc107', // warning
-                '#28a745', // success
-                '#dc3545'  // danger
-            ]
-        }]
-    },
-    options: {
-        responsive: true,
-        scales: {
-            y: {
-                beginAtZero: true
-            }
-        },
-        plugins: {
-            legend: {
-                display: false
-            }
-        }
-    }
-});
-</script>
-@endpush 

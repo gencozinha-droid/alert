@@ -3,229 +3,142 @@
 @section('title', 'Detalhes do Membro')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="h3 mb-0">
-                    <i class="fas fa-user me-2"></i>
-                    Detalhes do Membro
-                </h1>
-                <div>
-                    <a href="{{ route('equipe-gabinete.index') }}" class="btn btn-secondary">
-                        <i class="fas fa-arrow-left me-1"></i>
-                        Voltar
-                    </a>
-                    <a href="{{ route('equipe-gabinete.edit', $membro) }}" class="btn btn-primary">
-                        <i class="fas fa-edit me-1"></i>
-                        Editar
-                    </a>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-user text-alert-primary"></i>
+                Detalhes do Membro
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('equipe-gabinete.index') }}" variant="secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </x-button>
+            <x-button href="{{ route('equipe-gabinete.edit', $membro) }}" variant="primary">
+                <i class="fas fa-edit"></i> Editar
+            </x-button>
+        </x-slot:actions>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div class="lg:col-span-4">
+                <div class="rounded-lg border border-gray-200 p-6 text-center">
+                    <i class="fas fa-user-circle text-6xl text-alert-primary"></i>
+                    <h4 class="mt-3 text-xl font-semibold text-gray-900">{{ $membro->nome }}</h4>
+                    <p class="text-gray-500">{{ $membro->funcao_label }}</p>
+                    <div class="mt-3">
+                        @if($membro->ativo)
+                            <x-badge variant="success">Ativo</x-badge>
+                        @else
+                            <x-badge variant="secondary">Inativo</x-badge>
+                        @endif
+                    </div>
                 </div>
+
+                <x-card title="Contato" icon="phone" class="mt-4">
+                    <dl class="space-y-2 text-sm">
+                        <div>
+                            <dt class="font-semibold text-gray-700">Telefone</dt>
+                            <dd><a href="tel:{{ $membro->telefone }}" class="text-alert-primary hover:underline">{{ $membro->telefone }}</a></dd>
+                        </div>
+                        @if($membro->email)
+                        <div>
+                            <dt class="font-semibold text-gray-700">E-mail</dt>
+                            <dd><a href="mailto:{{ $membro->email }}" class="text-alert-primary hover:underline">{{ $membro->email }}</a></dd>
+                        </div>
+                        @endif
+                        @if($membro->facebook)
+                        <div>
+                            <dt class="font-semibold text-gray-700">Facebook</dt>
+                            <dd><a href="{{ $membro->facebook }}" target="_blank" class="text-alert-primary hover:underline"><i class="fab fa-facebook"></i> Ver perfil</a></dd>
+                        </div>
+                        @endif
+                        @if($membro->instagram)
+                        <div>
+                            <dt class="font-semibold text-gray-700">Instagram</dt>
+                            <dd><a href="{{ $membro->instagram }}" target="_blank" class="text-alert-primary hover:underline"><i class="fab fa-instagram"></i> Ver perfil</a></dd>
+                        </div>
+                        @endif
+                    </dl>
+                </x-card>
             </div>
 
-            <div class="row">
-                <div class="col-md-4">
-                    <!-- Card do Membro -->
-                    <div class="card">
-                        <div class="card-body text-center">
-                            <div class="mb-3">
-                                <i class="fas fa-user-circle fa-5x text-primary"></i>
+            <div class="lg:col-span-8 space-y-4">
+                <x-card title="Informações Profissionais" icon="briefcase">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <dl class="space-y-2 text-sm">
+                            <div class="flex justify-between gap-2"><dt class="font-semibold text-gray-700">Função:</dt><dd class="text-gray-600">{{ $membro->funcao_label }}</dd></div>
+                            <div class="flex justify-between gap-2"><dt class="font-semibold text-gray-700">Data de Admissão:</dt><dd class="text-gray-600">{{ $membro->data_admissao ? $membro->data_admissao->format('d/m/Y') : '-' }}</dd></div>
+                            <div class="flex justify-between gap-2"><dt class="font-semibold text-gray-700">Salário:</dt><dd class="text-gray-600">R$ {{ number_format($membro->salario, 2, ',', '.') }}</dd></div>
+                            <div class="flex justify-between gap-2"><dt class="font-semibold text-gray-700">Regime:</dt><dd class="text-gray-600">{{ $membro->regime_contratacao_label ?? '-' }}</dd></div>
+                        </dl>
+                        <dl class="space-y-2 text-sm">
+                            <div class="flex justify-between gap-2"><dt class="font-semibold text-gray-700">Tempo na Equipe:</dt><dd class="text-gray-600">{{ $membro->tempo_equipe }}</dd></div>
+                            <div class="flex justify-between gap-2">
+                                <dt class="font-semibold text-gray-700">Status:</dt>
+                                <dd>
+                                    @if($membro->ativo)
+                                        <x-badge variant="success">Ativo</x-badge>
+                                    @else
+                                        <x-badge variant="secondary">Inativo</x-badge>
+                                    @endif
+                                </dd>
                             </div>
-                            <h4 class="card-title">{{ $membro->nome }}</h4>
-                            <p class="text-muted">{{ $membro->funcao_label }}</p>
-                            @if($membro->ativo)
-                                <span class="badge bg-success">Ativo</span>
-                            @else
-                                <span class="badge bg-secondary">Inativo</span>
+                            @if($membro->indicado_por)
+                            <div class="flex justify-between gap-2"><dt class="font-semibold text-gray-700">Indicado por:</dt><dd class="text-gray-600">{{ $membro->indicado_por }}</dd></div>
                             @endif
-                        </div>
+                            <div class="flex justify-between gap-2"><dt class="font-semibold text-gray-700">Membro desde:</dt><dd class="text-gray-600">{{ $membro->created_at->format('d/m/Y') }}</dd></div>
+                        </dl>
                     </div>
+                </x-card>
 
-                    <!-- Informações de Contato -->
-                    <div class="card mt-3">
-                        <div class="card-header">
-                            <h6 class="mb-0">
-                                <i class="fas fa-phone me-2"></i>
-                                Contato
-                            </h6>
+                @if($membro->cpf || $membro->endereco)
+                <x-card title="Informações Pessoais" icon="user">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 text-sm">
+                        @if($membro->cpf)
+                        <div>
+                            <p class="font-semibold text-gray-700">CPF</p>
+                            <p class="text-gray-600">{{ $membro->cpf }}</p>
                         </div>
-                        <div class="card-body">
-                            <div class="mb-2">
-                                <strong>Telefone:</strong><br>
-                                <a href="tel:{{ $membro->telefone }}">{{ $membro->telefone }}</a>
-                            </div>
-                            @if($membro->email)
-                            <div class="mb-2">
-                                <strong>E-mail:</strong><br>
-                                <a href="mailto:{{ $membro->email }}">{{ $membro->email }}</a>
-                            </div>
-                            @endif
-                            @if($membro->facebook)
-                            <div class="mb-2">
-                                <strong>Facebook:</strong><br>
-                                <a href="{{ $membro->facebook }}" target="_blank">
-                                    <i class="fab fa-facebook"></i> Ver perfil
-                                </a>
-                            </div>
-                            @endif
-                            @if($membro->instagram)
-                            <div class="mb-2">
-                                <strong>Instagram:</strong><br>
-                                <a href="{{ $membro->instagram }}" target="_blank">
-                                    <i class="fab fa-instagram"></i> Ver perfil
-                                </a>
-                            </div>
-                            @endif
+                        @endif
+                        @if($membro->endereco)
+                        <div>
+                            <p class="font-semibold text-gray-700">Endereço</p>
+                            <p class="text-gray-600">{{ $membro->endereco }}</p>
                         </div>
+                        @endif
                     </div>
-                </div>
+                </x-card>
+                @endif
 
-                <div class="col-md-8">
-                    <!-- Informações Profissionais -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">
-                                <i class="fas fa-briefcase me-2"></i>
-                                Informações Profissionais
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <table class="table table-borderless">
-                                        <tr>
-                                            <td><strong>Função:</strong></td>
-                                            <td>{{ $membro->funcao_label }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>Data de Admissão:</strong></td>
-                                            <td>{{ $membro->data_admissao ? $membro->data_admissao->format('d/m/Y') : '-' }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>Salário:</strong></td>
-                                            <td>R$ {{ number_format($membro->salario, 2, ',', '.') }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>Regime:</strong></td>
-                                            <td>{{ $membro->regime_contratacao_label ?? '-' }}</td>
-                                        </tr>
-                                    </table>
-                                </div>
-                                <div class="col-md-6">
-                                    <table class="table table-borderless">
-                                        <tr>
-                                            <td><strong>Tempo na Equipe:</strong></td>
-                                            <td>{{ $membro->tempo_equipe }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>Status:</strong></td>
-                                            <td>
-                                                @if($membro->ativo)
-                                                    <span class="badge bg-success">Ativo</span>
-                                                @else
-                                                    <span class="badge bg-secondary">Inativo</span>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                        @if($membro->indicado_por)
-                                        <tr>
-                                            <td><strong>Indicado por:</strong></td>
-                                            <td>{{ $membro->indicado_por }}</td>
-                                        </tr>
-                                        @endif
-                                        <tr>
-                                            <td><strong>Membro desde:</strong></td>
-                                            <td>{{ $membro->created_at->format('d/m/Y') }}</td>
-                                        </tr>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                @if($membro->observacoes)
+                <x-card title="Observações" icon="sticky-note">
+                    <p class="text-sm text-gray-600">{{ $membro->observacoes }}</p>
+                </x-card>
+                @endif
 
-                    <!-- Informações Pessoais -->
-                    @if($membro->cpf || $membro->endereco)
-                    <div class="card mt-3">
-                        <div class="card-header">
-                            <h5 class="mb-0">
-                                <i class="fas fa-user me-2"></i>
-                                Informações Pessoais
-                            </h5>
+                <x-card title="Estatísticas" icon="chart-bar">
+                    <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                        <div class="rounded-lg border border-gray-200 p-4 text-center">
+                            <p class="text-2xl font-bold text-alert-primary">{{ $estatisticas['acoes_realizadas'] ?? 0 }}</p>
+                            <p class="text-xs text-gray-500">Ações Realizadas</p>
                         </div>
-                        <div class="card-body">
-                            <div class="row">
-                                @if($membro->cpf)
-                                <div class="col-md-6">
-                                    <strong>CPF:</strong><br>
-                                    {{ $membro->cpf }}
-                                </div>
-                                @endif
-                                @if($membro->endereco)
-                                <div class="col-md-6">
-                                    <strong>Endereço:</strong><br>
-                                    {{ $membro->endereco }}
-                                </div>
-                                @endif
-                            </div>
+                        <div class="rounded-lg border border-gray-200 p-4 text-center">
+                            <p class="text-2xl font-bold text-green-600">{{ $estatisticas['projetos_coordenados'] ?? 0 }}</p>
+                            <p class="text-xs text-gray-500">Projetos Coordenados</p>
+                        </div>
+                        <div class="rounded-lg border border-gray-200 p-4 text-center">
+                            <p class="text-2xl font-bold text-cyan-600">{{ $estatisticas['reunioes_participadas'] ?? 0 }}</p>
+                            <p class="text-xs text-gray-500">Reuniões Participadas</p>
+                        </div>
+                        <div class="rounded-lg border border-gray-200 p-4 text-center">
+                            <p class="text-2xl font-bold text-amber-500">{{ $estatisticas['tempo_equipe_meses'] ?? 0 }}</p>
+                            <p class="text-xs text-gray-500">Meses na Equipe</p>
                         </div>
                     </div>
-                    @endif
-
-                    <!-- Observações -->
-                    @if($membro->observacoes)
-                    <div class="card mt-3">
-                        <div class="card-header">
-                            <h5 class="mb-0">
-                                <i class="fas fa-sticky-note me-2"></i>
-                                Observações
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <p class="mb-0">{{ $membro->observacoes }}</p>
-                        </div>
-                    </div>
-                    @endif
-
-                    <!-- Estatísticas do Membro -->
-                    <div class="card mt-3">
-                        <div class="card-header">
-                            <h5 class="mb-0">
-                                <i class="fas fa-chart-bar me-2"></i>
-                                Estatísticas
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-3 text-center">
-                                    <div class="border rounded p-3">
-                                        <h4 class="text-primary">{{ $estatisticas['acoes_realizadas'] ?? 0 }}</h4>
-                                        <small class="text-muted">Ações Realizadas</small>
-                                    </div>
-                                </div>
-                                <div class="col-md-3 text-center">
-                                    <div class="border rounded p-3">
-                                        <h4 class="text-success">{{ $estatisticas['projetos_coordenados'] ?? 0 }}</h4>
-                                        <small class="text-muted">Projetos Coordenados</small>
-                                    </div>
-                                </div>
-                                <div class="col-md-3 text-center">
-                                    <div class="border rounded p-3">
-                                        <h4 class="text-info">{{ $estatisticas['reunioes_participadas'] ?? 0 }}</h4>
-                                        <small class="text-muted">Reuniões Participadas</small>
-                                    </div>
-                                </div>
-                                <div class="col-md-3 text-center">
-                                    <div class="border rounded p-3">
-                                        <h4 class="text-warning">{{ $estatisticas['tempo_equipe_meses'] ?? 0 }}</h4>
-                                        <small class="text-muted">Meses na Equipe</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                </x-card>
             </div>
         </div>
-    </div>
+    </x-card>
 </div>
-@endsection 
+@endsection

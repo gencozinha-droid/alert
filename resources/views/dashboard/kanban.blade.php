@@ -5,333 +5,211 @@
 @section('page-title', 'Dashboard Kanban')
 
 @section('content')
-<div class="dashboard-kanban">
-    <!-- Estatísticas Gerais -->
-    <div class="row mb-4">
-        <div class="col-md-3 mb-3">
-            <div class="card bg-primary text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4 class="mb-0">{{ $totalProcessos ?? 0 }}</h4>
-                            <small>Total de Processos</small>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-project-diagram fa-2x"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 mb-3">
-            <div class="card bg-success text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4 class="mb-0">{{ $processosConcluidos ?? 0 }}</h4>
-                            <small>Concluídos</small>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-check-circle fa-2x"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 mb-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4 class="mb-0">{{ $processosUrgentes ?? 0 }}</h4>
-                            <small>Urgentes</small>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-exclamation-triangle fa-2x"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 mb-3">
-            <div class="card bg-danger text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4 class="mb-0">{{ $processosPendentes ?? 0 }}</h4>
-                            <small>Pendentes</small>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-clock fa-2x"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Progresso Geral -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Progresso Geral</h5>
-                </div>
-                <div class="card-body">
-                    <div class="progress" style="height: 25px;">
-                        <div class="progress-bar bg-success" role="progressbar" 
-                             style="width: {{ $progressoGeral ?? 0 }}%" 
-                             aria-valuenow="{{ $progressoGeral ?? 0 }}" 
-                             aria-valuemin="0" 
-                             aria-valuemax="100">
-                            {{ $progressoGeral ?? 0 }}%
-                        </div>
-                    </div>
-                    <small class="text-muted">Percentual de processos concluídos</small>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Ações -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center">
-                <h5><i class="fas fa-trello"></i> Quadro Kanban</h5>
+<div class="mx-auto max-w-7xl p-4">
+    <div class="mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-lg bg-blue-600 p-4 text-white shadow">
+            <div class="flex items-center justify-between">
                 <div>
-                    <a href="{{ route('kanban.index') }}" class="btn btn-primary">
-                        <i class="fas fa-external-link-alt"></i> Ver Kanban Completo
-                    </a>
-                    <a href="{{ route('processos.create') }}" class="btn btn-success">
-                        <i class="fas fa-plus"></i> Novo Processo
-                    </a>
+                    <h4 class="text-2xl font-bold">{{ $totalProcessos ?? 0 }}</h4>
+                    <small class="text-white/90">Total de Processos</small>
                 </div>
+                <i class="fas fa-project-diagram fa-2x"></i>
+            </div>
+        </div>
+        <div class="rounded-lg bg-green-600 p-4 text-white shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h4 class="text-2xl font-bold">{{ $processosConcluidos ?? 0 }}</h4>
+                    <small class="text-white/90">Concluídos</small>
+                </div>
+                <i class="fas fa-check-circle fa-2x"></i>
+            </div>
+        </div>
+        <div class="rounded-lg bg-amber-500 p-4 text-white shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h4 class="text-2xl font-bold">{{ $processosUrgentes ?? 0 }}</h4>
+                    <small class="text-white/90">Urgentes</small>
+                </div>
+                <i class="fas fa-exclamation-triangle fa-2x"></i>
+            </div>
+        </div>
+        <div class="rounded-lg bg-red-600 p-4 text-white shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h4 class="text-2xl font-bold">{{ $processosPendentes ?? 0 }}</h4>
+                    <small class="text-white/90">Pendentes</small>
+                </div>
+                <i class="fas fa-clock fa-2x"></i>
             </div>
         </div>
     </div>
 
-    <!-- Resumo por Status -->
-    <div class="row">
-        <div class="col-md-4 mb-4">
-            <div class="card border-left-primary">
-                <div class="card-header bg-primary text-white">
-                    <h6 class="mb-0"><i class="fas fa-clock"></i> Pendentes</h6>
-                </div>
-                <div class="card-body">
-                    <h3 class="text-primary">{{ $processosPendentes ?? 0 }}</h3>
-                    <p class="text-muted mb-0">Processos aguardando análise</p>
-                </div>
+    <x-card class="mb-4">
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-chart-line text-alert-primary"></i>
+                Progresso Geral
+            </h3>
+        </x-slot:header>
+        <div class="h-6 w-full overflow-hidden rounded-full bg-gray-200">
+            <div class="flex h-full items-center justify-center rounded-full bg-green-600 text-xs font-semibold text-white" style="width: {{ $progressoGeral ?? 0 }}%">
+                {{ $progressoGeral ?? 0 }}%
             </div>
         </div>
-        
-        <div class="col-md-4 mb-4">
-            <div class="card border-left-warning">
-                <div class="card-header bg-warning text-white">
-                    <h6 class="mb-0"><i class="fas fa-play"></i> Em Andamento</h6>
-                </div>
-                <div class="card-body">
-                    <h3 class="text-warning">{{ $processosEmAndamento ?? 0 }}</h3>
-                    <p class="text-muted mb-0">Processos sendo executados</p>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-4 mb-4">
-            <div class="card border-left-success">
-                <div class="card-header bg-success text-white">
-                    <h6 class="mb-0"><i class="fas fa-check"></i> Concluídos</h6>
-                </div>
-                <div class="card-body">
-                    <h3 class="text-success">{{ $processosConcluidos ?? 0 }}</h3>
-                    <p class="text-muted mb-0">Processos finalizados</p>
-                </div>
-            </div>
+        <small class="mt-1 block text-gray-500">Percentual de processos concluídos</small>
+    </x-card>
+
+    <div class="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+            <i class="fas fa-trello text-alert-primary"></i>
+            Quadro Kanban
+        </h3>
+        <div class="flex flex-wrap gap-2">
+            <x-button href="{{ route('kanban.index') }}" variant="primary">
+                <i class="fas fa-external-link-alt"></i> Ver Kanban Completo
+            </x-button>
+            <x-button href="{{ route('processos.create') }}" variant="primary">
+                <i class="fas fa-plus"></i> Novo Processo
+            </x-button>
         </div>
     </div>
 
-    <!-- Resumo por Prioridade -->
-    <div class="row">
-        <div class="col-md-3 mb-4">
-            <div class="card border-left-success">
-                <div class="card-header bg-success text-white">
-                    <h6 class="mb-0"><i class="fas fa-arrow-down"></i> Baixa</h6>
-                </div>
-                <div class="card-body">
-                    <h4 class="text-success">{{ $processosBaixaPrioridade ?? 0 }}</h4>
-                    <small class="text-muted">Prioridade baixa</small>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3 mb-4">
-            <div class="card border-left-info">
-                <div class="card-header bg-info text-white">
-                    <h6 class="mb-0"><i class="fas fa-minus"></i> Média</h6>
-                </div>
-                <div class="card-body">
-                    <h4 class="text-info">{{ $processosMediaPrioridade ?? 0 }}</h4>
-                    <small class="text-muted">Prioridade média</small>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3 mb-4">
-            <div class="card border-left-warning">
-                <div class="card-header bg-warning text-white">
-                    <h6 class="mb-0"><i class="fas fa-arrow-up"></i> Alta</h6>
-                </div>
-                <div class="card-body">
-                    <h4 class="text-warning">{{ $processosAltaPrioridade ?? 0 }}</h4>
-                    <small class="text-muted">Prioridade alta</small>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3 mb-4">
-            <div class="card border-left-danger">
-                <div class="card-header bg-danger text-white">
-                    <h6 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Urgente</h6>
-                </div>
-                <div class="card-body">
-                    <h4 class="text-danger">{{ $processosUrgentes ?? 0 }}</h4>
-                    <small class="text-muted">Prioridade urgente</small>
-                </div>
-            </div>
-        </div>
+    <div class="mb-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <x-card class="border-l-4 border-blue-600">
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-blue-700">
+                    <i class="fas fa-clock"></i> Pendentes
+                </h3>
+            </x-slot:header>
+            <h3 class="text-3xl font-bold text-blue-600">{{ $processosPendentes ?? 0 }}</h3>
+            <p class="text-gray-500">Processos aguardando análise</p>
+        </x-card>
+        <x-card class="border-l-4 border-amber-500">
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-amber-600">
+                    <i class="fas fa-play"></i> Em Andamento
+                </h3>
+            </x-slot:header>
+            <h3 class="text-3xl font-bold text-amber-500">{{ $processosEmAndamento ?? 0 }}</h3>
+            <p class="text-gray-500">Processos sendo executados</p>
+        </x-card>
+        <x-card class="border-l-4 border-green-600">
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-green-700">
+                    <i class="fas fa-check"></i> Concluídos
+                </h3>
+            </x-slot:header>
+            <h3 class="text-3xl font-bold text-green-600">{{ $processosConcluidos ?? 0 }}</h3>
+            <p class="text-gray-500">Processos finalizados</p>
+        </x-card>
     </div>
 
-    <!-- Processos Recentes -->
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-history"></i> Processos Recentes</h5>
-                </div>
-                <div class="card-body">
-                    @if(isset($processosRecentes) && count($processosRecentes) > 0)
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Título</th>
-                                        <th>Subtipo</th>
-                                        <th>Status</th>
-                                        <th>Prioridade</th>
-                                        <th>Data</th>
-                                        <th>Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($processosRecentes as $processo)
-                                        <tr>
-                                            <td>
-                                                <strong>{{ $processo->titulo }}</strong>
-                                                @if($processo->bairro)
-                                                    <br><small class="text-muted">{{ $processo->bairro }}</small>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-{{ $processo->getSubtipoColor() }}">
-                                                    <i class="{{ $processo->getSubtipoIcon() }}"></i>
-                                                    {{ $processo->getSubtipoLabel() }}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-{{ $processo->getStatusColor() }}">
-                                                    {{ $processo->getStatusLabel() }}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-{{ $processo->getPrioridadeColor() }}">
-                                                    <i class="{{ $processo->getPrioridadeIcon() }}"></i>
-                                                    {{ $processo->getPrioridadeLabel() }}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <small>{{ $processo->created_at->format('d/m/Y H:i') }}</small>
-                                            </td>
-                                            <td>
-                                                <a href="{{ route('processos.show', $processo->id) }}" 
-                                                   class="btn btn-sm btn-outline-primary">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @else
-                        <div class="text-center py-4">
-                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-                            <p class="text-muted">Nenhum processo encontrado</p>
-                            <a href="{{ route('processos.create') }}" class="btn btn-primary">
-                                <i class="fas fa-plus"></i> Criar Primeiro Processo
-                            </a>
-                        </div>
-                    @endif
-                </div>
-            </div>
-        </div>
+    <div class="mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <x-card class="border-l-4 border-green-600">
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-sm font-semibold text-green-700">
+                    <i class="fas fa-arrow-down"></i> Baixa
+                </h3>
+            </x-slot:header>
+            <h4 class="text-2xl font-bold text-green-600">{{ $processosBaixaPrioridade ?? 0 }}</h4>
+            <small class="text-gray-500">Prioridade baixa</small>
+        </x-card>
+        <x-card class="border-l-4 border-cyan-600">
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-sm font-semibold text-cyan-700">
+                    <i class="fas fa-minus"></i> Média
+                </h3>
+            </x-slot:header>
+            <h4 class="text-2xl font-bold text-cyan-600">{{ $processosMediaPrioridade ?? 0 }}</h4>
+            <small class="text-gray-500">Prioridade média</small>
+        </x-card>
+        <x-card class="border-l-4 border-amber-500">
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-sm font-semibold text-amber-600">
+                    <i class="fas fa-arrow-up"></i> Alta
+                </h3>
+            </x-slot:header>
+            <h4 class="text-2xl font-bold text-amber-500">{{ $processosAltaPrioridade ?? 0 }}</h4>
+            <small class="text-gray-500">Prioridade alta</small>
+        </x-card>
+        <x-card class="border-l-4 border-red-600">
+            <x-slot:header>
+                <h3 class="flex items-center gap-2 text-sm font-semibold text-red-700">
+                    <i class="fas fa-exclamation-triangle"></i> Urgente
+                </h3>
+            </x-slot:header>
+            <h4 class="text-2xl font-bold text-red-600">{{ $processosUrgentes ?? 0 }}</h4>
+            <small class="text-gray-500">Prioridade urgente</small>
+        </x-card>
     </div>
+
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-history text-alert-primary"></i>
+                Processos Recentes
+            </h3>
+        </x-slot:header>
+
+        @if(isset($processosRecentes) && count($processosRecentes) > 0)
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Título</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Subtipo</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Prioridade</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Data</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                    </tr>
+                </x-slot:head>
+
+                @foreach($processosRecentes as $processo)
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-3 py-2">
+                            <strong class="text-gray-900">{{ $processo->titulo }}</strong>
+                            @if($processo->bairro)
+                                <br><small class="text-gray-500">{{ $processo->bairro }}</small>
+                            @endif
+                        </td>
+                        <td class="px-3 py-2">
+                            <x-badge variant="{{ $processo->getSubtipoColor() }}">
+                                <i class="{{ $processo->getSubtipoIcon() }}"></i>
+                                {{ $processo->getSubtipoLabel() }}
+                            </x-badge>
+                        </td>
+                        <td class="px-3 py-2">
+                            <x-badge variant="{{ $processo->getStatusColor() }}">
+                                {{ $processo->getStatusLabel() }}
+                            </x-badge>
+                        </td>
+                        <td class="px-3 py-2">
+                            <x-badge variant="{{ $processo->getPrioridadeColor() }}">
+                                <i class="{{ $processo->getPrioridadeIcon() }}"></i>
+                                {{ $processo->getPrioridadeLabel() }}
+                            </x-badge>
+                        </td>
+                        <td class="px-3 py-2">
+                            <small class="text-gray-600">{{ $processo->created_at->format('d/m/Y H:i') }}</small>
+                        </td>
+                        <td class="px-3 py-2">
+                            <x-button href="{{ route('processos.show', $processo->id) }}" variant="outline-primary" size="sm">
+                                <i class="fas fa-eye"></i>
+                            </x-button>
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
+        @else
+            <div class="py-8 text-center">
+                <i class="fas fa-inbox fa-3x mb-3 text-gray-400"></i>
+                <p class="text-gray-500">Nenhum processo encontrado</p>
+                <x-button href="{{ route('processos.create') }}" variant="primary" class="mt-4">
+                    <i class="fas fa-plus"></i> Criar Primeiro Processo
+                </x-button>
+            </div>
+        @endif
+    </x-card>
 </div>
-
-<style>
-.dashboard-kanban .card {
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    transition: all 0.3s ease;
-}
-
-.dashboard-kanban .card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-}
-
-.dashboard-kanban .border-left-primary {
-    border-left: 4px solid var(--primary-color) !important;
-}
-
-.dashboard-kanban .border-left-success {
-    border-left: 4px solid var(--success-color) !important;
-}
-
-.dashboard-kanban .border-left-warning {
-    border-left: 4px solid var(--warning-color) !important;
-}
-
-.dashboard-kanban .border-left-danger {
-    border-left: 4px solid var(--danger-color) !important;
-}
-
-.dashboard-kanban .border-left-info {
-    border-left: 4px solid var(--info-color) !important;
-}
-
-.dashboard-kanban .progress {
-    border-radius: 10px;
-    background-color: #f8f9fa;
-}
-
-.dashboard-kanban .progress-bar {
-    border-radius: 10px;
-    font-weight: 600;
-}
-
-.dashboard-kanban .table th {
-    border-top: none;
-    font-weight: 600;
-    color: var(--dark-color);
-}
-
-.dashboard-kanban .badge {
-    font-size: 0.8rem;
-    padding: 0.5rem 0.75rem;
-}
-
-.dashboard-kanban .btn-sm {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.875rem;
-}
-</style>
 @endsection

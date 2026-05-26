@@ -3,124 +3,110 @@
 @section('title', 'Detalhes da Entrega')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title">
-                        <i class="fas fa-eye"></i>
-                        Detalhes da Entrega
-                    </h3>
-                    <div>
-                        <a href="{{ route('entregas.edit', $entrega) }}" class="btn btn-warning">
-                            <i class="fas fa-edit"></i> Editar
-                        </a>
-                        <a href="{{ route('entregas.index') }}" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left"></i> Voltar
-                        </a>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-truck text-alert-primary"></i>
+                Detalhes da Entrega
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('entregas.edit', $entrega) }}" variant="warning">
+                <i class="fas fa-edit"></i> Editar
+            </x-button>
+            <x-button href="{{ route('entregas.index') }}" variant="secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </x-button>
+        </x-slot:actions>
+
+        @if(session('success'))
+            <x-alert variant="success">{{ session('success') }}</x-alert>
+        @endif
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+            <div class="md:col-span-8">
+                <h5 class="mb-4 text-base font-semibold text-gray-800">Informações da Entrega</h5>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Título:</dt>
+                        <dd class="text-gray-600">{{ $entrega->titulo }}</dd>
                     </div>
-                </div>
-                <div class="card-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
-                        </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Descrição:</dt>
+                        <dd class="text-gray-600">{{ $entrega->descricao }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Tipo:</dt>
+                        <dd class="text-gray-600">{{ $entrega->tipo_text }}</dd>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Status:</dt>
+                        <dd>
+                            <x-badge variant="{{ $entrega->status_color }}">{{ $entrega->status_text }}</x-badge>
+                        </dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Data de Entrega:</dt>
+                        <dd class="text-gray-600">{{ $entrega->data_entrega->format('d/m/Y') }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Local:</dt>
+                        <dd class="text-gray-600">{{ $entrega->local }}</dd>
+                    </div>
+                    @if($entrega->impacto)
+                    <div class="flex items-center gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Impacto:</dt>
+                        <dd>
+                            <x-badge variant="{{ $entrega->impacto_color }}">{{ $entrega->impacto_text }}</x-badge>
+                        </dd>
+                    </div>
                     @endif
-
-                    <div class="row">
-                        <div class="col-md-8">
-                            <h5>Informações da Entrega</h5>
-                            <table class="table table-borderless">
-                                <tr>
-                                    <td><strong>Título:</strong></td>
-                                    <td>{{ $entrega->titulo }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Descrição:</strong></td>
-                                    <td>{{ $entrega->descricao }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Tipo:</strong></td>
-                                    <td>{{ $entrega->tipo_text }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Status:</strong></td>
-                                    <td>
-                                        <span class="badge badge-{{ $entrega->status_color }}">
-                                            {{ $entrega->status_text }}
-                                        </span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Data de Entrega:</strong></td>
-                                    <td>{{ $entrega->data_entrega->format('d/m/Y') }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Local:</strong></td>
-                                    <td>{{ $entrega->local }}</td>
-                                </tr>
-                                @if($entrega->impacto)
-                                <tr>
-                                    <td><strong>Impacto:</strong></td>
-                                    <td>
-                                        <span class="badge badge-{{ $entrega->impacto_color }}">
-                                            {{ $entrega->impacto_text }}
-                                        </span>
-                                    </td>
-                                </tr>
-                                @endif
-                                @if($entrega->observacoes)
-                                <tr>
-                                    <td><strong>Observações:</strong></td>
-                                    <td>{{ $entrega->observacoes }}</td>
-                                </tr>
-                                @endif
-                            </table>
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <h5>Informações do Sistema</h5>
-                            <table class="table table-borderless">
-                                <tr>
-                                    <td><strong>ID:</strong></td>
-                                    <td>#{{ $entrega->id }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Apoiador:</strong></td>
-                                    <td>{{ $entrega->apoiador->nome }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Responsável:</strong></td>
-                                    <td>{{ $entrega->user->name }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Criado em:</strong></td>
-                                    <td>{{ $entrega->created_at->format('d/m/Y H:i') }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Última atualização:</strong></td>
-                                    <td>{{ $entrega->updated_at->format('d/m/Y H:i') }}</td>
-                                </tr>
-                            </table>
-                        </div>
+                    @if($entrega->observacoes)
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Observações:</dt>
+                        <dd class="text-gray-600">{{ $entrega->observacoes }}</dd>
                     </div>
+                    @endif
+                </dl>
+            </div>
 
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <form action="{{ route('entregas.destroy', $entrega) }}" method="POST" style="display: inline;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger" 
-                                        onclick="return confirm('Tem certeza que deseja excluir esta entrega?')">
-                                    <i class="fas fa-trash"></i> Excluir Entrega
-                                </button>
-                            </form>
-                        </div>
+            <div class="md:col-span-4">
+                <h5 class="mb-4 text-base font-semibold text-gray-800">Informações do Sistema</h5>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">ID:</dt>
+                        <dd class="text-gray-600">#{{ $entrega->id }}</dd>
                     </div>
-                </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Apoiador:</dt>
+                        <dd class="text-gray-600">{{ $entrega->apoiador->nome }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Responsável:</dt>
+                        <dd class="text-gray-600">{{ $entrega->user->name }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Criado em:</dt>
+                        <dd class="text-gray-600">{{ $entrega->created_at->format('d/m/Y H:i') }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-40 font-semibold text-gray-700">Última atualização:</dt>
+                        <dd class="text-gray-600">{{ $entrega->updated_at->format('d/m/Y H:i') }}</dd>
+                    </div>
+                </dl>
             </div>
         </div>
-    </div>
+
+        <div class="mt-6 border-t border-gray-200 pt-4">
+            <x-confirm-form action="{{ route('entregas.destroy', $entrega) }}" method="DELETE" message="Tem certeza que deseja excluir esta entrega?">
+                @csrf
+                @method('DELETE')
+                <x-button type="submit" variant="danger">
+                    <i class="fas fa-trash"></i> Excluir Entrega
+                </x-button>
+            </x-confirm-form>
+        </div>
+    </x-card>
 </div>
-@endsection 
+@endsection

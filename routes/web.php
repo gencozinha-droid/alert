@@ -39,10 +39,11 @@ use App\Http\Controllers\FinancaController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\GrupoAcaoController;
 use App\Http\Controllers\EquipeGabineteController;
+use App\Http\Controllers\LayoutConfigController;
 
 // Rotas públicas
 Route::get('/', function () {
-    return redirect()->route('login');
+    return redirect()->route('dashboard');
 });
 
 // Rota para regenerar CSRF token
@@ -59,11 +60,6 @@ Route::get('/test', function () {
     }
 });
 
-// Rota de teste da sidebar com accordions
-Route::get('/test-sidebar', function () {
-    return view('test-sidebar');
-})->name('test-sidebar');
-
 // Autenticação
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
@@ -73,8 +69,8 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [RegisterController::class, 'register']);
 
-// Rotas autenticadas
-Route::middleware(['auth'])->group(function () {
+// Rotas da aplicação (acesso livre para navegação)
+Route::group([], function () {
     
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -180,6 +176,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('configuracoes/logs', [ConfiguracaoController::class, 'logs'])->name('configuracoes.logs');
     Route::get('configuracoes/logs/{filename}/download', [ConfiguracaoController::class, 'downloadLog'])->name('configuracoes.download-log');
 
+    // Área Administrativa / Configurações do Layout
+    Route::get('area-administrativa', [LayoutConfigController::class, 'edit'])->name('area-administrativa');
+    Route::get('layout-configs', [LayoutConfigController::class, 'index'])->name('layout-configs.index');
+    Route::get('layout-configs/edit', [LayoutConfigController::class, 'edit'])->name('layout-configs.edit');
+    Route::put('layout-configs', [LayoutConfigController::class, 'update'])->name('layout-configs.update');
+
     // Backup
     Route::get('backup', [BackupController::class, 'index'])->name('backup.index');
     Route::post('backup/create', [BackupController::class, 'create'])->name('backup.create');
@@ -278,7 +280,7 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Rotas da API para AJAX
-Route::prefix('api')->middleware(['auth'])->group(function () {
+Route::prefix('api')->group(function () {
     Route::get('dashboard/stats', [DashboardController::class, 'getStats']);
     Route::get('reclamacoes/chart-data', [ReclamacaoController::class, 'getChartData']);
 }); 

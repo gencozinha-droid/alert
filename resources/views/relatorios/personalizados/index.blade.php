@@ -3,642 +3,184 @@
 @section('title', 'Relatórios Personalizados')
 
 @section('content')
-<div class="container-fluid">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1 class="h3 mb-0">
-                <i class="fas fa-chart-line text-primary"></i>
-                Relatórios Personalizados
-            </h1>
-            <p class="text-muted">Gere relatórios customizados combinando dados de múltiplos módulos</p>
-        </div>
-        <div>
-            <button type="button" class="btn btn-outline-info" onclick="carregarEstatisticas()">
+@php
+    $selectClass = 'w-full rounded border border-gray-300 p-2 text-sm shadow-sm focus:border-alert-primary focus:outline-none focus:ring-2 focus:ring-alert-primary/20';
+@endphp
+<div class="mx-auto max-w-7xl p-4" x-data="relatoriosPersonalizados({
+    gerarUrl: @js(url('/relatorios-personalizados/gerar')),
+    estatisticasUrl: @js(url('/relatorios-personalizados/estatisticas-gerais')),
+    exportarUrl: @js(url('/relatorios-personalizados/exportar')),
+    csrfToken: @js(csrf_token()),
+})">
+    <x-card>
+        <x-slot:header>
+            <div>
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                    <i class="fas fa-chart-line text-alert-primary"></i>
+                    Relatórios Personalizados
+                </h3>
+                <p class="mt-1 text-sm text-gray-500">Gere relatórios customizados combinando dados de múltiplos módulos</p>
+            </div>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button type="button" variant="secondary" @click="carregarEstatisticas()" x-bind:disabled="loading">
                 <i class="fas fa-chart-bar"></i> Estatísticas Gerais
-            </button>
-        </div>
-    </div>
+            </x-button>
+        </x-slot:actions>
 
-    <!-- Filtros -->
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">
-                        <i class="fas fa-filter"></i> Configurar Relatório
+        <x-card title="Configurar Relatório" icon="filter" class="mb-6">
+            <form id="relatorioForm">
+                @csrf
+
+                <div class="mb-6">
+                    <p class="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-700">
+                        <i class="fas fa-database text-alert-primary"></i>
+                        Fontes de Dados *
+                    </p>
+                    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                        @foreach($fontes as $key => $label)
+                            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 p-3 hover:bg-gray-50">
+                                <input class="fonte-checkbox h-4 w-4 rounded border-gray-300 text-alert-primary focus:ring-alert-primary" type="checkbox"
+                                       name="fontes[]" value="{{ $key }}" id="fonte_{{ $key }}">
+                                <span class="text-sm text-gray-700">
+                                    <i class="fas fa-database text-gray-400"></i>
+                                    {{ $label }}
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                    <div class="md:col-span-3">
+                        <p class="mb-2 text-sm font-medium text-gray-700">Período de Criação</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="date" name="periodo_inicio" class="{{ $selectClass }}" placeholder="De">
+                            <input type="date" name="periodo_fim" class="{{ $selectClass }}" placeholder="Até">
+                        </div>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="mb-2 block text-sm font-medium text-gray-700">Bairros</label>
+                        <select name="bairros[]" class="{{ $selectClass }}" multiple data-placeholder="Selecione os bairros">
+                            @foreach($bairros as $bairro)
+                                <option value="{{ $bairro }}">{{ $bairro }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="mb-2 block text-sm font-medium text-gray-700">Status</label>
+                        <select name="status[]" class="{{ $selectClass }}" multiple data-placeholder="Selecione os status">
+                            @foreach($status as $key => $label)
+                                <option value="{{ $key }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="mb-2 block text-sm font-medium text-gray-700">Fases</label>
+                        <select name="fases[]" class="{{ $selectClass }}" multiple data-placeholder="Selecione as fases">
+                            @foreach($fases as $key => $label)
+                                <option value="{{ $key }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-12">
+                    <div class="md:col-span-4">
+                        <label class="mb-2 block text-sm font-medium text-gray-700">Apoiadores</label>
+                        <select name="apoiadores[]" class="{{ $selectClass }}" multiple data-placeholder="Selecione os apoiadores">
+                            @foreach($apoiadores as $apoiador)
+                                <option value="{{ $apoiador->id }}">{{ $apoiador->nome }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="md:col-span-4">
+                        <x-input label="Busca" name="busca" placeholder="Buscar por título, descrição, bairro..." />
+                    </div>
+                    <div class="md:col-span-4">
+                        <x-select label="Limite de Registros" name="limite" >
+                            <option value="100">100 registros</option>
+                            <option value="500">500 registros</option>
+                            <option value="1000" selected>1000 registros</option>
+                            <option value="5000">5000 registros</option>
+                            <option value="10000">10000 registros</option>
+                        </x-select>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap gap-2">
+                    <x-button type="button" variant="primary" @click="gerarRelatorio('preview')" x-bind:disabled="loading">
+                        <i class="fas fa-eye"></i> Visualizar
+                    </x-button>
+                    <x-button type="button" variant="success" @click="gerarRelatorio('excel')" x-bind:disabled="loading">
+                        <i class="fas fa-file-excel"></i> Exportar Excel
+                    </x-button>
+                    <x-button type="button" variant="danger" @click="gerarRelatorio('pdf')" x-bind:disabled="loading">
+                        <i class="fas fa-file-pdf"></i> Exportar PDF
+                    </x-button>
+                    <x-button type="button" variant="info" @click="gerarRelatorio('grafico')" x-bind:disabled="loading">
+                        <i class="fas fa-chart-pie"></i> Gráficos
+                    </x-button>
+                    <x-button type="button" variant="secondary" @click="limparFiltros()">
+                        <i class="fas fa-times"></i> Limpar
+                    </x-button>
+                </div>
+            </form>
+        </x-card>
+
+        <div id="resultados" class="mb-6 hidden">
+            <x-card>
+                <x-slot:header>
+                    <h5 class="flex items-center gap-2 font-semibold text-gray-800">
+                        <i class="fas fa-table text-alert-primary"></i>
+                        Resultados do Relatório
                     </h5>
+                </x-slot:header>
+                <x-slot:actions>
+                    <x-badge variant="primary" id="totalRegistros">0 registros</x-badge>
+                    <x-button type="button" variant="secondary" size="sm" @click="exportarResultados()">
+                        <i class="fas fa-download"></i> Exportar
+                    </x-button>
+                </x-slot:actions>
+
+                <div id="estatisticasRapidas" class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"></div>
+
+                <div class="overflow-x-auto">
+                    <table id="tabelaResultados" class="w-full min-w-full divide-y divide-gray-200 text-left text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-3 py-2 font-semibold text-gray-700">ID</th>
+                                <th class="px-3 py-2 font-semibold text-gray-700">Fonte</th>
+                                <th class="px-3 py-2 font-semibold text-gray-700">Tipo</th>
+                                <th class="px-3 py-2 font-semibold text-gray-700">Título</th>
+                                <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                                <th class="px-3 py-2 font-semibold text-gray-700">Fase</th>
+                                <th class="px-3 py-2 font-semibold text-gray-700">Bairro</th>
+                                <th class="px-3 py-2 font-semibold text-gray-700">Responsável</th>
+                                <th class="px-3 py-2 font-semibold text-gray-700">Criado em</th>
+                                <th class="px-3 py-2 font-semibold text-gray-700">Progresso</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaBody" class="divide-y divide-gray-200 bg-white"></tbody>
+                    </table>
                 </div>
-                <div class="card-body">
-                    <form id="relatorioForm">
-                        @csrf
-                        
-                        <!-- Fontes de Dados -->
-                        <div class="row mb-4">
-                            <div class="col-12">
-                                <label class="form-label fw-bold">
-                                    <i class="fas fa-database"></i> Fontes de Dados *
-                                </label>
-                                <div class="row">
-                                    @foreach($fontes as $key => $label)
-                                        <div class="col-md-3 mb-2">
-                                            <div class="form-check">
-                                                <input class="form-check-input fonte-checkbox" type="checkbox" 
-                                                       name="fontes[]" value="{{ $key }}" id="fonte_{{ $key }}">
-                                                <label class="form-check-label" for="fonte_{{ $key }}">
-                                                    <i class="fas fa-database"></i>
-                                                    {{ $label }}
-                                                </label>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Filtros Avançados -->
-                        <div class="row">
-                            <!-- Período -->
-                            <div class="col-md-3">
-                                <label class="form-label">Período de Criação</label>
-                                <div class="row">
-                                    <div class="col-6">
-                                        <input type="date" name="periodo_inicio" class="form-control" placeholder="De">
-                                    </div>
-                                    <div class="col-6">
-                                        <input type="date" name="periodo_fim" class="form-control" placeholder="Até">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Bairros -->
-                            <div class="col-md-3">
-                                <label class="form-label">Bairros</label>
-                                <select name="bairros[]" class="form-select" multiple data-placeholder="Selecione os bairros">
-                                    @foreach($bairros as $bairro)
-                                        <option value="{{ $bairro }}">{{ $bairro }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <!-- Status -->
-                            <div class="col-md-3">
-                                <label class="form-label">Status</label>
-                                <select name="status[]" class="form-select" multiple data-placeholder="Selecione os status">
-                                    @foreach($status as $key => $label)
-                                        <option value="{{ $key }}">{{ $label }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <!-- Fases -->
-                            <div class="col-md-3">
-                                <label class="form-label">Fases</label>
-                                <select name="fases[]" class="form-select" multiple data-placeholder="Selecione as fases">
-                                    @foreach($fases as $key => $label)
-                                        <option value="{{ $key }}">{{ $label }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Filtros Adicionais -->
-                        <div class="row mt-3">
-                            <!-- Apoiadores -->
-                            <div class="col-md-4">
-                                <label class="form-label">Apoiadores</label>
-                                <select name="apoiadores[]" class="form-select" multiple data-placeholder="Selecione os apoiadores">
-                                    @foreach($apoiadores as $apoiador)
-                                        <option value="{{ $apoiador->id }}">{{ $apoiador->nome }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <!-- Busca -->
-                            <div class="col-md-4">
-                                <label class="form-label">Busca</label>
-                                <input type="text" name="busca" class="form-control" 
-                                       placeholder="Buscar por título, descrição, bairro...">
-                            </div>
-
-                            <!-- Limite -->
-                            <div class="col-md-4">
-                                <label class="form-label">Limite de Registros</label>
-                                <select name="limite" class="form-select">
-                                    <option value="100">100 registros</option>
-                                    <option value="500">500 registros</option>
-                                    <option value="1000" selected>1000 registros</option>
-                                    <option value="5000">5000 registros</option>
-                                    <option value="10000">10000 registros</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Ações -->
-                        <div class="row mt-4">
-                            <div class="col-12">
-                                <div class="d-flex gap-2">
-                                    <button type="button" class="btn btn-primary" onclick="gerarRelatorio('preview')">
-                                        <i class="fas fa-eye"></i> Visualizar
-                                    </button>
-                                    <button type="button" class="btn btn-success" onclick="gerarRelatorio('excel')">
-                                        <i class="fas fa-file-excel"></i> Exportar Excel
-                                    </button>
-                                    <button type="button" class="btn btn-danger" onclick="gerarRelatorio('pdf')">
-                                        <i class="fas fa-file-pdf"></i> Exportar PDF
-                                    </button>
-                                    <button type="button" class="btn btn-info" onclick="gerarRelatorio('grafico')">
-                                        <i class="fas fa-chart-pie"></i> Gráficos
-                                    </button>
-                                    <button type="button" class="btn btn-outline-secondary" onclick="limparFiltros()">
-                                        <i class="fas fa-times"></i> Limpar
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
+            </x-card>
         </div>
-    </div>
 
-    <!-- Resultados -->
-    <div class="row mt-4" id="resultados" style="display: none;">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">
-                        <i class="fas fa-table"></i> Resultados do Relatório
-                    </h5>
-                    <div>
-                        <span class="badge bg-primary" id="totalRegistros">0 registros</span>
-                        <button type="button" class="btn btn-sm btn-outline-secondary ms-2" onclick="exportarResultados()">
-                            <i class="fas fa-download"></i> Exportar
-                        </button>
-                    </div>
+        <div id="graficos" class="hidden">
+            <x-card title="Visualizações Gráficas" icon="chart-pie">
+                <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    <canvas id="graficoStatus" height="200"></canvas>
+                    <canvas id="graficoBairros" height="200"></canvas>
+                    <canvas id="graficoFontes" height="200"></canvas>
+                    <canvas id="graficoFases" height="200"></canvas>
                 </div>
-                <div class="card-body">
-                    <!-- Estatísticas Rápidas -->
-                    <div class="row mb-3" id="estatisticasRapidas">
-                        <!-- Estatísticas serão carregadas aqui -->
-                    </div>
-
-                    <!-- Tabela de Resultados -->
-                    <div class="table-responsive">
-                        <table class="table table-striped table-hover" id="tabelaResultados">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Fonte</th>
-                                    <th>Tipo</th>
-                                    <th>Título</th>
-                                    <th>Status</th>
-                                    <th>Fase</th>
-                                    <th>Bairro</th>
-                                    <th>Responsável</th>
-                                    <th>Criado em</th>
-                                    <th>Progresso</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tabelaBody">
-                                <!-- Dados serão carregados aqui -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+            </x-card>
         </div>
-    </div>
-
-    <!-- Gráficos -->
-    <div class="row mt-4" id="graficos" style="display: none;">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">
-                        <i class="fas fa-chart-pie"></i> Visualizações Gráficas
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <canvas id="graficoStatus" width="400" height="200"></canvas>
-                        </div>
-                        <div class="col-md-6">
-                            <canvas id="graficoBairros" width="400" height="200"></canvas>
-                        </div>
-                    </div>
-                    <div class="row mt-3">
-                        <div class="col-md-6">
-                            <canvas id="graficoFontes" width="400" height="200"></canvas>
-                        </div>
-                        <div class="col-md-6">
-                            <canvas id="graficoFases" width="400" height="200"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    </x-card>
 </div>
 
-<!-- Modal de Estatísticas Gerais -->
-<div class="modal fade" id="estatisticasModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">
-                    <i class="fas fa-chart-bar"></i> Estatísticas Gerais do Sistema
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body" id="estatisticasModalBody">
-                <!-- Estatísticas serão carregadas aqui -->
-            </div>
-        </div>
-    </div>
-</div>
-
+<x-modal name="estatisticas-gerais" title="Estatísticas Gerais do Sistema" maxWidth="2xl">
+    <div id="estatisticasModalBody"></div>
+</x-modal>
 @endsection
-
-@push('scripts')
-<script>
-let dadosAtuais = [];
-let filtrosAtuais = {};
-
-// Gerar relatório
-function gerarRelatorio(tipoSaida) {
-    const form = document.getElementById('relatorioForm');
-    const formData = new FormData(form);
-    
-    // Adicionar tipo de saída
-    formData.append('tipo_saida', tipoSaida);
-    
-    // Validar fontes selecionadas
-    const fontesSelecionadas = formData.getAll('fontes[]');
-    if (fontesSelecionadas.length === 0) {
-        showFeedback('Selecione pelo menos uma fonte de dados', 'warning');
-        return;
-    }
-
-    // Mostrar loading
-    showLoading();
-    
-    fetch('/relatorios-personalizados/gerar', {
-        method: 'POST',
-        headers: {
-            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(Object.fromEntries(formData))
-    })
-    .then(response => {
-        if (tipoSaida === 'excel' || tipoSaida === 'pdf') {
-            return response.blob();
-        }
-        return response.json();
-    })
-    .then(data => {
-        hideLoading();
-        
-        if (tipoSaida === 'excel' || tipoSaida === 'pdf') {
-            // Download do arquivo
-            const url = window.URL.createObjectURL(data);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `relatorio_${tipoSaida}_${new Date().toISOString().slice(0,10)}.${tipoSaida === 'excel' ? 'xlsx' : 'pdf'}`;
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            document.body.removeChild(a);
-            
-            showFeedback(`Relatório ${tipoSaida.toUpperCase()} gerado com sucesso!`, 'success');
-        } else if (tipoSaida === 'preview') {
-            // Exibir resultados
-            dadosAtuais = data.dados;
-            filtrosAtuais = data.filtros;
-            exibirResultados(data);
-        } else if (tipoSaida === 'grafico') {
-            // Exibir gráficos
-            dadosAtuais = data.dados;
-            filtrosAtuais = data.filtros;
-            exibirGraficos(data);
-        }
-    })
-    .catch(error => {
-        hideLoading();
-        console.error('Erro:', error);
-        showFeedback('Erro ao gerar relatório', 'danger');
-    });
-}
-
-// Exibir resultados
-function exibirResultados(data) {
-    document.getElementById('resultados').style.display = 'block';
-    document.getElementById('graficos').style.display = 'none';
-    
-    // Atualizar total
-    document.getElementById('totalRegistros').textContent = `${data.dados.length} registros`;
-    
-    // Exibir estatísticas rápidas
-    exibirEstatisticasRapidas(data.estatisticas);
-    
-    // Preencher tabela
-    const tbody = document.getElementById('tabelaBody');
-    tbody.innerHTML = '';
-    
-    data.dados.forEach(item => {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-            <td>${item.id}</td>
-            <td><span class="badge bg-info">${item.fonte}</span></td>
-            <td>${item.subtipo_label || item.tipo}</td>
-            <td>${item.titulo}</td>
-            <td><span class="badge badge-status-${item.status}">${item.status_label}</span></td>
-            <td>${item.fase_label}</td>
-            <td>${item.bairro || '-'}</td>
-            <td>${item.responsavel || '-'}</td>
-            <td>${item.created_at}</td>
-            <td>
-                <div class="progress" style="height: 20px;">
-                    <div class="progress-bar" style="width: ${item.progresso}%">${item.progresso}%</div>
-                </div>
-            </td>
-        `;
-        tbody.appendChild(row);
-    });
-}
-
-// Exibir gráficos
-function exibirGraficos(data) {
-    document.getElementById('resultados').style.display = 'none';
-    document.getElementById('graficos').style.display = 'block';
-    
-    // Gerar gráficos
-    gerarGraficoStatus(data.estatisticas.por_status);
-    gerarGraficoBairros(data.estatisticas.por_bairro);
-    gerarGraficoFontes(data.estatisticas.por_fonte);
-    gerarGraficoFases(data.estatisticas.por_fase);
-}
-
-// Gerar gráfico de status
-function gerarGraficoStatus(dados) {
-    const ctx = document.getElementById('graficoStatus').getContext('2d');
-    new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: Object.keys(dados),
-            datasets: [{
-                data: Object.values(dados),
-                backgroundColor: [
-                    '#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6'
-                ]
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                title: {
-                    display: true,
-                    text: 'Distribuição por Status'
-                }
-            }
-        }
-    });
-}
-
-// Gerar gráfico de bairros
-function gerarGraficoBairros(dados) {
-    const ctx = document.getElementById('graficoBairros').getContext('2d');
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: Object.keys(dados),
-            datasets: [{
-                label: 'Quantidade',
-                data: Object.values(dados),
-                backgroundColor: 'rgba(52, 152, 219, 0.8)'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                title: {
-                    display: true,
-                    text: 'Top 10 Bairros'
-                }
-            }
-        }
-    });
-}
-
-// Gerar gráfico de fontes
-function gerarGraficoFontes(dados) {
-    const ctx = document.getElementById('graficoFontes').getContext('2d');
-    new Chart(ctx, {
-        type: 'pie',
-        data: {
-            labels: Object.keys(dados),
-            datasets: [{
-                data: Object.values(dados),
-                backgroundColor: [
-                    '#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6',
-                    '#1abc9c', '#34495e', '#e67e22'
-                ]
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                title: {
-                    display: true,
-                    text: 'Distribuição por Fonte'
-                }
-            }
-        }
-    });
-}
-
-// Gerar gráfico de fases
-function gerarGraficoFases(dados) {
-    const ctx = document.getElementById('graficoFases').getContext('2d');
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: Object.keys(dados),
-            datasets: [{
-                label: 'Quantidade',
-                data: Object.values(dados),
-                backgroundColor: 'rgba(46, 204, 113, 0.8)'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                title: {
-                    display: true,
-                    text: 'Distribuição por Fase'
-                }
-            }
-        }
-    });
-}
-
-// Exibir estatísticas rápidas
-function exibirEstatisticasRapidas(estatisticas) {
-    const container = document.getElementById('estatisticasRapidas');
-    container.innerHTML = `
-        <div class="col-md-2">
-            <div class="card bg-primary text-white">
-                <div class="card-body text-center">
-                    <h4>${estatisticas.total}</h4>
-                    <small>Total</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="card bg-warning text-white">
-                <div class="card-body text-center">
-                    <h4>${estatisticas.urgentes}</h4>
-                    <small>Urgentes</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="card bg-info text-white">
-                <div class="card-body text-center">
-                    <h4>${estatisticas.duracao_media}</h4>
-                    <small>Dias Média</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                    <h4>${Object.keys(estatisticas.por_fonte).length}</h4>
-                    <small>Fontes</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="card bg-secondary text-white">
-                <div class="card-body text-center">
-                    <h4>${Object.keys(estatisticas.por_status).length}</h4>
-                    <small>Status</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="card bg-dark text-white">
-                <div class="card-body text-center">
-                    <h4>${Object.keys(estatisticas.por_bairro).length}</h4>
-                    <small>Bairros</small>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-// Carregar estatísticas gerais
-function carregarEstatisticas() {
-    fetch('/relatorios-personalizados/estatisticas-gerais')
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                exibirModalEstatisticas(data.estatisticas);
-            }
-        })
-        .catch(error => {
-            console.error('Erro:', error);
-            showFeedback('Erro ao carregar estatísticas', 'danger');
-        });
-}
-
-// Exibir modal de estatísticas
-function exibirModalEstatisticas(estatisticas) {
-    const modalBody = document.getElementById('estatisticasModalBody');
-    modalBody.innerHTML = `
-        <div class="row">
-            <div class="col-md-6">
-                <h6>Processos</h6>
-                <ul class="list-unstyled">
-                    <li>Total: ${estatisticas.total_processos}</li>
-                    <li>Pendentes: ${estatisticas.processos_pendentes}</li>
-                    <li>Em Andamento: ${estatisticas.processos_em_andamento}</li>
-                    <li>Concluídos: ${estatisticas.processos_concluidos}</li>
-                </ul>
-            </div>
-            <div class="col-md-6">
-                <h6>Outros Módulos</h6>
-                <ul class="list-unstyled">
-                    <li>Apoiadores: ${estatisticas.total_apoiadores}</li>
-                    <li>Projetos: ${estatisticas.total_projetos}</li>
-                    <li>Reclamações: ${estatisticas.total_reclamacoes}</li>
-                    <li>Impedimentos: ${estatisticas.total_impedimentos}</li>
-                    <li>Obras: ${estatisticas.total_obras}</li>
-                </ul>
-            </div>
-        </div>
-    `;
-    
-    new bootstrap.Modal(document.getElementById('estatisticasModal')).show();
-}
-
-// Limpar filtros
-function limparFiltros() {
-    document.getElementById('relatorioForm').reset();
-    document.getElementById('resultados').style.display = 'none';
-    document.getElementById('graficos').style.display = 'none';
-}
-
-// Exportar resultados atuais
-function exportarResultados() {
-    if (dadosAtuais.length === 0) {
-        showFeedback('Nenhum resultado para exportar', 'warning');
-        return;
-    }
-    
-    const tipo = confirm('Escolha o formato de exportação:\n\nOK = Excel\nCancelar = PDF') ? 'excel' : 'pdf';
-    
-    fetch('/relatorios-personalizados/exportar', {
-        method: 'POST',
-        headers: {
-            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            dados: dadosAtuais,
-            filtros: filtrosAtuais,
-            tipo: tipo
-        })
-    })
-    .then(response => response.blob())
-    .then(blob => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `relatorio_${tipo}_${new Date().toISOString().slice(0,10)}.${tipo === 'excel' ? 'xlsx' : 'pdf'}`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-        
-        showFeedback(`Relatório ${tipo.toUpperCase()} exportado com sucesso!`, 'success');
-    })
-    .catch(error => {
-        console.error('Erro:', error);
-        showFeedback('Erro ao exportar relatório', 'danger');
-    });
-}
-
-// Inicialização
-document.addEventListener('DOMContentLoaded', function() {
-    // Configurar select múltiplo
-    $('select[multiple]').select2({
-        placeholder: function() {
-            return $(this).data('placeholder');
-        }
-    });
-});
-</script>
-@endpush 

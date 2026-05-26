@@ -4,177 +4,88 @@
 @section('page-title', 'Novo Engajamento')
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">
-                    <i class="fas fa-handshake me-2"></i>
-                    Registrar Novo Engajamento
-                </h5>
-            </div>
-            <div class="card-body">
-                <form action="{{ route('engajamentos.store') }}" method="POST">
-                    @csrf
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="apoiador_id" class="form-label">Apoiador *</label>
-                                <select class="form-select @error('apoiador_id') is-invalid @enderror" 
-                                        id="apoiador_id" name="apoiador_id" required>
-                                    <option value="">Selecione um apoiador...</option>
-                                    @foreach($apoiadores as $apoiador)
-                                        <option value="{{ $apoiador->id }}" {{ old('apoiador_id') == $apoiador->id ? 'selected' : '' }}>
-                                            {{ $apoiador->nome }} - {{ $apoiador->cidade ?: 'Cidade não informada' }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('apoiador_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="tipo_interacao" class="form-label">Tipo de Interação *</label>
-                                <select class="form-select @error('tipo_interacao') is-invalid @enderror" 
-                                        id="tipo_interacao" name="tipo_interacao" required>
-                                    <option value="">Selecione o tipo...</option>
-                                    <option value="voluntario" {{ old('tipo_interacao') == 'voluntario' ? 'selected' : '' }}>Voluntário</option>
-                                    <option value="apoio" {{ old('tipo_interacao') == 'apoio' ? 'selected' : '' }}>Apoio</option>
-                                    <option value="participacao" {{ old('tipo_interacao') == 'participacao' ? 'selected' : '' }}>Participação</option>
-                                    <option value="doacao" {{ old('tipo_interacao') == 'doacao' ? 'selected' : '' }}>Doação</option>
-                                    <option value="evento" {{ old('tipo_interacao') == 'evento' ? 'selected' : '' }}>Evento</option>
-                                </select>
-                                @error('tipo_interacao')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card title="Registrar Novo Engajamento" icon="handshake">
+        <form action="{{ route('engajamentos.store') }}" method="POST">
+            @csrf
 
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="data_interacao" class="form-label">Data da Interação *</label>
-                                <input type="date" class="form-control @error('data_interacao') is-invalid @enderror" 
-                                       id="data_interacao" name="data_interacao" 
-                                       value="{{ old('data_interacao', now()->format('Y-m-d')) }}" required>
-                                @error('data_interacao')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="tempo_resposta_minutos" class="form-label">Tempo de Resposta (minutos)</label>
-                                <input type="number" class="form-control @error('tempo_resposta_minutos') is-invalid @enderror" 
-                                       id="tempo_resposta_minutos" name="tempo_resposta_minutos" value="{{ old('tempo_resposta_minutos') }}" min="0">
-                                @error('tempo_resposta_minutos')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="conteudo" class="form-label">Conteúdo</label>
-                        <textarea class="form-control @error('conteudo') is-invalid @enderror" 
-                                  id="conteudo" name="conteudo" rows="4" 
-                                  placeholder="Conteúdo da interação, comentário, mensagem...">{{ old('conteudo') }}</textarea>
-                        @error('conteudo')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="devolutiva" class="form-label">Devolutiva</label>
-                        <textarea class="form-control @error('devolutiva') is-invalid @enderror" 
-                                  id="devolutiva" name="devolutiva" rows="3" 
-                                  placeholder="Resposta, feedback ou devolutiva da interação...">{{ old('devolutiva') }}</textarea>
-                        @error('devolutiva')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="d-flex justify-content-between">
-                        <a href="{{ route('engajamentos.index') }}" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left me-2"></i>Voltar
-                        </a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save me-2"></i>Salvar Engajamento
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Dicas de Engajamento -->
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h6 class="mb-0">
-                    <i class="fas fa-lightbulb me-2"></i>
-                    Dicas para Registrar Engajamentos
-                </h6>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-6">
-                        <h6 class="text-primary">✅ O que incluir:</h6>
-                        <ul class="list-unstyled">
-                            <li><i class="fas fa-check text-success me-2"></i>Descrição detalhada das atividades</li>
-                            <li><i class="fas fa-check text-success me-2"></i>Impacto gerado na comunidade</li>
-                            <li><i class="fas fa-check text-success me-2"></i>Número de pessoas beneficiadas</li>
-                            <li><i class="fas fa-check text-success me-2"></i>Feedback dos participantes</li>
-                            <li><i class="fas fa-check text-success me-2"></i>Fotos ou evidências (se aplicável)</li>
-                        </ul>
-                    </div>
-                    <div class="col-md-6">
-                        <h6 class="text-info">📊 Pontuação Sugerida:</h6>
-                        <ul class="list-unstyled">
-                            <li><i class="fas fa-star text-warning me-2"></i><strong>0-25:</strong> Participação básica</li>
-                            <li><i class="fas fa-star text-warning me-2"></i><strong>26-50:</strong> Envolvimento moderado</li>
-                            <li><i class="fas fa-star text-warning me-2"></i><strong>51-75:</strong> Participação ativa</li>
-                            <li><i class="fas fa-star text-warning me-2"></i><strong>76-100:</strong> Liderança/impacto alto</li>
-                        </ul>
-                    </div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="md:col-span-6">
+                    <x-select label="Apoiador" name="apoiador_id"  required>
+                        <option value="">Selecione um apoiador...</option>
+                        @foreach($apoiadores as $apoiador)
+                            <option value="{{ $apoiador->id }}" {{ old('apoiador_id') == $apoiador->id ? 'selected' : '' }}>
+                                {{ $apoiador->nome }} - {{ $apoiador->cidade ?: 'Cidade não informada' }}
+                            </option>
+                        @endforeach
+                    </x-select>
+                </div>
+                <div class="md:col-span-6">
+                    <x-select label="Tipo de Interação" name="tipo_interacao"  required>
+                        <option value="">Selecione o tipo...</option>
+                        <option value="voluntario" {{ old('tipo_interacao') == 'voluntario' ? 'selected' : '' }}>Voluntário</option>
+                        <option value="apoio" {{ old('tipo_interacao') == 'apoio' ? 'selected' : '' }}>Apoio</option>
+                        <option value="participacao" {{ old('tipo_interacao') == 'participacao' ? 'selected' : '' }}>Participação</option>
+                        <option value="doacao" {{ old('tipo_interacao') == 'doacao' ? 'selected' : '' }}>Doação</option>
+                        <option value="evento" {{ old('tipo_interacao') == 'evento' ? 'selected' : '' }}>Evento</option>
+                    </x-select>
                 </div>
             </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="md:col-span-6">
+                    <x-input label="Data da Interação" name="data_interacao" type="date" :value="old('data_interacao', now()->format('Y-m-d'))" required />
+                </div>
+                <div class="md:col-span-6">
+                    <x-input label="Tempo de Resposta (minutos)" name="tempo_resposta_minutos" type="number" :value="old('tempo_resposta_minutos')" min="0" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="col-span-12">
+                    <x-textarea label="Conteúdo" name="conteudo"  rows="4" :value="old('conteudo')" placeholder="Conteúdo da interação, comentário, mensagem..."/>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="col-span-12">
+                    <x-textarea label="Devolutiva" name="devolutiva"  rows="3" :value="old('devolutiva')" placeholder="Resposta, feedback ou devolutiva da interação..."/>
+                </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                <x-button type="submit" variant="primary">
+                    <i class="fas fa-save"></i> Salvar Engajamento
+                </x-button>
+                <x-button href="{{ route('engajamentos.index') }}" variant="secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar
+                </x-button>
+            </div>
+        </form>
+    </x-card>
+
+    <x-card title="Dicas para Registrar Engajamentos" icon="lightbulb" class="mt-6">
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div>
+                <h6 class="mb-3 font-semibold text-alert-primary">O que incluir:</h6>
+                <ul class="space-y-2 text-sm text-gray-600">
+                    <li class="flex items-start gap-2"><i class="fas fa-check mt-0.5 text-green-600"></i>Descrição detalhada das atividades</li>
+                    <li class="flex items-start gap-2"><i class="fas fa-check mt-0.5 text-green-600"></i>Impacto gerado na comunidade</li>
+                    <li class="flex items-start gap-2"><i class="fas fa-check mt-0.5 text-green-600"></i>Número de pessoas beneficiadas</li>
+                    <li class="flex items-start gap-2"><i class="fas fa-check mt-0.5 text-green-600"></i>Feedback dos participantes</li>
+                    <li class="flex items-start gap-2"><i class="fas fa-check mt-0.5 text-green-600"></i>Fotos ou evidências (se aplicável)</li>
+                </ul>
+            </div>
+            <div>
+                <h6 class="mb-3 font-semibold text-cyan-600">Pontuação Sugerida:</h6>
+                <ul class="space-y-2 text-sm text-gray-600">
+                    <li class="flex items-start gap-2"><i class="fas fa-star mt-0.5 text-amber-500"></i><strong>0-25:</strong> Participação básica</li>
+                    <li class="flex items-start gap-2"><i class="fas fa-star mt-0.5 text-amber-500"></i><strong>26-50:</strong> Envolvimento moderado</li>
+                    <li class="flex items-start gap-2"><i class="fas fa-star mt-0.5 text-amber-500"></i><strong>51-75:</strong> Participação ativa</li>
+                    <li class="flex items-start gap-2"><i class="fas fa-star mt-0.5 text-amber-500"></i><strong>76-100:</strong> Liderança/impacto alto</li>
+                </ul>
+            </div>
         </div>
-    </div>
+    </x-card>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Auto-preenchimento da data atual
-    const dataInput = document.getElementById('data_engajamento');
-    if (!dataInput.value) {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, '0');
-        const day = String(now.getDate()).padStart(2, '0');
-        const hours = String(now.getHours()).padStart(2, '0');
-        const minutes = String(now.getMinutes()).padStart(2, '0');
-        
-        dataInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
-    }
-
-    // Validação de pontuação
-    const pontuacaoInput = document.getElementById('pontuacao');
-    pontuacaoInput.addEventListener('input', function() {
-        let value = parseInt(this.value);
-        if (value < 0) this.value = 0;
-        if (value > 100) this.value = 100;
-    });
-});
-</script>
-@endpush 

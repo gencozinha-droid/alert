@@ -3,351 +3,137 @@
 @section('title', 'Finanças - ALERT')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title">
-                        <i class="fas fa-calculator"></i>
-                        Prestação de Contas
-                    </h3>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-calculator text-alert-primary"></i>
+                Prestação de Contas
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('financas.create') }}" variant="primary" size="sm">
+                <i class="fas fa-plus"></i> Nova Transação
+            </x-button>
+        </x-slot:actions>
+
+        @if(session('success'))
+            <x-alert variant="success" class="mb-4">{{ session('success') }}</x-alert>
+        @endif
+
+        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach([
+                ['label' => 'Receitas', 'value' => 'R$ ' . number_format($dados['receitas'], 2, ',', '.'), 'bg' => 'bg-green-50', 'icon' => 'bg-green-600', 'fa' => 'arrow-up'],
+                ['label' => 'Despesas', 'value' => 'R$ ' . number_format($dados['despesas'], 2, ',', '.'), 'bg' => 'bg-red-50', 'icon' => 'bg-red-600', 'fa' => 'arrow-down'],
+                ['label' => 'Saldo', 'value' => 'R$ ' . number_format($dados['saldo'], 2, ',', '.'), 'bg' => 'bg-cyan-50', 'icon' => 'bg-cyan-600', 'fa' => 'balance-scale'],
+                ['label' => 'Período', 'value' => $dados['periodo'], 'bg' => 'bg-amber-50', 'icon' => 'bg-amber-500', 'fa' => 'calendar'],
+            ] as $stat)
+                <div class="flex items-center gap-3 rounded-lg {{ $stat['bg'] }} p-4">
+                    <div class="flex h-12 w-12 items-center justify-center rounded-lg {{ $stat['icon'] }} text-white">
+                        <i class="fas fa-{{ $stat['fa'] }}"></i>
+                    </div>
                     <div>
-                        <a href="{{ route('financas.create') }}" class="btn btn-success">
-                            <i class="fas fa-plus"></i> Nova Transação
-                        </a>
+                        <p class="text-xs text-gray-600">{{ $stat['label'] }}</p>
+                        <p class="text-xl font-bold text-gray-900">{{ $stat['value'] }}</p>
                     </div>
                 </div>
-                <div class="card-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
-                    <!-- Resumo Financeiro -->
-                    <div class="row mb-4">
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-success">
-                                    <i class="fas fa-arrow-up"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Receitas</span>
-                                    <span class="info-box-number">R$ {{ number_format($dados['receitas'], 2, ',', '.') }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-danger">
-                                    <i class="fas fa-arrow-down"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Despesas</span>
-                                    <span class="info-box-number">R$ {{ number_format($dados['despesas'], 2, ',', '.') }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-info">
-                                    <i class="fas fa-balance-scale"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Saldo</span>
-                                    <span class="info-box-number">R$ {{ number_format($dados['saldo'], 2, ',', '.') }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-warning">
-                                    <i class="fas fa-calendar"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Período</span>
-                                    <span class="info-box-number">{{ $dados['periodo'] }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Formulário de Nova Transação -->
-                    <div class="row mb-4">
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="mb-0">
-                                        <i class="fas fa-plus"></i> Nova Transação
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <form action="{{ route('financas.store') }}" method="POST">
-                                        @csrf
-                                        <div class="row">
-                                            <div class="col-md-3">
-                                                <div class="form-group">
-                                                    <label for="tipo">Tipo *</label>
-                                                    <select name="tipo" id="tipo" class="form-control @error('tipo') is-invalid @enderror" required>
-                                                        <option value="">Selecione o tipo</option>
-                                                        <option value="receita">Receita</option>
-                                                        <option value="despesa">Despesa</option>
-                                                    </select>
-                                                    @error('tipo')
-                                                        <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <div class="form-group">
-                                                    <label for="categoria">Categoria *</label>
-                                                    <select name="categoria" id="categoria" class="form-control @error('categoria') is-invalid @enderror" required>
-                                                        <option value="">Selecione a categoria</option>
-                                                        <option value="campanha">Campanha</option>
-                                                        <option value="eventos">Eventos</option>
-                                                        <option value="material">Material</option>
-                                                        <option value="transporte">Transporte</option>
-                                                        <option value="alimentacao">Alimentação</option>
-                                                        <option value="outros">Outros</option>
-                                                    </select>
-                                                    @error('categoria')
-                                                        <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <div class="form-group">
-                                                    <label for="valor">Valor *</label>
-                                                    <input type="number" step="0.01" name="valor" id="valor" class="form-control @error('valor') is-invalid @enderror" 
-                                                           value="{{ old('valor') }}" required>
-                                                    @error('valor')
-                                                        <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <div class="form-group">
-                                                    <label for="data">Data *</label>
-                                                    <input type="date" name="data" id="data" class="form-control @error('data') is-invalid @enderror" 
-                                                           value="{{ old('data', date('Y-m-d')) }}" required>
-                                                    @error('data')
-                                                        <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row mt-3">
-                                            <div class="col-md-8">
-                                                <div class="form-group">
-                                                    <label for="descricao">Descrição *</label>
-                                                    <input type="text" name="descricao" id="descricao" class="form-control @error('descricao') is-invalid @enderror" 
-                                                           value="{{ old('descricao') }}" required>
-                                                    @error('descricao')
-                                                        <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                </div>
-                                            </div>
-                                            <div class="col-md-4">
-                                                <div class="form-group">
-                                                    <label for="forma_pagamento">Forma de Pagamento</label>
-                                                    <select name="forma_pagamento" id="forma_pagamento" class="form-control">
-                                                        <option value="dinheiro">Dinheiro</option>
-                                                        <option value="pix">PIX</option>
-                                                        <option value="cartao">Cartão</option>
-                                                        <option value="transferencia">Transferência</option>
-                                                        <option value="cheque">Cheque</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row mt-3">
-                                            <div class="col-12">
-                                                <button type="submit" class="btn btn-primary">
-                                                    <i class="fas fa-save"></i> Salvar Transação
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Histórico de Transações -->
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="mb-0">
-                                        <i class="fas fa-history"></i> Histórico de Transações
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <div class="table-responsive">
-                                        <table class="table table-striped">
-                                            <thead>
-                                                <tr>
-                                                    <th>Data</th>
-                                                    <th>Tipo</th>
-                                                    <th>Categoria</th>
-                                                    <th>Descrição</th>
-                                                    <th>Valor</th>
-                                                    <th>Forma Pagamento</th>
-                                                    <th>Ações</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td colspan="7" class="text-center">
-                                                        <div class="alert alert-info">
-                                                            <i class="fas fa-info-circle"></i>
-                                                            Nenhuma transação registrada ainda.
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Gráficos -->
-                    <div class="row mt-4">
-                        <div class="col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="mb-0">
-                                        <i class="fas fa-chart-pie"></i> Receitas vs Despesas
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <canvas id="graficoReceitasDespesas" width="400" height="200"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="mb-0">
-                                        <i class="fas fa-chart-bar"></i> Por Categoria
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <canvas id="graficoCategorias" width="400" height="200"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @endforeach
         </div>
-    </div>
+
+        <x-card title="Nova Transação" icon="plus" class="mb-6">
+            <form action="{{ route('financas.store') }}" method="POST">
+                @csrf
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                    <div class="md:col-span-3">
+                        <x-select label="Tipo" name="tipo"  required>
+                            <option value="">Selecione o tipo</option>
+                            <option value="receita" {{ old('tipo') == 'receita' ? 'selected' : '' }}>Receita</option>
+                            <option value="despesa" {{ old('tipo') == 'despesa' ? 'selected' : '' }}>Despesa</option>
+                        </x-select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <x-select label="Categoria" name="categoria"  required>
+                            <option value="">Selecione a categoria</option>
+                            <option value="campanha" {{ old('categoria') == 'campanha' ? 'selected' : '' }}>Campanha</option>
+                            <option value="eventos" {{ old('categoria') == 'eventos' ? 'selected' : '' }}>Eventos</option>
+                            <option value="material" {{ old('categoria') == 'material' ? 'selected' : '' }}>Material</option>
+                            <option value="transporte" {{ old('categoria') == 'transporte' ? 'selected' : '' }}>Transporte</option>
+                            <option value="alimentacao" {{ old('categoria') == 'alimentacao' ? 'selected' : '' }}>Alimentação</option>
+                            <option value="outros" {{ old('categoria') == 'outros' ? 'selected' : '' }}>Outros</option>
+                        </x-select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <x-input label="Valor" name="valor" type="number" step="0.01" :value="old('valor')" required />
+                    </div>
+                    <div class="md:col-span-3">
+                        <x-input label="Data" name="data" type="date" :value="old('data', date('Y-m-d'))" required />
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                    <div class="md:col-span-8">
+                        <x-input label="Descrição" name="descricao" :value="old('descricao')" required />
+                    </div>
+                    <div class="md:col-span-4">
+                        <x-select label="Forma de Pagamento" name="forma_pagamento" >
+                            <option value="dinheiro" {{ old('forma_pagamento') == 'dinheiro' ? 'selected' : '' }}>Dinheiro</option>
+                            <option value="pix" {{ old('forma_pagamento') == 'pix' ? 'selected' : '' }}>PIX</option>
+                            <option value="cartao" {{ old('forma_pagamento') == 'cartao' ? 'selected' : '' }}>Cartão</option>
+                            <option value="transferencia" {{ old('forma_pagamento') == 'transferencia' ? 'selected' : '' }}>Transferência</option>
+                            <option value="cheque" {{ old('forma_pagamento') == 'cheque' ? 'selected' : '' }}>Cheque</option>
+                        </x-select>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <x-button type="submit" variant="primary">
+                        <i class="fas fa-save"></i> Salvar Transação
+                    </x-button>
+                </div>
+            </form>
+        </x-card>
+
+        <x-card title="Histórico de Transações" icon="history" class="mb-6">
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Data</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Tipo</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Categoria</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Descrição</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Valor</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Forma Pagamento</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                    </tr>
+                </x-slot:head>
+                <tr>
+                    <td colspan="7" class="px-3 py-8 text-center">
+                        <x-alert variant="info">
+                            <i class="fas fa-info-circle"></i>
+                            Nenhuma transação registrada ainda.
+                        </x-alert>
+                    </td>
+                </tr>
+            </x-table>
+        </x-card>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <x-card title="Receitas vs Despesas" icon="chart-pie">
+                <canvas id="graficoReceitasDespesas" height="200"
+                    x-data="chartWidget('graficoReceitasDespesas', 'doughnut',
+                        @js(['labels' => ['Receitas', 'Despesas'], 'datasets' => [['data' => [$dados['receitas'], $dados['despesas']], 'backgroundColor' => ['#16a34a', '#dc2626']]]]),
+                        { responsive: true, plugins: { legend: { position: 'bottom' } } }
+                    )"
+                ></canvas>
+            </x-card>
+            <x-card title="Por Categoria" icon="chart-bar">
+                <canvas id="graficoCategorias" height="200"
+                    x-data="chartWidget('graficoCategorias', 'bar',
+                        @js(['labels' => ['Campanha', 'Eventos', 'Material', 'Transporte', 'Alimentação', 'Outros'], 'datasets' => [['label' => 'Valor (R$)', 'data' => [0, 0, 0, 0, 0, 0], 'backgroundColor' => 'rgba(54,162,235,0.8)']]]),
+                        { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                    )"
+                ></canvas>
+            </x-card>
+        </div>
+    </x-card>
 </div>
-
-<style>
-.info-box {
-    display: flex;
-    min-height: 80px;
-    background: #fff;
-    width: 100%;
-    box-shadow: 0 0 1px rgba(0,0,0,.125), 0 1px 3px rgba(0,0,0,.2);
-    border-radius: 0.25rem;
-    margin-bottom: 1rem;
-}
-
-.info-box-icon {
-    border-radius: 0.25rem 0 0 0.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.875rem;
-    font-weight: 700;
-    text-align: center;
-    width: 70px;
-    text-shadow: 0 1px 1px rgba(0,0,0,.2);
-}
-
-.info-box-content {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    height: 80px;
-    flex: 1;
-    padding: 0 10px;
-}
-
-.info-box-text {
-    display: block;
-    font-size: 1rem;
-    font-weight: 400;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.info-box-number {
-    display: block;
-    font-weight: 700;
-    font-size: 1.25rem;
-}
-</style>
-
 @endsection
 
-@push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Gráfico de Receitas vs Despesas
-    const ctx1 = document.getElementById('graficoReceitasDespesas').getContext('2d');
-    new Chart(ctx1, {
-        type: 'doughnut',
-        data: {
-            labels: ['Receitas', 'Despesas'],
-            datasets: [{
-                data: [{{ $dados['receitas'] }}, {{ $dados['despesas'] }}],
-                backgroundColor: ['#28a745', '#dc3545']
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        }
-    });
-
-    // Gráfico por Categoria
-    const ctx2 = document.getElementById('graficoCategorias').getContext('2d');
-    new Chart(ctx2, {
-        type: 'bar',
-        data: {
-            labels: ['Campanha', 'Eventos', 'Material', 'Transporte', 'Alimentação', 'Outros'],
-            datasets: [{
-                label: 'Valor (R$)',
-                data: [0, 0, 0, 0, 0, 0],
-                backgroundColor: 'rgba(54, 162, 235, 0.8)'
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-});
-</script>
-@endpush 

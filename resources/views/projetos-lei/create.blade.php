@@ -4,48 +4,17 @@
 @section('page-title', 'Novo Projeto de Lei')
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">
-                    <i class="fas fa-plus me-2"></i>
-                    Novo Projeto de Lei
-                </h5>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card title="Novo Projeto de Lei" icon="plus">
+        <form method="POST" action="{{ route('projetos-lei.store') }}">
+            @csrf
+            <x-input label="Título do Projeto" name="titulo" :value="old('titulo')" required />
+            <x-textarea label="Descrição" name="descricao"  rows="4" :value="old('descricao')"/>
+            <div class="mt-4 flex flex-wrap justify-between gap-2">
+                <x-button href="{{ route('projetos-lei.index') }}" variant="secondary"><i class="fas fa-arrow-left"></i> Voltar</x-button>
+                <x-button type="submit" variant="primary"><i class="fas fa-save"></i> Salvar Projeto</x-button>
             </div>
-            <div class="card-body">
-                <form method="POST" action="{{ route('projetos-lei.store') }}">
-                    @csrf
-                    
-                    <div class="mb-3">
-                        <label for="titulo" class="form-label">Título do Projeto *</label>
-                        <input type="text" class="form-control @error('titulo') is-invalid @enderror" 
-                               id="titulo" name="titulo" value="{{ old('titulo') }}" required>
-                        @error('titulo')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="descricao" class="form-label">Descrição</label>
-                        <textarea class="form-control @error('descricao') is-invalid @enderror" 
-                                  id="descricao" name="descricao" rows="4">{{ old('descricao') }}</textarea>
-                        @error('descricao')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    
-                    <div class="d-flex justify-content-between">
-                        <a href="{{ route('projetos-lei.index') }}" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left"></i> Voltar
-                        </a>
-                        <button type="submit" class="btn btn-success">
-                            <i class="fas fa-save"></i> Salvar Projeto
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+        </form>
+    </x-card>
 </div>
-@endsection 
+@endsection

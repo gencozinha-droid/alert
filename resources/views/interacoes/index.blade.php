@@ -1,220 +1,140 @@
 @extends('layouts.app')
 
+@section('title', 'Interações - CRM Político - ALERT')
+@section('page-title', 'Interações')
+
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="h3 mb-0">
-                    <i class="fas fa-users-cog text-primary me-2"></i>
-                    Interações - CRM Político
-                </h1>
-                <div>
-                    <a href="{{ route('interacoes.timeline') }}" class="btn btn-outline-primary me-2">
-                        <i class="fas fa-clock me-1"></i>Linha do Tempo
-                    </a>
-                    <a href="{{ route('interacoes.relatorio') }}" class="btn btn-outline-info">
-                        <i class="fas fa-chart-bar me-1"></i>Relatório
-                    </a>
-                </div>
-            </div>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-users-cog text-alert-primary"></i>
+                Interações - CRM Político
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('interacoes.timeline') }}" variant="outline-primary" size="sm">
+                <i class="fas fa-clock"></i> Linha do Tempo
+            </x-button>
+            <x-button href="{{ route('interacoes.relatorio') }}" variant="info" size="sm">
+                <i class="fas fa-chart-bar"></i> Relatório
+            </x-button>
+        </x-slot:actions>
 
-            <!-- Estatísticas Gerais -->
-            <div class="row mb-4">
-                <div class="col-md-2">
-                    <div class="card bg-primary text-white">
-                        <div class="card-body text-center">
-                            <i class="fas fa-users fa-2x mb-2"></i>
-                            <h4 class="mb-0">{{ number_format($estatisticas['total_apoiadores']) }}</h4>
-                            <small>Apoiadores</small>
-                        </div>
+        <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-6">
+            @foreach([
+                ['label' => 'Apoiadores', 'value' => $estatisticas['total_apoiadores'], 'bg' => 'bg-blue-50', 'icon' => 'bg-blue-600', 'fa' => 'users'],
+                ['label' => 'Interações', 'value' => $estatisticas['total_interacoes'], 'bg' => 'bg-green-50', 'icon' => 'bg-green-600', 'fa' => 'comments'],
+                ['label' => 'Mensagens', 'value' => $estatisticas['total_mensagens'], 'bg' => 'bg-cyan-50', 'icon' => 'bg-cyan-600', 'fa' => 'envelope'],
+                ['label' => 'Atividades', 'value' => $estatisticas['total_atividades'], 'bg' => 'bg-amber-50', 'icon' => 'bg-amber-500', 'fa' => 'clipboard-list'],
+                ['label' => 'Reclamações', 'value' => $estatisticas['total_reclamacoes'], 'bg' => 'bg-red-50', 'icon' => 'bg-red-600', 'fa' => 'exclamation-triangle'],
+                ['label' => 'Tarefas', 'value' => $estatisticas['total_tarefas'], 'bg' => 'bg-gray-100', 'icon' => 'bg-gray-600', 'fa' => 'tasks'],
+            ] as $stat)
+                <div class="flex flex-col items-center gap-2 rounded-lg {{ $stat['bg'] }} p-4 text-center">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg {{ $stat['icon'] }} text-white">
+                        <i class="fas fa-{{ $stat['fa'] }}"></i>
                     </div>
+                    <p class="text-xl font-bold text-gray-900">{{ number_format($stat['value']) }}</p>
+                    <p class="text-xs text-gray-600">{{ $stat['label'] }}</p>
                 </div>
-                <div class="col-md-2">
-                    <div class="card bg-success text-white">
-                        <div class="card-body text-center">
-                            <i class="fas fa-comments fa-2x mb-2"></i>
-                            <h4 class="mb-0">{{ number_format($estatisticas['total_interacoes']) }}</h4>
-                            <small>Interações</small>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <div class="card bg-info text-white">
-                        <div class="card-body text-center">
-                            <i class="fas fa-envelope fa-2x mb-2"></i>
-                            <h4 class="mb-0">{{ number_format($estatisticas['total_mensagens']) }}</h4>
-                            <small>Mensagens</small>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <div class="card bg-warning text-white">
-                        <div class="card-body text-center">
-                            <i class="fas fa-clipboard-list fa-2x mb-2"></i>
-                            <h4 class="mb-0">{{ number_format($estatisticas['total_atividades']) }}</h4>
-                            <small>Atividades</small>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <div class="card bg-danger text-white">
-                        <div class="card-body text-center">
-                            <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
-                            <h4 class="mb-0">{{ number_format($estatisticas['total_reclamacoes']) }}</h4>
-                            <small>Reclamações</small>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <div class="card bg-secondary text-white">
-                        <div class="card-body text-center">
-                            <i class="fas fa-tasks fa-2x mb-2"></i>
-                            <h4 class="mb-0">{{ number_format($estatisticas['total_tarefas']) }}</h4>
-                            <small>Tarefas</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Lista de Apoiadores com Interações -->
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="fas fa-list me-2"></i>
-                        Apoiadores e suas Interações
-                    </h5>
-                </div>
-                <div class="card-body">
-                    @if($apoiadores->count() > 0)
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Apoiador</th>
-                                        <th>Contato</th>
-                                        <th>Última Interação</th>
-                                        <th>Total Interações</th>
-                                        <th>Status</th>
-                                        <th>Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($apoiadores as $apoiador)
-                                        @php
-                                            $ultimaInteracao = collect();
-                                            
-                                            if($apoiador->engajamentos->count() > 0) {
-                                                $ultimaInteracao->push($apoiador->engajamentos->first()->data_interacao);
-                                            }
-                                            if($apoiador->registros->count() > 0) {
-                                                $ultimaInteracao->push($apoiador->registros->first()->created_at);
-                                            }
-                                            if($apoiador->reclamacoes->count() > 0) {
-                                                $ultimaInteracao->push($apoiador->reclamacoes->first()->created_at);
-                                            }
-                                            
-                                            $ultimaData = $ultimaInteracao->max();
-                                            $totalInteracoes = $apoiador->engajamentos->count() + $apoiador->registros->count();
-                                        @endphp
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar-sm me-3">
-                                                        <i class="fas fa-user-circle fa-2x text-primary"></i>
-                                                    </div>
-                                                    <div>
-                                                        <h6 class="mb-0">{{ $apoiador->nome }}</h6>
-                                                        <small class="text-muted">{{ $apoiador->bairro->nome ?? 'N/A' }}</small>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div>
-                                                    <small class="text-muted d-block">{{ $apoiador->telefone }}</small>
-                                                    <small class="text-muted">{{ $apoiador->email }}</small>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                @if($ultimaData)
-                                                    <span class="badge bg-info">
-                                                        {{ \Carbon\Carbon::parse($ultimaData)->diffForHumans() }}
-                                                    </span>
-                                                @else
-                                                    <span class="badge bg-secondary">Nunca</span>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <span class="badge bg-primary me-2">{{ $totalInteracoes }}</span>
-                                                    <div class="progress flex-grow-1" style="height: 6px;">
-                                                        @php
-                                                            $percentual = $totalInteracoes > 0 ? min(100, ($totalInteracoes / 10) * 100) : 0;
-                                                        @endphp
-                                                        <div class="progress-bar bg-success" style="width: {{ $percentual }}%"></div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                @if($apoiador->ativo)
-                                                    <span class="badge bg-success">Ativo</span>
-                                                @else
-                                                    <span class="badge bg-danger">Inativo</span>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                <div class="btn-group" role="group">
-                                                    <a href="{{ route('interacoes.show', $apoiador->id) }}" 
-                                                       class="btn btn-sm btn-outline-primary" 
-                                                       title="Ver Timeline">
-                                                        <i class="fas fa-clock"></i>
-                                                    </a>
-                                                    <a href="{{ route('apoiadores.show', $apoiador->id) }}" 
-                                                       class="btn btn-sm btn-outline-info" 
-                                                       title="Ver Detalhes">
-                                                        <i class="fas fa-eye"></i>
-                                                    </a>
-                                                    <a href="{{ route('apoiadores.edit', $apoiador->id) }}" 
-                                                       class="btn btn-sm btn-outline-warning" 
-                                                       title="Editar">
-                                                        <i class="fas fa-edit"></i>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                        
-                        <!-- Paginação -->
-                        <div class="d-flex justify-content-center mt-4">
-                            {{ $apoiadores->links() }}
-                        </div>
-                    @else
-                        <div class="text-center py-5">
-                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
-                            <h5 class="text-muted">Nenhum apoiador encontrado</h5>
-                            <p class="text-muted">Adicione apoiadores para começar a usar o CRM político.</p>
-                            <a href="{{ route('apoiadores.create') }}" class="btn btn-primary">
-                                <i class="fas fa-plus me-1"></i>Adicionar Apoiador
-                            </a>
-                        </div>
-                    @endif
-                </div>
-            </div>
+            @endforeach
         </div>
-    </div>
+
+        <x-card title="Apoiadores e suas Interações" icon="list">
+            @if($apoiadores->count() > 0)
+                <x-table>
+                    <x-slot:head>
+                        <tr>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Apoiador</th>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Contato</th>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Última Interação</th>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Total Interações</th>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                            <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                        </tr>
+                    </x-slot:head>
+                    @foreach($apoiadores as $apoiador)
+                        @php
+                            $ultimaInteracao = collect();
+                            if($apoiador->engajamentos->count() > 0) {
+                                $ultimaInteracao->push($apoiador->engajamentos->first()->data_interacao);
+                            }
+                            if($apoiador->registros->count() > 0) {
+                                $ultimaInteracao->push($apoiador->registros->first()->created_at);
+                            }
+                            if($apoiador->reclamacoes->count() > 0) {
+                                $ultimaInteracao->push($apoiador->reclamacoes->first()->created_at);
+                            }
+                            $ultimaData = $ultimaInteracao->max();
+                            $totalInteracoes = $apoiador->engajamentos->count() + $apoiador->registros->count();
+                            $percentual = $totalInteracoes > 0 ? min(100, ($totalInteracoes / 10) * 100) : 0;
+                        @endphp
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-3 py-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-alert-primary">
+                                        <i class="fas fa-user-circle text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-gray-900">{{ $apoiador->nome }}</p>
+                                        <p class="text-xs text-gray-500">{{ $apoiador->bairro->nome ?? 'N/A' }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-3 py-2 text-sm text-gray-600">
+                                <p>{{ $apoiador->telefone }}</p>
+                                <p class="text-xs text-gray-500">{{ $apoiador->email }}</p>
+                            </td>
+                            <td class="px-3 py-2">
+                                @if($ultimaData)
+                                    <x-badge variant="info">{{ \Carbon\Carbon::parse($ultimaData)->diffForHumans() }}</x-badge>
+                                @else
+                                    <x-badge variant="secondary">Nunca</x-badge>
+                                @endif
+                            </td>
+                            <td class="px-3 py-2">
+                                <div class="flex items-center gap-2">
+                                    <x-badge variant="primary">{{ $totalInteracoes }}</x-badge>
+                                    <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200">
+                                        <div class="h-full rounded-full bg-green-500" style="width: {{ $percentual }}%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-3 py-2">
+                                @if($apoiador->ativo)
+                                    <x-badge variant="success">Ativo</x-badge>
+                                @else
+                                    <x-badge variant="danger">Inativo</x-badge>
+                                @endif
+                            </td>
+                            <td class="px-3 py-2">
+                                <div class="flex items-center gap-1">
+                                    <x-button href="{{ route('interacoes.show', $apoiador->id) }}" variant="primary" size="sm" title="Ver Timeline">
+                                        <i class="fas fa-clock"></i>
+                                    </x-button>
+                                    <x-button href="{{ route('apoiadores.show', $apoiador->id) }}" variant="info" size="sm" title="Ver Detalhes">
+                                        <i class="fas fa-eye"></i>
+                                    </x-button>
+                                    <x-button href="{{ route('apoiadores.edit', $apoiador->id) }}" variant="warning" size="sm" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </x-button>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-table>
+                <div class="mt-4 flex justify-center">{{ $apoiadores->links() }}</div>
+            @else
+                <div class="py-8 text-center">
+                    <i class="fas fa-users mb-3 text-4xl text-gray-300"></i>
+                    <h5 class="font-semibold text-gray-700">Nenhum apoiador encontrado</h5>
+                    <p class="mb-4 text-gray-500">Adicione apoiadores para começar a usar o CRM político.</p>
+                    <x-button href="{{ route('apoiadores.create') }}" variant="primary">
+                        <i class="fas fa-plus"></i> Adicionar Apoiador
+                    </x-button>
+                </div>
+            @endif
+        </x-card>
+    </x-card>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    $(document).ready(function() {
-        // Tooltips
-        $('[data-toggle="tooltip"]').tooltip();
-        
-        // Filtros dinâmicos podem ser adicionados aqui
-    });
-</script>
-@endpush 

@@ -5,62 +5,63 @@
 @section('page-title', 'Detalhes da Obra')
 
 @section('content')
-<div class="row">
-    <!-- Informações Principais -->
-    <div class="col-md-8">
-        <div class="card mb-4">
-            <div class="card-header">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="fas fa-tools"></i> {{ $obra->titulo }}</h5>
-                    <div>
-                        <a href="{{ route('obras.edit', $obra) }}" class="btn btn-warning btn-sm">
-                            <i class="fas fa-edit"></i> Editar
-                        </a>
-                        <a href="{{ route('obras.index') }}" class="btn btn-secondary btn-sm">
-                            <i class="fas fa-arrow-left"></i> Voltar
-                        </a>
+@php
+    $progressBg = fn($color) => match($color) {
+        'info' => 'bg-cyan-600',
+        'warning' => 'bg-amber-500',
+        'danger' => 'bg-red-600',
+        'success' => 'bg-green-600',
+        'primary' => 'bg-alert-primary',
+        default => 'bg-gray-500',
+    };
+@endphp
+<div class="mx-auto max-w-7xl p-4">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+            <x-card title="{{ $obra->titulo }}" icon="tools">
+                <x-slot:actions>
+                    <x-button href="{{ route('obras.edit', $obra) }}" variant="warning" size="sm">
+                        <i class="fas fa-edit"></i> Editar
+                    </x-button>
+                    <x-button href="{{ route('obras.index') }}" variant="secondary" size="sm">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </x-button>
+                </x-slot:actions>
+
+                <div class="mb-4 flex flex-wrap gap-2">
+                    <x-badge variant="{{ $obra->categoria_color }}">
+                        <i class="{{ $obra->categoria_icon }}"></i>
+                        {{ $obra->categoria_label }}
+                    </x-badge>
+                    <x-badge variant="{{ $obra->status_color }}">
+                        <i class="{{ $obra->status_icon }}"></i>
+                        {{ $obra->status_label }}
+                    </x-badge>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="mb-2 text-sm font-semibold text-gray-700">Progresso</h6>
+                    <div class="h-6 w-full rounded-full bg-gray-200">
+                        <div class="flex h-6 items-center justify-center rounded-full text-xs font-semibold text-white {{ $progressBg($obra->progresso_color) }}" style="width: {{ $obra->percentual_conclusao }}%">
+                            {{ $obra->formatted_percentual }}
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-6">
-                        <p><strong>Categoria:</strong> 
-                            <span class="badge bg-{{ $obra->categoria_color }}">
-                                <i class="{{ $obra->categoria_icon }}"></i>
-                                {{ $obra->categoria_label }}
-                            </span>
-                        </p>
-                        <p><strong>Status:</strong> 
-                            <span class="badge bg-{{ $obra->status_color }}">
-                                <i class="{{ $obra->status_icon }}"></i>
-                                {{ $obra->status_label }}
-                            </span>
-                        </p>
-                        <p><strong>Progresso:</strong> 
-                            <div class="progress" style="height: 25px;">
-                                <div class="progress-bar bg-{{ $obra->progresso_color }}" 
-                                     role="progressbar" 
-                                     style="width: {{ $obra->percentual_conclusao }}%" 
-                                     aria-valuenow="{{ $obra->percentual_conclusao }}" 
-                                     aria-valuemin="0" 
-                                     aria-valuemax="100">
-                                    {{ $obra->formatted_percentual }}
-                                </div>
-                            </div>
-                        </p>
+
+                <div class="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
+                    <div class="space-y-2">
                         @if($obra->local)
                             <p><strong>Local:</strong> {{ $obra->local }}</p>
                         @endif
                     </div>
-                    <div class="col-md-6">
+                    <div class="space-y-2">
                         <p><strong>Data de Início:</strong> {{ $obra->formatted_data_inicio }}</p>
                         @if($obra->data_prevista_conclusao)
                             <p><strong>Previsão de Conclusão:</strong> {{ $obra->formatted_data_prevista }}</p>
                             @if($obra->dias_atraso > 0)
-                                <p><strong class="text-danger">Atraso:</strong> {{ $obra->dias_atraso }} dias</p>
+                                <p><strong class="text-red-600">Atraso:</strong> {{ $obra->dias_atraso }} dias</p>
                             @elseif($obra->dias_restantes)
-                                <p><strong class="text-info">Dias Restantes:</strong> {{ $obra->dias_restantes }} dias</p>
+                                <p><strong class="text-cyan-600">Dias Restantes:</strong> {{ $obra->dias_restantes }} dias</p>
                             @endif
                         @endif
                         @if($obra->data_conclusao)
@@ -74,171 +75,113 @@
                     </div>
                 </div>
 
-                <!-- Descrição -->
                 <div class="mt-4">
-                    <h6><i class="fas fa-info-circle"></i> Descrição</h6>
-                    <p class="text-muted">{{ $obra->descricao }}</p>
+                    <h6 class="mb-1 text-sm font-semibold text-gray-700"><i class="fas fa-info-circle"></i> Descrição</h6>
+                    <p class="text-gray-600">{{ $obra->descricao }}</p>
                 </div>
 
                 @if($obra->observacoes)
                     <div class="mt-4">
-                        <h6><i class="fas fa-sticky-note"></i> Observações</h6>
-                        <p class="text-muted">{{ $obra->observacoes }}</p>
+                        <h6 class="mb-1 text-sm font-semibold text-gray-700"><i class="fas fa-sticky-note"></i> Observações</h6>
+                        <p class="text-gray-600">{{ $obra->observacoes }}</p>
                     </div>
                 @endif
-            </div>
+            </x-card>
         </div>
-    </div>
 
-    <!-- Sidebar com Informações Adicionais -->
-    <div class="col-md-4">
-        <!-- Apoiador Responsável -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h6 class="mb-0"><i class="fas fa-user"></i> Apoiador Responsável</h6>
-            </div>
-            <div class="card-body">
+        <div class="space-y-4 lg:col-span-4">
+            <x-card title="Apoiador Responsável" icon="user">
                 @if($obra->apoiador)
                     <div class="text-center">
-                        <div class="mb-3">
-                            <i class="fas fa-user-circle fa-3x text-primary"></i>
-                        </div>
-                        <h6>{{ $obra->apoiador->nome }}</h6>
+                        <i class="fas fa-user-circle mb-3 text-5xl text-alert-primary"></i>
+                        <h6 class="font-semibold text-gray-800">{{ $obra->apoiador->nome }}</h6>
                         @if($obra->apoiador->telefone)
-                            <p class="text-muted mb-1">
-                                <i class="fas fa-phone"></i> {{ $obra->apoiador->telefone }}
-                            </p>
+                            <p class="mt-2 text-sm text-gray-500"><i class="fas fa-phone"></i> {{ $obra->apoiador->telefone }}</p>
                         @endif
                         @if($obra->apoiador->email)
-                            <p class="text-muted mb-1">
-                                <i class="fas fa-envelope"></i> {{ $obra->apoiador->email }}
-                            </p>
+                            <p class="text-sm text-gray-500"><i class="fas fa-envelope"></i> {{ $obra->apoiador->email }}</p>
                         @endif
                         @if($obra->apoiador->bairro)
-                            <p class="text-muted mb-0">
-                                <i class="fas fa-map-marker-alt"></i> {{ $obra->apoiador->bairro }}
-                            </p>
+                            <p class="text-sm text-gray-500"><i class="fas fa-map-marker-alt"></i> {{ $obra->apoiador->bairro }}</p>
                         @endif
                     </div>
                 @else
-                    <p class="text-muted text-center">Nenhum apoiador associado</p>
+                    <p class="text-center text-gray-500">Nenhum apoiador associado</p>
                 @endif
-            </div>
-        </div>
+            </x-card>
 
-        <!-- Estatísticas da Obra -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Estatísticas</h6>
-            </div>
-            <div class="card-body">
-                <div class="row text-center">
-                    <div class="col-6 mb-3">
-                        <div class="h4 text-primary">{{ $obra->dias_duracao }}</div>
-                        <small class="text-muted">Dias de Duração</small>
+            <x-card title="Estatísticas" icon="chart-bar">
+                <div class="grid grid-cols-2 gap-4 text-center">
+                    <div>
+                        <p class="text-2xl font-bold text-alert-primary">{{ $obra->dias_duracao }}</p>
+                        <p class="text-sm text-gray-500">Dias de Duração</p>
                     </div>
-                    <div class="col-6 mb-3">
-                        <div class="h4 text-info">{{ $obra->formatted_percentual }}</div>
-                        <small class="text-muted">Concluído</small>
+                    <div>
+                        <p class="text-2xl font-bold text-cyan-600">{{ $obra->formatted_percentual }}</p>
+                        <p class="text-sm text-gray-500">Concluído</p>
                     </div>
                 </div>
-            </div>
-        </div>
+            </x-card>
 
-        <!-- Ações -->
-        <div class="card">
-            <div class="card-header">
-                <h6 class="mb-0"><i class="fas fa-cogs"></i> Ações</h6>
-            </div>
-            <div class="card-body">
-                <div class="d-grid gap-2">
-                    <a href="{{ route('obras.edit', $obra) }}" class="btn btn-warning btn-sm">
+            <x-card title="Ações" icon="cogs">
+                <div class="flex flex-col gap-2">
+                    <x-button href="{{ route('obras.edit', $obra) }}" variant="warning" size="sm">
                         <i class="fas fa-edit"></i> Editar Obra
-                    </a>
-                    <form action="{{ route('obras.destroy', $obra) }}" 
-                          method="POST" 
-                          class="d-grid"
-                          onsubmit="return confirm('Tem certeza que deseja excluir esta obra?')">
+                    </x-button>
+                    <x-confirm-form action="{{ route('obras.destroy', $obra) }}" method="DELETE" message="Tem certeza que deseja excluir esta obra?">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-danger btn-sm">
+                        <x-button type="submit" variant="danger" size="sm" class="w-full">
                             <i class="fas fa-trash"></i> Excluir Obra
-                        </button>
-                    </form>
+                        </x-button>
+                    </x-confirm-form>
                 </div>
-            </div>
+            </x-card>
         </div>
     </div>
-</div>
 
-<!-- Obras Relacionadas -->
-@if($obrasRelacionadas->count() > 0)
-    <div class="row mt-4">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h6 class="mb-0">
-                        <i class="fas fa-link"></i> 
-                        Outras Obras do Apoiador {{ $obra->apoiador->nome ?? 'Responsável' }}
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-sm">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Título</th>
-                                    <th>Categoria</th>
-                                    <th>Status</th>
-                                    <th>Progresso</th>
-                                    <th>Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($obrasRelacionadas as $obraRelacionada)
-                                    <tr>
-                                        <td>
-                                            <strong>{{ $obraRelacionada->titulo }}</strong>
-                                            @if($obraRelacionada->local)
-                                                <br><small class="text-muted">{{ $obraRelacionada->local }}</small>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-{{ $obraRelacionada->categoria_color }}">
-                                                {{ $obraRelacionada->categoria_label }}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span class="badge bg-{{ $obraRelacionada->status_color }}">
-                                                {{ $obraRelacionada->status_label }}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div class="progress" style="height: 15px;">
-                                                <div class="progress-bar bg-{{ $obraRelacionada->progresso_color }}" 
-                                                     role="progressbar" 
-                                                     style="width: {{ $obraRelacionada->percentual_conclusao }}%" 
-                                                     aria-valuenow="{{ $obraRelacionada->percentual_conclusao }}" 
-                                                     aria-valuemin="0" 
-                                                     aria-valuemax="100">
-                                                    {{ $obraRelacionada->formatted_percentual }}
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <a href="{{ route('obras.show', $obraRelacionada) }}" 
-                                               class="btn btn-outline-info btn-sm">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-@endif
-@endsection 
+    @if($obrasRelacionadas->count() > 0)
+        <x-card title="Outras Obras do Apoiador {{ $obra->apoiador->nome ?? 'Responsável' }}" icon="link" class="mt-6">
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Título</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Categoria</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Progresso</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                    </tr>
+                </x-slot:head>
+                @foreach($obrasRelacionadas as $obraRelacionada)
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-3 py-2">
+                            <strong>{{ $obraRelacionada->titulo }}</strong>
+                            @if($obraRelacionada->local)
+                                <br><span class="text-sm text-gray-500">{{ $obraRelacionada->local }}</span>
+                            @endif
+                        </td>
+                        <td class="px-3 py-2">
+                            <x-badge variant="{{ $obraRelacionada->categoria_color }}">{{ $obraRelacionada->categoria_label }}</x-badge>
+                        </td>
+                        <td class="px-3 py-2">
+                            <x-badge variant="{{ $obraRelacionada->status_color }}">{{ $obraRelacionada->status_label }}</x-badge>
+                        </td>
+                        <td class="px-3 py-2">
+                            <div class="h-4 w-full min-w-[80px] rounded-full bg-gray-200">
+                                <div class="flex h-4 items-center justify-center rounded-full text-[10px] text-white {{ $progressBg($obraRelacionada->progresso_color) }}" style="width: {{ $obraRelacionada->percentual_conclusao }}%">
+                                    {{ $obraRelacionada->formatted_percentual }}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-3 py-2">
+                            <x-button href="{{ route('obras.show', $obraRelacionada) }}" variant="outline-primary" size="sm">
+                                <i class="fas fa-eye"></i>
+                            </x-button>
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
+        </x-card>
+    @endif
+</div>
+@endsection

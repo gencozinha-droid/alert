@@ -3,163 +3,132 @@
 @section('title', 'Detalhes da Ação')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="h3 mb-0">
-                    <i class="fas fa-eye me-2"></i>
-                    Detalhes da Ação
-                </h1>
-                <div>
-                    <a href="{{ route('grupo-acoes.index') }}" class="btn btn-secondary">
-                        <i class="fas fa-arrow-left me-1"></i>
-                        Voltar
-                    </a>
-                    @if($grupoAcao && $grupoAcao->id)
-                        <a href="{{ route('grupo-acoes.edit', $grupoAcao) }}" class="btn btn-primary">
-                            <i class="fas fa-edit me-1"></i>
-                            Editar
-                        </a>
+@php
+    $badge = fn($color) => in_array($color, ['success','secondary','warning','info','danger','primary']) ? $color : 'secondary';
+    $statusColors = [
+        'pendente' => 'warning',
+        'em_andamento' => 'info',
+        'concluida' => 'success',
+        'cancelada' => 'danger',
+    ];
+    $statusLabels = [
+        'pendente' => 'Pendente',
+        'em_andamento' => 'Em Andamento',
+        'concluida' => 'Concluída',
+        'cancelada' => 'Cancelada',
+    ];
+@endphp
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-eye text-alert-primary"></i>
+                Detalhes da Ação
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('grupo-acoes.index') }}" variant="secondary" size="sm">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </x-button>
+            @if($grupoAcao && $grupoAcao->id)
+                <x-button href="{{ route('grupo-acoes.edit', $grupoAcao) }}" variant="primary" size="sm">
+                    <i class="fas fa-edit"></i> Editar
+                </x-button>
+            @endif
+        </x-slot:actions>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+            <div class="md:col-span-6">
+                <h5 class="mb-4 text-base font-semibold text-gray-800">Informações Básicas</h5>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex gap-4">
+                        <dt class="w-36 font-semibold text-gray-700">Nome:</dt>
+                        <dd class="text-gray-600">{{ $grupoAcao->nome }}</dd>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <dt class="w-36 font-semibold text-gray-700">Categoria:</dt>
+                        <dd><x-badge variant="primary">{{ $grupoAcao->categoria_label }}</x-badge></dd>
+                    </div>
+                    @if($grupoAcao->subcategoria)
+                        <div class="flex items-center gap-4">
+                            <dt class="w-36 font-semibold text-gray-700">Subcategoria:</dt>
+                            <dd><x-badge variant="info">{{ $grupoAcao->subcategoria_label }}</x-badge></dd>
+                        </div>
                     @endif
-                </div>
+                    <div class="flex items-center gap-4">
+                        <dt class="w-36 font-semibold text-gray-700">Status:</dt>
+                        <dd>
+                            <x-badge variant="{{ $badge($statusColors[$grupoAcao->status] ?? 'secondary') }}">
+                                {{ $statusLabels[$grupoAcao->status] ?? $grupoAcao->status }}
+                            </x-badge>
+                        </dd>
+                    </div>
+                </dl>
             </div>
 
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">
-                        <i class="fas fa-info-circle me-2"></i>
-                        Informações da Ação
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h6 class="text-muted">Informações Básicas</h6>
-                            <table class="table table-borderless">
-                                <tr>
-                                    <td><strong>Nome:</strong></td>
-                                    <td>{{ $grupoAcao->nome }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Categoria:</strong></td>
-                                    <td>
-                                        <span class="badge bg-primary">{{ $grupoAcao->categoria_label }}</span>
-                                    </td>
-                                </tr>
-                                @if($grupoAcao->subcategoria)
-                                <tr>
-                                    <td><strong>Subcategoria:</strong></td>
-                                    <td>
-                                        <span class="badge bg-info">{{ $grupoAcao->subcategoria_label }}</span>
-                                    </td>
-                                </tr>
-                                @endif
-                                <tr>
-                                    <td><strong>Status:</strong></td>
-                                    <td>
-                                        @php
-                                            $statusColors = [
-                                                'pendente' => 'warning',
-                                                'em_andamento' => 'info',
-                                                'concluida' => 'success',
-                                                'cancelada' => 'danger'
-                                            ];
-                                            $statusLabels = [
-                                                'pendente' => 'Pendente',
-                                                'em_andamento' => 'Em Andamento',
-                                                'concluida' => 'Concluída',
-                                                'cancelada' => 'Cancelada'
-                                            ];
-                                        @endphp
-                                        <span class="badge bg-{{ $statusColors[$grupoAcao->status] ?? 'secondary' }}">
-                                            {{ $statusLabels[$grupoAcao->status] ?? $grupoAcao->status }}
-                                        </span>
-                                    </td>
-                                </tr>
-                            </table>
+            <div class="md:col-span-6">
+                <h5 class="mb-4 text-base font-semibold text-gray-800">Datas</h5>
+                <dl class="space-y-3 text-sm">
+                    @if($grupoAcao->data_solicitacao)
+                        <div class="flex gap-4">
+                            <dt class="w-44 font-semibold text-gray-700">Data da Solicitação:</dt>
+                            <dd class="text-gray-600">{{ $grupoAcao->data_solicitacao->format('d/m/Y') }}</dd>
                         </div>
-                        <div class="col-md-6">
-                            <h6 class="text-muted">Datas</h6>
-                            <table class="table table-borderless">
-                                @if($grupoAcao->data_solicitacao)
-                                <tr>
-                                    <td><strong>Data da Solicitação:</strong></td>
-                                    <td>{{ $grupoAcao->data_solicitacao->format('d/m/Y') }}</td>
-                                </tr>
-                                @endif
-                                @if($grupoAcao->data_encaminhamento)
-                                <tr>
-                                    <td><strong>Data de Encaminhamento:</strong></td>
-                                    <td>{{ $grupoAcao->data_encaminhamento->format('d/m/Y') }}</td>
-                                </tr>
-                                @endif
-                                @if($grupoAcao->data_finalizacao)
-                                <tr>
-                                    <td><strong>Data de Finalização:</strong></td>
-                                    <td>{{ $grupoAcao->data_finalizacao->format('d/m/Y') }}</td>
-                                </tr>
-                                @endif
-                                <tr>
-                                    <td><strong>Criado em:</strong></td>
-                                    <td>{{ $grupoAcao->created_at->format('d/m/Y H:i') }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Última atualização:</strong></td>
-                                    <td>{{ $grupoAcao->updated_at->format('d/m/Y H:i') }}</td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
-
-                    @if($grupoAcao->descricao)
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <h6 class="text-muted">Descrição</h6>
-                            <div class="p-3 bg-light rounded">
-                                {{ $grupoAcao->descricao }}
-                            </div>
-                        </div>
-                    </div>
                     @endif
-
-                    @if($grupoAcao->observacoes)
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <h6 class="text-muted">Observações</h6>
-                            <div class="p-3 bg-light rounded">
-                                {{ $grupoAcao->observacoes }}
-                            </div>
+                    @if($grupoAcao->data_encaminhamento)
+                        <div class="flex gap-4">
+                            <dt class="w-44 font-semibold text-gray-700">Data de Encaminhamento:</dt>
+                            <dd class="text-gray-600">{{ $grupoAcao->data_encaminhamento->format('d/m/Y') }}</dd>
                         </div>
-                    </div>
                     @endif
-
-                    @if($grupoAcao->arquivos && count($grupoAcao->arquivos) > 0)
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <h6 class="text-muted">Arquivos Anexados</h6>
-                            <div class="row">
-                                @foreach($grupoAcao->arquivos as $arquivo)
-                                <div class="col-md-4 mb-3">
-                                    <div class="card">
-                                        <div class="card-body text-center">
-                                            <i class="fas fa-file fa-3x text-primary mb-2"></i>
-                                            <p class="mb-1">{{ basename($arquivo) }}</p>
-                                            <a href="{{ $arquivo }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                                                <i class="fas fa-download me-1"></i>
-                                                Download
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                                @endforeach
-                            </div>
+                    @if($grupoAcao->data_finalizacao)
+                        <div class="flex gap-4">
+                            <dt class="w-44 font-semibold text-gray-700">Data de Finalização:</dt>
+                            <dd class="text-gray-600">{{ $grupoAcao->data_finalizacao->format('d/m/Y') }}</dd>
                         </div>
-                    </div>
                     @endif
-                </div>
+                    <div class="flex gap-4">
+                        <dt class="w-44 font-semibold text-gray-700">Criado em:</dt>
+                        <dd class="text-gray-600">{{ $grupoAcao->created_at->format('d/m/Y H:i') }}</dd>
+                    </div>
+                    <div class="flex gap-4">
+                        <dt class="w-44 font-semibold text-gray-700">Última atualização:</dt>
+                        <dd class="text-gray-600">{{ $grupoAcao->updated_at->format('d/m/Y H:i') }}</dd>
+                    </div>
+                </dl>
             </div>
         </div>
-    </div>
+
+        @if($grupoAcao->descricao)
+            <div class="mt-6">
+                <h5 class="mb-2 text-base font-semibold text-gray-800">Descrição</h5>
+                <div class="rounded-lg bg-gray-50 p-4 text-sm text-gray-700">{{ $grupoAcao->descricao }}</div>
+            </div>
+        @endif
+
+        @if($grupoAcao->observacoes)
+            <div class="mt-6">
+                <h5 class="mb-2 text-base font-semibold text-gray-800">Observações</h5>
+                <div class="rounded-lg bg-gray-50 p-4 text-sm text-gray-700">{{ $grupoAcao->observacoes }}</div>
+            </div>
+        @endif
+
+        @if($grupoAcao->arquivos && count($grupoAcao->arquivos) > 0)
+            <div class="mt-6">
+                <h5 class="mb-4 text-base font-semibold text-gray-800">Arquivos Anexados</h5>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+                    @foreach($grupoAcao->arquivos as $arquivo)
+                        <x-card class="text-center">
+                            <i class="fas fa-file mb-2 text-4xl text-alert-primary"></i>
+                            <p class="mb-3 truncate text-sm text-gray-700">{{ basename($arquivo) }}</p>
+                            <x-button href="{{ $arquivo }}" target="_blank" variant="outline-primary" size="sm">
+                                <i class="fas fa-download"></i> Download
+                            </x-button>
+                        </x-card>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+    </x-card>
 </div>
-@endsection 
+@endsection

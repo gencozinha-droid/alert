@@ -3,349 +3,177 @@
 @section('title', 'Análise Territorial')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">
-                        <i class="fas fa-map-marked-alt"></i>
-                        Análise Territorial
-                    </h3>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-map-marked-alt text-alert-primary"></i>
+                Análise Territorial
+            </h3>
+        </x-slot:header>
+
+        @if(session('success'))
+            <x-alert variant="success">{{ session('success') }}</x-alert>
+        @endif
+
+        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="flex min-h-20 items-center rounded-lg bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex h-full w-[70px] shrink-0 items-center justify-center rounded-l-lg bg-blue-600 text-3xl text-white">
+                    <i class="fas fa-users"></i>
                 </div>
-                <div class="card-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
-                    <!-- Estatísticas Gerais -->
-                    <div class="row mb-4">
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-primary">
-                                    <i class="fas fa-users"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Total de Apoiadores</span>
-                                    <span class="info-box-number">{{ number_format($estatisticas['total_apoiadores'] ?? 0) }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-success">
-                                    <i class="fas fa-map"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Bairros Atendidos</span>
-                                    <span class="info-box-number">{{ number_format($estatisticas['total_bairros'] ?? 0) }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-warning">
-                                    <i class="fas fa-chart-line"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Taxa de Engajamento</span>
-                                    <span class="info-box-number">{{ number_format($estatisticas['taxa_engajamento'] ?? 0, 1) }}%</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-info">
-                                    <i class="fas fa-bullseye"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Metas Alcançadas</span>
-                                    <span class="info-box-number">{{ number_format($estatisticas['metas_alcançadas'] ?? 0) }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Filtros -->
-                    <div class="row mb-4">
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">
-                                        <i class="fas fa-filter"></i>
-                                        Filtros de Análise
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <form method="GET" action="{{ route('territorio.analise') }}" class="row g-3">
-                                        <div class="col-md-3">
-                                            <label for="bairro" class="form-label">Bairro</label>
-                                            <select name="bairro" id="bairro" class="form-control">
-                                                <option value="">Todos os bairros</option>
-                                                @foreach($bairros ?? [] as $bairro)
-                                                    <option value="{{ $bairro->id }}" {{ request('bairro') == $bairro->id ? 'selected' : '' }}>
-                                                        {{ $bairro->nome }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label for="status" class="form-label">Status</label>
-                                            <select name="status" id="status" class="form-control">
-                                                <option value="">Todos os status</option>
-                                                <option value="ativo" {{ request('status') == 'ativo' ? 'selected' : '' }}>Ativo</option>
-                                                <option value="inativo" {{ request('status') == 'inativo' ? 'selected' : '' }}>Inativo</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label for="periodo" class="form-label">Período</label>
-                                            <select name="periodo" id="periodo" class="form-control">
-                                                <option value="30" {{ request('periodo') == '30' ? 'selected' : '' }}>Últimos 30 dias</option>
-                                                <option value="90" {{ request('periodo') == '90' ? 'selected' : '' }}>Últimos 90 dias</option>
-                                                <option value="180" {{ request('periodo') == '180' ? 'selected' : '' }}>Últimos 6 meses</option>
-                                                <option value="365" {{ request('periodo') == '365' ? 'selected' : '' }}>Último ano</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label class="form-label">&nbsp;</label>
-                                            <div>
-                                                <button type="submit" class="btn btn-primary">
-                                                    <i class="fas fa-search"></i> Filtrar
-                                                </button>
-                                                <a href="{{ route('territorio.analise') }}" class="btn btn-secondary">
-                                                    <i class="fas fa-times"></i> Limpar
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Análise por Bairro -->
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">
-                                        <i class="fas fa-chart-pie"></i>
-                                        Distribuição por Bairro
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <canvas id="chartBairros" width="400" height="200"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">
-                                        <i class="fas fa-chart-bar"></i>
-                                        Engajamento por Período
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <canvas id="chartEngajamento" width="400" height="200"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tabela de Dados -->
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">
-                                        <i class="fas fa-table"></i>
-                                        Dados Territoriais
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <div class="table-responsive">
-                                        <table class="table table-striped">
-                                            <thead>
-                                                <tr>
-                                                    <th>Bairro</th>
-                                                    <th>Apoiadores</th>
-                                                    <th>Taxa de Engajamento</th>
-                                                    <th>Última Interação</th>
-                                                    <th>Status</th>
-                                                    <th>Ações</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @forelse($dadosTerritoriais ?? [] as $dado)
-                                                    <tr>
-                                                        <td>
-                                                            <strong>{{ $dado['bairro'] }}</strong>
-                                                        </td>
-                                                        <td>{{ number_format($dado['apoiadores']) }}</td>
-                                                        <td>
-                                                            <div class="progress">
-                                                                <div class="progress-bar bg-success" 
-                                                                     style="width: {{ $dado['taxa_engajamento'] }}%">
-                                                                    {{ number_format($dado['taxa_engajamento'], 1) }}%
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td>{{ $dado['ultima_interacao'] ?? 'N/A' }}</td>
-                                                        <td>
-                                                            @if($dado['status'] == 'ativo')
-                                                                <span class="badge badge-success">Ativo</span>
-                                                            @else
-                                                                <span class="badge badge-secondary">Inativo</span>
-                                                            @endif
-                                                        </td>
-                                                        <td>
-                                                            <a href="#" class="btn btn-sm btn-info" title="Ver Detalhes">
-                                                                <i class="fas fa-eye"></i>
-                                                            </a>
-                                                            <a href="#" class="btn btn-sm btn-warning" title="Editar">
-                                                                <i class="fas fa-edit"></i>
-                                                            </a>
-                                                        </td>
-                                                    </tr>
-                                                @empty
-                                                    <tr>
-                                                        <td colspan="6" class="text-center">
-                                                            <div class="alert alert-info">
-                                                                <i class="fas fa-info-circle"></i>
-                                                                Nenhum dado territorial encontrado.
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                @endforelse
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="flex flex-col justify-center px-3 py-2">
+                    <span class="text-sm text-gray-500">Total de Apoiadores</span>
+                    <span class="text-xl font-bold text-gray-900">{{ number_format($estatisticas['total_apoiadores'] ?? 0) }}</span>
+                </div>
+            </div>
+            <div class="flex min-h-20 items-center rounded-lg bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex h-full w-[70px] shrink-0 items-center justify-center rounded-l-lg bg-green-600 text-3xl text-white">
+                    <i class="fas fa-map"></i>
+                </div>
+                <div class="flex flex-col justify-center px-3 py-2">
+                    <span class="text-sm text-gray-500">Bairros Atendidos</span>
+                    <span class="text-xl font-bold text-gray-900">{{ number_format($estatisticas['total_bairros'] ?? 0) }}</span>
+                </div>
+            </div>
+            <div class="flex min-h-20 items-center rounded-lg bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex h-full w-[70px] shrink-0 items-center justify-center rounded-l-lg bg-amber-500 text-3xl text-white">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="flex flex-col justify-center px-3 py-2">
+                    <span class="text-sm text-gray-500">Taxa de Engajamento</span>
+                    <span class="text-xl font-bold text-gray-900">{{ number_format($estatisticas['taxa_engajamento'] ?? 0, 1) }}%</span>
+                </div>
+            </div>
+            <div class="flex min-h-20 items-center rounded-lg bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex h-full w-[70px] shrink-0 items-center justify-center rounded-l-lg bg-cyan-600 text-3xl text-white">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <div class="flex flex-col justify-center px-3 py-2">
+                    <span class="text-sm text-gray-500">Metas Alcançadas</span>
+                    <span class="text-xl font-bold text-gray-900">{{ number_format($estatisticas['metas_alcançadas'] ?? 0) }}</span>
                 </div>
             </div>
         </div>
-    </div>
+
+        <x-card title="Filtros de Análise" icon="filter" class="mb-6">
+            <form method="GET" action="{{ route('territorio.analise') }}">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                    <div class="md:col-span-3">
+                        <x-select label="Bairro" name="bairro" >
+                            <option value="">Todos os bairros</option>
+                            @foreach($bairros ?? [] as $bairro)
+                                <option value="{{ $bairro->id }}" {{ request('bairro') == $bairro->id ? 'selected' : '' }}>
+                                    {{ $bairro->nome }}
+                                </option>
+                            @endforeach
+                        </x-select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <x-select label="Status" name="status" >
+                            <option value="">Todos os status</option>
+                            <option value="ativo" {{ request('status') == 'ativo' ? 'selected' : '' }}>Ativo</option>
+                            <option value="inativo" {{ request('status') == 'inativo' ? 'selected' : '' }}>Inativo</option>
+                        </x-select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <x-select label="Período" name="periodo" >
+                            <option value="30" {{ request('periodo') == '30' ? 'selected' : '' }}>Últimos 30 dias</option>
+                            <option value="90" {{ request('periodo') == '90' ? 'selected' : '' }}>Últimos 90 dias</option>
+                            <option value="180" {{ request('periodo') == '180' ? 'selected' : '' }}>Últimos 6 meses</option>
+                            <option value="365" {{ request('periodo') == '365' ? 'selected' : '' }}>Último ano</option>
+                        </x-select>
+                    </div>
+                    <div class="flex items-end gap-2 md:col-span-3">
+                        <x-button type="submit" variant="primary">
+                            <i class="fas fa-search"></i> Filtrar
+                        </x-button>
+                        <x-button href="{{ route('territorio.analise') }}" variant="secondary">
+                            <i class="fas fa-times"></i> Limpar
+                        </x-button>
+                    </div>
+                </div>
+            </form>
+        </x-card>
+
+        <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-12">
+            <div class="md:col-span-6">
+                <x-card title="Distribuição por Bairro" icon="chart-pie">
+                    <canvas id="chartBairros" height="200"
+                        x-data="chartWidget('chartBairros', 'pie',
+                            @js(['labels' => ['Centro', 'Jardim América', 'Vila Nova', 'Bairro Industrial', 'Outros'], 'datasets' => [['label' => 'Apoiadores por Bairro', 'data' => [120, 85, 65, 45, 30], 'backgroundColor' => ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#6b7280']]]]),
+                            { responsive: true, plugins: { legend: { position: 'bottom' } } }
+                        )"
+                    ></canvas>
+                </x-card>
+            </div>
+            <div class="md:col-span-6">
+                <x-card title="Engajamento por Período" icon="chart-bar">
+                    <canvas id="chartEngajamento" height="200"
+                        x-data="chartWidget('chartEngajamento', 'line',
+                            @js(['labels' => ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'], 'datasets' => [['label' => 'Interações', 'data' => [65, 78, 90, 81, 56, 55], 'borderColor' => '#2563eb', 'backgroundColor' => 'rgba(37,99,235,0.1)', 'tension' => 0.1]]]),
+                            { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+                        )"
+                    ></canvas>
+                </x-card>
+            </div>
+        </div>
+
+        <x-card title="Dados Territoriais" icon="table">
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Bairro</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Apoiadores</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Taxa de Engajamento</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Última Interação</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                    </tr>
+                </x-slot:head>
+
+                @forelse($dadosTerritoriais ?? [] as $dado)
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-3 py-2 font-semibold text-gray-900">{{ $dado['bairro'] }}</td>
+                        <td class="px-3 py-2 text-gray-600">{{ number_format($dado['apoiadores']) }}</td>
+                        <td class="px-3 py-2">
+                            <div class="h-5 overflow-hidden rounded-full bg-gray-200">
+                                <div class="flex h-full items-center justify-center rounded-full bg-green-600 text-xs font-medium text-white" style="width: {{ $dado['taxa_engajamento'] }}%">
+                                    {{ number_format($dado['taxa_engajamento'], 1) }}%
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-3 py-2 text-gray-600">{{ $dado['ultima_interacao'] ?? 'N/A' }}</td>
+                        <td class="px-3 py-2">
+                            @if($dado['status'] == 'ativo')
+                                <x-badge variant="success">Ativo</x-badge>
+                            @else
+                                <x-badge variant="secondary">Inativo</x-badge>
+                            @endif
+                        </td>
+                        <td class="px-3 py-2">
+                            <div class="flex items-center gap-1">
+                                <x-button href="#" variant="info" size="sm" title="Ver Detalhes">
+                                    <i class="fas fa-eye"></i>
+                                </x-button>
+                                <x-button href="#" variant="warning" size="sm" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </x-button>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="px-3 py-8 text-center">
+                            <x-alert variant="info">
+                                <i class="fas fa-info-circle"></i>
+                                Nenhum dado territorial encontrado.
+                            </x-alert>
+                        </td>
+                    </tr>
+                @endforelse
+            </x-table>
+        </x-card>
+    </x-card>
 </div>
 
-@push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Dados para os gráficos (mock data - substituir por dados reais)
-    const dadosBairros = {
-        labels: ['Centro', 'Jardim América', 'Vila Nova', 'Bairro Industrial', 'Outros'],
-        datasets: [{
-            label: 'Apoiadores por Bairro',
-            data: [120, 85, 65, 45, 30],
-            backgroundColor: [
-                '#007bff',
-                '#28a745',
-                '#ffc107',
-                '#dc3545',
-                '#6c757d'
-            ]
-        }]
-    };
-
-    const dadosEngajamento = {
-        labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
-        datasets: [{
-            label: 'Interações',
-            data: [65, 78, 90, 81, 56, 55],
-            borderColor: '#007bff',
-            backgroundColor: 'rgba(0, 123, 255, 0.1)',
-            tension: 0.1
-        }]
-    };
-
-    // Gráfico de Pizza - Distribuição por Bairro
-    const ctxBairros = document.getElementById('chartBairros').getContext('2d');
-    new Chart(ctxBairros, {
-        type: 'pie',
-        data: dadosBairros,
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        }
-    });
-
-    // Gráfico de Linha - Engajamento por Período
-    const ctxEngajamento = document.getElementById('chartEngajamento').getContext('2d');
-    new Chart(ctxEngajamento, {
-        type: 'line',
-        data: dadosEngajamento,
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'top'
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-});
-</script>
-@endpush
-
-<style>
-.info-box {
-    display: flex;
-    min-height: 80px;
-    background: #fff;
-    width: 100%;
-    box-shadow: 0 0 1px rgba(0,0,0,.125), 0 1px 3px rgba(0,0,0,.2);
-    border-radius: 0.25rem;
-    margin-bottom: 1rem;
-}
-
-.info-box-icon {
-    border-radius: 0.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.875rem;
-    width: 70px;
-    text-align: center;
-    flex-shrink: 0;
-}
-
-.info-box-content {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    height: 100%;
-    color: #6c757d;
-    flex: 1;
-    padding: 0 10px;
-}
-
-.info-box-text {
-    display: block;
-    font-size: 0.875rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.info-box-number {
-    display: block;
-    font-weight: 700;
-    font-size: 1.25rem;
-}
-</style>
-@endsection 
+@endsection

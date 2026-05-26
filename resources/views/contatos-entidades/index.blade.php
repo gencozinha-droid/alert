@@ -3,115 +3,99 @@
 @section('title', 'Contatos de Entidades')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h3 class="card-title">
-                            <i class="fas fa-address-book"></i>
-                            Contatos de Entidades
-                        </h3>
-                        <a href="{{ route('contatos-entidades.create') }}" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> Novo Contato
-                        </a>
-                    </div>
-                </div>
-                <div class="card-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-address-book text-alert-primary"></i>
+                Contatos de Entidades
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('contatos-entidades.create') }}" variant="primary">
+                <i class="fas fa-plus"></i> Novo Contato
+            </x-button>
+        </x-slot:actions>
+
+        @if(session('success'))
+            <x-alert variant="success">{{ session('success') }}</x-alert>
+        @endif
+
+        <x-table>
+            <x-slot:head>
+                <tr>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Nome</th>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Entidade</th>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Cargo</th>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Telefone</th>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Email</th>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                    <th class="px-3 py-2 font-semibold text-gray-700">Ações</th>
+                </tr>
+            </x-slot:head>
+            @forelse($contatos as $contato)
+                <tr class="hover:bg-gray-50">
+                    <td class="px-3 py-2">
+                        <strong class="text-gray-900">{{ $contato->nome }}</strong>
+                        @if($contato->contato_principal)
+                            <x-badge variant="primary" class="ml-1">Principal</x-badge>
+                        @endif
+                    </td>
+                    <td class="px-3 py-2 text-gray-600">{{ $contato->entidade->nome ?? 'N/A' }}</td>
+                    <td class="px-3 py-2 text-gray-600">{{ $contato->cargo ?? 'N/A' }}</td>
+                    <td class="px-3 py-2 text-sm text-gray-600">
+                        @if($contato->telefone)
+                            <i class="fas fa-phone"></i> {{ $contato->telefone }}
+                        @endif
+                        @if($contato->celular)
+                            <br><i class="fas fa-mobile-alt"></i> {{ $contato->celular }}
+                        @endif
+                    </td>
+                    <td class="px-3 py-2 text-gray-600">
+                        @if($contato->email)
+                            <i class="fas fa-envelope"></i> {{ $contato->email }}
+                        @endif
+                    </td>
+                    <td class="px-3 py-2">
+                        @if($contato->ativo)
+                            <x-badge variant="success">Ativo</x-badge>
+                        @else
+                            <x-badge variant="secondary">Inativo</x-badge>
+                        @endif
+                    </td>
+                    <td class="px-3 py-2">
+                        <div class="flex items-center gap-1">
+                            <x-button href="{{ route('contatos-entidades.show', $contato) }}" variant="info" size="sm" title="Ver">
+                                <i class="fas fa-eye"></i>
+                            </x-button>
+                            <x-button href="{{ route('contatos-entidades.edit', $contato) }}" variant="warning" size="sm" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </x-button>
+                            <x-confirm-form action="{{ route('contatos-entidades.destroy', $contato) }}" method="DELETE" message="Tem certeza que deseja excluir este contato?" class="inline">
+                                @csrf
+                                @method('DELETE')
+                                <x-button type="submit" variant="danger" size="sm" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </x-button>
+                            </x-confirm-form>
                         </div>
-                    @endif
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7" class="px-3 py-8 text-center">
+                        <x-alert variant="info">
+                            <i class="fas fa-info-circle"></i>
+                            Nenhum contato encontrado.
+                        </x-alert>
+                    </td>
+                </tr>
+            @endforelse
+        </x-table>
 
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Nome</th>
-                                    <th>Entidade</th>
-                                    <th>Cargo</th>
-                                    <th>Telefone</th>
-                                    <th>Email</th>
-                                    <th>Status</th>
-                                    <th>Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($contatos as $contato)
-                                    <tr>
-                                        <td>
-                                            <strong>{{ $contato->nome }}</strong>
-                                            @if($contato->contato_principal)
-                                                <span class="badge badge-primary">Principal</span>
-                                            @endif
-                                        </td>
-                                        <td>{{ $contato->entidade->nome ?? 'N/A' }}</td>
-                                        <td>{{ $contato->cargo ?? 'N/A' }}</td>
-                                        <td>
-                                            @if($contato->telefone)
-                                                <i class="fas fa-phone"></i> {{ $contato->telefone }}
-                                            @endif
-                                            @if($contato->celular)
-                                                <br><i class="fas fa-mobile-alt"></i> {{ $contato->celular }}
-                                            @endif
-                                        </td>
-                                        <td>
-                                            @if($contato->email)
-                                                <i class="fas fa-envelope"></i> {{ $contato->email }}
-                                            @endif
-                                        </td>
-                                        <td>
-                                            @if($contato->ativo)
-                                                <span class="badge badge-success">Ativo</span>
-                                            @else
-                                                <span class="badge badge-secondary">Inativo</span>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <div class="btn-group" role="group">
-                                                <a href="{{ route('contatos-entidades.show', $contato) }}" 
-                                                   class="btn btn-sm btn-info" title="Ver">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                                <a href="{{ route('contatos-entidades.edit', $contato) }}" 
-                                                   class="btn btn-sm btn-warning" title="Editar">
-                                                    <i class="fas fa-edit"></i>
-                                                </a>
-                                                <form action="{{ route('contatos-entidades.destroy', $contato) }}" 
-                                                      method="POST" style="display: inline;">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger" 
-                                                            onclick="return confirm('Tem certeza que deseja excluir este contato?')"
-                                                            title="Excluir">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="7" class="text-center">
-                                            <div class="alert alert-info">
-                                                <i class="fas fa-info-circle"></i>
-                                                Nenhum contato encontrado.
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="d-flex justify-content-center">
-                        {{ $contatos->links() }}
-                    </div>
-                </div>
-            </div>
+        <div class="mt-4 flex justify-center">
+            {{ $contatos->links() }}
         </div>
-    </div>
+    </x-card>
 </div>
-@endsection 
+@endsection

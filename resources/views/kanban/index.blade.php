@@ -1,488 +1,172 @@
 @extends('layouts.app')
 
 @section('title', 'Kanban - Gestão de Tarefas - ALERT')
-
 @section('page-title', 'Kanban - Gestão de Tarefas')
 
 @section('content')
-<div class="kanban-container">
-    <!-- Estatísticas Gerais -->
-    <div class="row mb-4">
-        <div class="col-md-3 mb-3">
-            <div class="card bg-primary text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4 class="mb-0">{{ $totalTarefas }}</h4>
-                            <small>Total de Tarefas</small>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-tasks fa-2x"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 mb-3">
-            <div class="card bg-success text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4 class="mb-0">{{ $tarefasConcluidas }}</h4>
-                            <small>Concluídas</small>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-check-circle fa-2x"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 mb-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4 class="mb-0">{{ $tarefasUrgentes }}</h4>
-                            <small>Urgentes</small>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-exclamation-triangle fa-2x"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 mb-3">
-            <div class="card bg-danger text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4 class="mb-0">{{ $tarefasAtrasadas }}</h4>
-                            <small>Atrasadas</small>
-                        </div>
-                        <div class="align-self-center">
-                            <i class="fas fa-clock fa-2x"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Progresso Geral -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Progresso Geral</h5>
-                </div>
-                <div class="card-body">
-                    <div class="progress" style="height: 25px;">
-                        <div class="progress-bar bg-success" role="progressbar" 
-                             style="width: {{ $progressoGeral }}%" 
-                             aria-valuenow="{{ $progressoGeral }}" 
-                             aria-valuemin="0" 
-                             aria-valuemax="100">
-                            {{ $progressoGeral }}%
-                        </div>
-                    </div>
-                    <small class="text-muted">Percentual de tarefas concluídas</small>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Ações -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center">
-                <h5><i class="fas fa-trello"></i> Quadro Kanban</h5>
+<div class="mx-auto max-w-7xl p-4" x-data="kanbanBoard()" x-init="initDragDrop()">
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        @foreach([
+            ['totalTarefas', 'Total de Tarefas', 'tasks', 'bg-blue-600'],
+            ['tarefasConcluidas', 'Concluídas', 'check-circle', 'bg-green-600'],
+            ['tarefasUrgentes', 'Urgentes', 'exclamation-triangle', 'bg-amber-500'],
+            ['tarefasAtrasadas', 'Atrasadas', 'clock', 'bg-red-600'],
+        ] as [$var, $label, $icon, $bg])
+            <div class="flex items-center justify-between rounded-lg {{ $bg }} p-4 text-white shadow">
                 <div>
-                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#novaTarefaModal">
-                        <i class="fas fa-plus"></i> Nova Tarefa
-                    </button>
-                    <a href="{{ route('kanban.relatorio') }}" class="btn btn-info btn-sm">
-                        <i class="fas fa-chart-bar"></i> Relatório
-                    </a>
+                    <p class="text-2xl font-bold">{{ $$var }}</p>
+                    <p class="text-sm opacity-90">{{ $label }}</p>
                 </div>
+                <i class="fas fa-{{ $icon }} text-3xl opacity-80"></i>
             </div>
+        @endforeach
+    </div>
+
+    <x-card title="Progresso Geral" icon="chart-line" class="mb-6">
+        <div class="h-6 w-full overflow-hidden rounded-full bg-gray-200">
+            <div class="flex h-6 items-center justify-center rounded-full bg-green-600 text-xs font-semibold text-white" style="width: {{ $progressoGeral }}%">
+                {{ $progressoGeral }}%
+            </div>
+        </div>
+        <p class="mt-2 text-xs text-gray-500">Percentual de tarefas concluídas</p>
+    </x-card>
+
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+            <i class="fas fa-trello text-alert-primary"></i> Quadro Kanban
+        </h2>
+        <div class="flex gap-2">
+            <x-button type="button" variant="primary" size="sm" @click="$dispatch('open-modal', 'nova-tarefa')">
+                <i class="fas fa-plus"></i> Nova Tarefa
+            </x-button>
+            <x-button href="{{ route('kanban.relatorio') }}" variant="info" size="sm">
+                <i class="fas fa-chart-bar"></i> Relatório
+            </x-button>
         </div>
     </div>
 
-    <!-- Quadro Kanban -->
-    <div class="kanban-board">
-        <div class="row">
-            @foreach($colunas as $coluna)
-                <div class="col-md-3 mb-4">
-                    <div class="kanban-column">
-                        <div class="kanban-column-header" style="background-color: {{ $coluna->cor }}">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h6 class="mb-0 text-white">
-                                    <i class="{{ $coluna->icone }}"></i>
-                                    {{ $coluna->nome }}
-                                </h6>
-                                <span class="badge bg-light text-dark">{{ $coluna->tarefas_count }}</span>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        @foreach($colunas as $coluna)
+            <div class="flex flex-col rounded-lg bg-gray-100 shadow min-h-[600px]">
+                <div class="rounded-t-lg px-4 py-3 text-white" style="background-color: {{ $coluna->cor }}">
+                    <div class="flex items-center justify-between">
+                        <h3 class="flex items-center gap-2 text-sm font-semibold">
+                            <i class="{{ $coluna->icone }}"></i>
+                            {{ $coluna->nome }}
+                        </h3>
+                        <x-badge variant="secondary">{{ $coluna->tarefas_count }}</x-badge>
+                    </div>
+                    @if($coluna->limite_tarefas)
+                        <div class="mt-2">
+                            <div class="h-1 overflow-hidden rounded-full bg-white/30">
+                                <div class="h-1 rounded-full bg-white" style="width: {{ $coluna->progresso }}%"></div>
                             </div>
-                            @if($coluna->limite_tarefas)
-                                <div class="mt-2">
-                                    <div class="progress" style="height: 5px;">
-                                        <div class="progress-bar bg-light" role="progressbar" 
-                                             style="width: {{ $coluna->progresso }}%" 
-                                             aria-valuenow="{{ $coluna->progresso }}" 
-                                             aria-valuemin="0" 
-                                             aria-valuemax="100">
-                                        </div>
-                                    </div>
-                                    <small class="text-white">{{ $coluna->tarefas_count }}/{{ $coluna->limite_tarefas }}</small>
+                            <p class="mt-1 text-xs text-white/90">{{ $coluna->tarefas_count }}/{{ $coluna->limite_tarefas }}</p>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="kanban-column flex-1 overflow-y-auto p-3">
+                    <div class="kanban-tasks min-h-[100px] space-y-3" data-coluna-id="{{ $coluna->id }}">
+                        @foreach($coluna->tarefas as $tarefa)
+                            <x-card class="kanban-task cursor-move shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" data-tarefa-id="{{ $tarefa->id }}" draggable="true">
+                                <div class="flex items-start justify-between gap-2">
+                                    <x-badge variant="{{ $tarefa->prioridade_color }}">
+                                        <i class="{{ $tarefa->prioridade_icon }}"></i>
+                                        {{ $tarefa->prioridade_label }}
+                                    </x-badge>
+                                    <x-button type="button" variant="secondary" size="sm" class="!px-2 !py-1" @click="editarTarefa({{ $tarefa->id }})" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </x-button>
                                 </div>
-                            @endif
-                        </div>
-                        <div class="kanban-column-body">
-                            <div class="kanban-tasks" data-coluna-id="{{ $coluna->id }}">
-                                @foreach($coluna->tarefas as $tarefa)
-                                    <div class="kanban-task" data-tarefa-id="{{ $tarefa->id }}" draggable="true">
-                                        <div class="task-header">
-                                            <div class="task-priority">
-                                                <span class="badge bg-{{ $tarefa->prioridade_color }}">
-                                                    <i class="{{ $tarefa->prioridade_icon }}"></i>
-                                                    {{ $tarefa->prioridade_label }}
-                                                </span>
-                                            </div>
-                                            <div class="task-actions">
-                                                <button class="btn btn-sm btn-outline-secondary" 
-                                                        onclick="editarTarefa({{ $tarefa->id }})"
-                                                        title="Editar">
-                                                    <i class="fas fa-edit"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div class="task-content">
-                                            <div class="task-type mb-2">
-                                                <span class="badge bg-{{ $tarefa->tipo_color }}">
-                                                    <i class="{{ $tarefa->tipo_icon }}"></i>
-                                                    {{ $tarefa->tipo_label }}
-                                                </span>
-                                            </div>
-                                            <h6 class="task-title">{{ $tarefa->titulo }}</h6>
-                                            @if($tarefa->descricao)
-                                                <p class="task-description">{{ Str::limit($tarefa->descricao, 100) }}</p>
+
+                                <div class="my-2">
+                                    <x-badge variant="{{ $tarefa->tipo_color }}">
+                                        <i class="{{ $tarefa->tipo_icon }}"></i>
+                                        {{ $tarefa->tipo_label }}
+                                    </x-badge>
+                                </div>
+
+                                <h4 class="mb-1 text-sm font-semibold text-gray-900">{{ $tarefa->titulo }}</h4>
+                                @if($tarefa->descricao)
+                                    <p class="mb-2 text-xs text-gray-500">{{ Str::limit($tarefa->descricao, 100) }}</p>
+                                @endif
+
+                                <div class="flex items-center justify-between text-xs text-gray-500">
+                                    @if($tarefa->responsavel)
+                                        <span><i class="fas fa-user"></i> {{ $tarefa->responsavel->nome }}</span>
+                                    @endif
+                                    @if($tarefa->data_limite)
+                                        <span class="{{ $tarefa->is_atrasada ? 'text-red-600' : '' }}">
+                                            <i class="fas fa-calendar"></i>
+                                            {{ $tarefa->formatted_data_limite }}
+                                            @if($tarefa->is_atrasada)
+                                                <i class="fas fa-exclamation-triangle text-red-600"></i>
                                             @endif
-                                        </div>
-                                        <div class="task-footer">
-                                            @if($tarefa->responsavel)
-                                                <div class="task-assignee">
-                                                    <small class="text-muted">
-                                                        <i class="fas fa-user"></i>
-                                                        {{ $tarefa->responsavel->nome }}
-                                                    </small>
-                                                </div>
-                                            @endif
-                                            @if($tarefa->data_limite)
-                                                <div class="task-deadline">
-                                                    <small class="text-{{ $tarefa->is_atrasada ? 'danger' : 'muted' }}">
-                                                        <i class="fas fa-calendar"></i>
-                                                        {{ $tarefa->formatted_data_limite }}
-                                                        @if($tarefa->is_atrasada)
-                                                            <i class="fas fa-exclamation-triangle text-danger"></i>
-                                                        @endif
-                                                    </small>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
+                                        </span>
+                                    @endif
+                                </div>
+                            </x-card>
+                        @endforeach
                     </div>
                 </div>
-            @endforeach
-        </div>
-    </div>
-</div>
-
-<!-- Modal Nova Tarefa -->
-<div class="modal fade" id="novaTarefaModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Nova Tarefa</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form id="novaTarefaForm">
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-8">
-                            <div class="mb-3">
-                                <label for="titulo" class="form-label">Título *</label>
-                                <input type="text" class="form-control" id="titulo" name="titulo" required>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="mb-3">
-                                <label for="coluna_id" class="form-label">Coluna *</label>
-                                <select class="form-select" id="coluna_id" name="coluna_id" required>
-                                    @foreach($colunas as $coluna)
-                                        <option value="{{ $coluna->id }}">{{ $coluna->nome }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="responsavel_id" class="form-label">Responsável</label>
-                                <select class="form-select" id="responsavel_id" name="responsavel_id">
-                                    <option value="">Selecione...</option>
-                                    @foreach($apoiadores as $apoiador)
-                                        <option value="{{ $apoiador->id }}">{{ $apoiador->nome }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="prioridade" class="form-label">Prioridade *</label>
-                                <select class="form-select" id="prioridade" name="prioridade" required>
-                                    <option value="baixa">Baixa</option>
-                                    <option value="media" selected>Média</option>
-                                    <option value="alta">Alta</option>
-                                    <option value="urgente">Urgente</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="tipo" class="form-label">Tipo *</label>
-                                <select class="form-select" id="tipo" name="tipo" required>
-                                    <option value="tarefa_interna" selected>Tarefa Interna</option>
-                                    <option value="demanda_apoiador">Demanda de Apoiador</option>
-                                    <option value="obra">Obra</option>
-                                    <option value="outro">Outro</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="data_limite" class="form-label">Data Limite</label>
-                                <input type="date" class="form-control" id="data_limite" name="data_limite">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label for="descricao" class="form-label">Descrição</label>
-                        <textarea class="form-control" id="descricao" name="descricao" rows="3"></textarea>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="observacoes" class="form-label">Observações</label>
-                                <textarea class="form-control" id="observacoes" name="observacoes" rows="2"></textarea>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Criar Tarefa</button>
-                </div>
-            </form>
-        </div>
+        @endforeach
     </div>
+
+    <x-modal name="nova-tarefa" title="Nova Tarefa" maxWidth="2xl">
+        <form id="novaTarefaForm" @submit.prevent="criarTarefa($event)">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="md:col-span-8">
+                    <x-input label="Título" name="titulo" required />
+                </div>
+                <div class="md:col-span-4">
+                    <x-select label="Coluna" name="coluna_id"  required>
+                        @foreach($colunas as $coluna)
+                            <option value="{{ $coluna->id }}">{{ $coluna->nome }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
+                <div class="md:col-span-6">
+                    <x-select label="Responsável" name="responsavel_id" >
+                        <option value="">Selecione...</option>
+                        @foreach($apoiadores as $apoiador)
+                            <option value="{{ $apoiador->id }}">{{ $apoiador->nome }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
+                <div class="md:col-span-6">
+                    <x-select label="Prioridade" name="prioridade"  required>
+                        <option value="baixa">Baixa</option>
+                        <option value="media" selected>Média</option>
+                        <option value="alta">Alta</option>
+                        <option value="urgente">Urgente</option>
+                    </x-select>
+                </div>
+                <div class="md:col-span-6">
+                    <x-select label="Tipo" name="tipo"  required>
+                        <option value="tarefa_interna" selected>Tarefa Interna</option>
+                        <option value="demanda_apoiador">Demanda de Apoiador</option>
+                        <option value="obra">Obra</option>
+                        <option value="outro">Outro</option>
+                    </x-select>
+                </div>
+                <div class="md:col-span-6">
+                    <x-input label="Data Limite" name="data_limite" type="date" />
+                </div>
+                <div class="md:col-span-12">
+                    <x-textarea label="Descrição" name="descricao"  rows="3"/>
+                </div>
+                <div class="md:col-span-6">
+                    <x-textarea label="Observações" name="observacoes"  rows="2"/>
+                </div>
+            </div>
+            <div class="mt-4 flex justify-end gap-2">
+                <x-button type="button" variant="secondary" @click="$dispatch('close-modal', 'nova-tarefa')">Cancelar</x-button>
+                <x-button type="submit" variant="primary">Criar Tarefa</x-button>
+            </div>
+        </form>
+    </x-modal>
 </div>
+@endsection
 
-<style>
-.kanban-container {
-    padding: 20px;
-}
-
-.kanban-column {
-    background: #f8f9fa;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    height: 600px;
-    display: flex;
-    flex-direction: column;
-}
-
-.kanban-column-header {
-    padding: 15px;
-    border-radius: 8px 8px 0 0;
-    color: white;
-}
-
-.kanban-column-body {
-    flex: 1;
-    padding: 15px;
-    overflow-y: auto;
-}
-
-.kanban-tasks {
-    min-height: 100px;
-}
-
-.kanban-task {
-    background: white;
-    border-radius: 6px;
-    padding: 12px;
-    margin-bottom: 10px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    cursor: move;
-    transition: all 0.2s ease;
-}
-
-.kanban-task:hover {
-    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    transform: translateY(-1px);
-}
-
-.task-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-}
-
-.task-content {
-    margin-bottom: 8px;
-}
-
-.task-title {
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 4px;
-}
-
-.task-description {
-    font-size: 12px;
-    color: #6c757d;
-    margin-bottom: 0;
-}
-
-.task-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-}
-
-.task-assignee, .task-deadline {
-    flex: 1;
-}
-
-.kanban-task.dragging {
-    opacity: 0.5;
-}
-
-.kanban-column.drag-over {
-    background-color: #e3f2fd;
-}
-</style>
-
-<script>
-// Drag and Drop functionality
-document.addEventListener('DOMContentLoaded', function() {
-    const tasks = document.querySelectorAll('.kanban-task');
-    const columns = document.querySelectorAll('.kanban-tasks');
-
-    tasks.forEach(task => {
-        task.addEventListener('dragstart', handleDragStart);
-        task.addEventListener('dragend', handleDragEnd);
-    });
-
-    columns.forEach(column => {
-        column.addEventListener('dragover', handleDragOver);
-        column.addEventListener('drop', handleDrop);
-        column.addEventListener('dragenter', handleDragEnter);
-        column.addEventListener('dragleave', handleDragLeave);
-    });
-});
-
-function handleDragStart(e) {
-    e.target.classList.add('dragging');
-    e.dataTransfer.setData('text/plain', e.target.dataset.tarefaId);
-}
-
-function handleDragEnd(e) {
-    e.target.classList.remove('dragging');
-}
-
-function handleDragOver(e) {
-    e.preventDefault();
-}
-
-function handleDragEnter(e) {
-    e.preventDefault();
-    e.target.closest('.kanban-column').classList.add('drag-over');
-}
-
-function handleDragLeave(e) {
-    e.target.closest('.kanban-column').classList.remove('drag-over');
-}
-
-function handleDrop(e) {
-    e.preventDefault();
-    const column = e.target.closest('.kanban-tasks');
-    const tarefaId = e.dataTransfer.getData('text/plain');
-    const colunaId = column.dataset.colunaId;
-    
-    // Encontrar a posição onde a tarefa foi solta
-    const tasks = Array.from(column.querySelectorAll('.kanban-task'));
-    const dropIndex = tasks.findIndex(task => {
-        const rect = task.getBoundingClientRect();
-        return e.clientY < rect.top + rect.height / 2;
-    });
-    
-    const ordem = dropIndex === -1 ? tasks.length : dropIndex;
-    
-    // Mover a tarefa via AJAX
-    fetch(`/kanban/tarefas/${tarefaId}/move`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-        },
-        body: JSON.stringify({
-            coluna_id: colunaId,
-            ordem: ordem
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            location.reload();
-        }
-    });
-    
-    e.target.closest('.kanban-column').classList.remove('drag-over');
-}
-
-// Form submission
-document.getElementById('novaTarefaForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    const formData = new FormData(this);
-    
-    fetch('/kanban/tarefas', {
-        method: 'POST',
-        headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-        },
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            location.reload();
-        }
-    });
-});
-
-function editarTarefa(tarefaId) {
-    window.open(`/kanban/tarefas/${tarefaId}`, '_blank');
-}
-</script>
-@endsection 

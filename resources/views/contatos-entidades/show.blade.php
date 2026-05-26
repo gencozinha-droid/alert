@@ -3,198 +3,141 @@
 @section('title', 'Detalhes do Contato')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h3 class="card-title">
-                            <i class="fas fa-user"></i>
-                            Detalhes do Contato
-                        </h3>
-                        <div>
-                            <a href="{{ route('contatos-entidades.edit', $contatoEntidade) }}" class="btn btn-warning">
-                                <i class="fas fa-edit"></i> Editar
-                            </a>
-                            <a href="{{ route('contatos-entidades.index') }}" class="btn btn-secondary">
-                                <i class="fas fa-arrow-left"></i> Voltar
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">
-                            {{ session('success') }}
-                        </div>
-                    @endif
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-user text-alert-primary"></i>
+                Detalhes do Contato
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('contatos-entidades.edit', $contatoEntidade) }}" variant="warning">
+                <i class="fas fa-edit"></i> Editar
+            </x-button>
+            <x-button href="{{ route('contatos-entidades.index') }}" variant="secondary">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </x-button>
+        </x-slot:actions>
 
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h5>Informações Pessoais</h5>
-                            <table class="table table-borderless">
-                                <tr>
-                                    <td><strong>Nome:</strong></td>
-                                    <td>{{ $contatoEntidade->nome }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Cargo:</strong></td>
-                                    <td>{{ $contatoEntidade->cargo ?? 'N/A' }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Departamento:</strong></td>
-                                    <td>{{ $contatoEntidade->departamento ?? 'N/A' }}</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Status:</strong></td>
-                                    <td>
-                                        @if($contatoEntidade->ativo)
-                                            <span class="badge badge-success">Ativo</span>
-                                        @else
-                                            <span class="badge badge-secondary">Inativo</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Contato Principal:</strong></td>
-                                    <td>
-                                        @if($contatoEntidade->contato_principal)
-                                            <span class="badge badge-primary">Sim</span>
-                                        @else
-                                            <span class="badge badge-secondary">Não</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-                        
-                        <div class="col-md-6">
-                            <h5>Informações de Contato</h5>
-                            <table class="table table-borderless">
-                                <tr>
-                                    <td><strong>Telefone:</strong></td>
-                                    <td>
-                                        @if($contatoEntidade->telefone)
-                                            <i class="fas fa-phone"></i> {{ $contatoEntidade->telefone }}
-                                        @else
-                                            N/A
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Celular:</strong></td>
-                                    <td>
-                                        @if($contatoEntidade->celular)
-                                            <i class="fas fa-mobile-alt"></i> {{ $contatoEntidade->celular }}
-                                        @else
-                                            N/A
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Email:</strong></td>
-                                    <td>
-                                        @if($contatoEntidade->email)
-                                            <i class="fas fa-envelope"></i> 
-                                            <a href="mailto:{{ $contatoEntidade->email }}">{{ $contatoEntidade->email }}</a>
-                                        @else
-                                            N/A
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>WhatsApp:</strong></td>
-                                    <td>
-                                        @if($contatoEntidade->whatsapp)
-                                            <i class="fab fa-whatsapp"></i> {{ $contatoEntidade->whatsapp }}
-                                        @else
-                                            N/A
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>LinkedIn:</strong></td>
-                                    <td>
-                                        @if($contatoEntidade->linkedin)
-                                            <i class="fab fa-linkedin"></i> 
-                                            <a href="{{ $contatoEntidade->linkedin }}" target="_blank">Ver perfil</a>
-                                        @else
-                                            N/A
-                                        @endif
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
+        @if(session('success'))
+            <x-alert variant="success">{{ session('success') }}</x-alert>
+        @endif
 
-                    <div class="row mt-4">
-                        <div class="col-md-12">
-                            <h5>Entidade</h5>
-                            <div class="card">
-                                <div class="card-body">
-                                    <h6>{{ $contatoEntidade->entidade->nome ?? 'N/A' }}</h6>
-                                    @if($contatoEntidade->entidade)
-                                        <p class="text-muted">{{ $contatoEntidade->entidade->descricao ?? 'Sem descrição' }}</p>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div>
+                <h5 class="mb-3 text-sm font-semibold text-gray-500">Informações Pessoais</h5>
+                <dl class="space-y-2 text-sm">
+                    <div class="flex gap-2"><dt class="w-36 font-semibold text-gray-700">Nome:</dt><dd class="text-gray-600">{{ $contatoEntidade->nome }}</dd></div>
+                    <div class="flex gap-2"><dt class="w-36 font-semibold text-gray-700">Cargo:</dt><dd class="text-gray-600">{{ $contatoEntidade->cargo ?? 'N/A' }}</dd></div>
+                    <div class="flex gap-2"><dt class="w-36 font-semibold text-gray-700">Departamento:</dt><dd class="text-gray-600">{{ $contatoEntidade->departamento ?? 'N/A' }}</dd></div>
+                    <div class="flex items-center gap-2">
+                        <dt class="w-36 font-semibold text-gray-700">Status:</dt>
+                        <dd>
+                            @if($contatoEntidade->ativo)
+                                <x-badge variant="success">Ativo</x-badge>
+                            @else
+                                <x-badge variant="secondary">Inativo</x-badge>
+                            @endif
+                        </dd>
                     </div>
-
-                    @if($contatoEntidade->observacoes)
-                        <div class="row mt-4">
-                            <div class="col-md-12">
-                                <h5>Observações</h5>
-                                <div class="card">
-                                    <div class="card-body">
-                                        <p>{{ $contatoEntidade->observacoes }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">Ações Rápidas</h5>
-                                </div>
-                                <div class="card-body">
-                                    <div class="btn-group" role="group">
-                                        @if($contatoEntidade->telefone)
-                                            <a href="tel:{{ $contatoEntidade->telefone }}" class="btn btn-success">
-                                                <i class="fas fa-phone"></i> Ligar
-                                            </a>
-                                        @endif
-                                        
-                                        @if($contatoEntidade->celular)
-                                            <a href="tel:{{ $contatoEntidade->celular }}" class="btn btn-info">
-                                                <i class="fas fa-mobile-alt"></i> Celular
-                                            </a>
-                                        @endif
-                                        
-                                        @if($contatoEntidade->whatsapp)
-                                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $contatoEntidade->whatsapp) }}" 
-                                               target="_blank" class="btn btn-success">
-                                                <i class="fab fa-whatsapp"></i> WhatsApp
-                                            </a>
-                                        @endif
-                                        
-                                        @if($contatoEntidade->email)
-                                            <a href="mailto:{{ $contatoEntidade->email }}" class="btn btn-primary">
-                                                <i class="fas fa-envelope"></i> Email
-                                            </a>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="flex items-center gap-2">
+                        <dt class="w-36 font-semibold text-gray-700">Contato Principal:</dt>
+                        <dd>
+                            @if($contatoEntidade->contato_principal)
+                                <x-badge variant="primary">Sim</x-badge>
+                            @else
+                                <x-badge variant="secondary">Não</x-badge>
+                            @endif
+                        </dd>
                     </div>
-                </div>
+                </dl>
+            </div>
+            <div>
+                <h5 class="mb-3 text-sm font-semibold text-gray-500">Informações de Contato</h5>
+                <dl class="space-y-2 text-sm">
+                    <div class="flex gap-2">
+                        <dt class="w-36 font-semibold text-gray-700">Telefone:</dt>
+                        <dd class="text-gray-600">
+                            @if($contatoEntidade->telefone)
+                                <i class="fas fa-phone"></i> {{ $contatoEntidade->telefone }}
+                            @else N/A @endif
+                        </dd>
+                    </div>
+                    <div class="flex gap-2">
+                        <dt class="w-36 font-semibold text-gray-700">Celular:</dt>
+                        <dd class="text-gray-600">
+                            @if($contatoEntidade->celular)
+                                <i class="fas fa-mobile-alt"></i> {{ $contatoEntidade->celular }}
+                            @else N/A @endif
+                        </dd>
+                    </div>
+                    <div class="flex gap-2">
+                        <dt class="w-36 font-semibold text-gray-700">Email:</dt>
+                        <dd class="text-gray-600">
+                            @if($contatoEntidade->email)
+                                <a href="mailto:{{ $contatoEntidade->email }}" class="text-alert-primary hover:underline">{{ $contatoEntidade->email }}</a>
+                            @else N/A @endif
+                        </dd>
+                    </div>
+                    <div class="flex gap-2">
+                        <dt class="w-36 font-semibold text-gray-700">WhatsApp:</dt>
+                        <dd class="text-gray-600">
+                            @if($contatoEntidade->whatsapp)
+                                <i class="fab fa-whatsapp"></i> {{ $contatoEntidade->whatsapp }}
+                            @else N/A @endif
+                        </dd>
+                    </div>
+                    <div class="flex gap-2">
+                        <dt class="w-36 font-semibold text-gray-700">LinkedIn:</dt>
+                        <dd class="text-gray-600">
+                            @if($contatoEntidade->linkedin)
+                                <a href="{{ $contatoEntidade->linkedin }}" target="_blank" class="text-alert-primary hover:underline"><i class="fab fa-linkedin"></i> Ver perfil</a>
+                            @else N/A @endif
+                        </dd>
+                    </div>
+                </dl>
             </div>
         </div>
-    </div>
+
+        <div class="mt-6">
+            <h5 class="mb-3 text-sm font-semibold text-gray-500">Entidade</h5>
+            <div class="rounded-lg border border-gray-200 p-4">
+                <h6 class="font-semibold text-gray-900">{{ $contatoEntidade->entidade->nome ?? 'N/A' }}</h6>
+                @if($contatoEntidade->entidade)
+                    <p class="mt-1 text-sm text-gray-500">{{ $contatoEntidade->entidade->descricao ?? 'Sem descrição' }}</p>
+                @endif
+            </div>
+        </div>
+
+        @if($contatoEntidade->observacoes)
+        <div class="mt-6">
+            <h5 class="mb-3 text-sm font-semibold text-gray-500">Observações</h5>
+            <div class="rounded-lg border border-gray-200 p-4">
+                <p class="text-sm text-gray-600">{{ $contatoEntidade->observacoes }}</p>
+            </div>
+        </div>
+        @endif
+
+        <div class="mt-6 border-t border-gray-200 pt-6">
+            <h5 class="mb-3 text-sm font-semibold text-gray-700">Ações Rápidas</h5>
+            <div class="flex flex-wrap gap-2">
+                @if($contatoEntidade->telefone)
+                    <x-button href="tel:{{ $contatoEntidade->telefone }}" variant="success"><i class="fas fa-phone"></i> Ligar</x-button>
+                @endif
+                @if($contatoEntidade->celular)
+                    <x-button href="tel:{{ $contatoEntidade->celular }}" variant="info"><i class="fas fa-mobile-alt"></i> Celular</x-button>
+                @endif
+                @if($contatoEntidade->whatsapp)
+                    <x-button href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $contatoEntidade->whatsapp) }}" variant="success" target="_blank">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </x-button>
+                @endif
+                @if($contatoEntidade->email)
+                    <x-button href="mailto:{{ $contatoEntidade->email }}" variant="primary"><i class="fas fa-envelope"></i> Email</x-button>
+                @endif
+            </div>
+        </div>
+    </x-card>
 </div>
-@endsection 
+@endsection

@@ -4,29 +4,28 @@
 @section('page-title', 'Projetos de Lei')
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    <i class="fas fa-file-alt me-2"></i>
-                    Projetos de Lei
-                </h5>
-                <a href="{{ route('projetos-lei.create') }}" class="btn btn-success">
-                    <i class="fas fa-plus"></i> Novo Projeto
-                </a>
-            </div>
-            <div class="card-body">
-                <div class="text-center py-5">
-                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
-                    <h5 class="text-muted">Módulo de Projetos de Lei</h5>
-                    <p class="text-muted">Este módulo está em desenvolvimento.</p>
-                    <a href="{{ route('projetos-lei.create') }}" class="btn btn-primary">
-                        <i class="fas fa-plus"></i> Criar Primeiro Projeto
-                    </a>
-                </div>
-            </div>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-file-alt text-alert-primary"></i>
+                Projetos de Lei
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('projetos-lei.create') }}" variant="primary">
+                <i class="fas fa-plus"></i> Novo Projeto
+            </x-button>
+        </x-slot:actions>
+
+        <div class="py-12 text-center">
+            <i class="fas fa-file-alt mb-3 text-5xl text-gray-300"></i>
+            <h5 class="font-semibold text-gray-700">Módulo de Projetos de Lei</h5>
+            <p class="mb-4 text-gray-500">Este módulo está em desenvolvimento.</p>
+            <x-button href="{{ route('projetos-lei.create') }}" variant="primary">
+                <i class="fas fa-plus"></i> Criar Primeiro Projeto
+            </x-button>
         </div>
-    </div>
+    </x-card>
 </div>
-@endsection 
+@endsection

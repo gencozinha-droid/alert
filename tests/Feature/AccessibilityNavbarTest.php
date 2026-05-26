@@ -101,7 +101,7 @@ class AccessibilityNavbarTest extends TestCase
         $response->assertStatus(200);
         
         // Check for dark theme support
-        $response->assertSee('[data-bs-theme="dark"]');
+        $response->assertSee('[data-theme="dark"]');
     }
 
     /**
@@ -125,16 +125,16 @@ class AccessibilityNavbarTest extends TestCase
      */
     public function test_accessibility_navbar_component_exists()
     {
-        $this->assertFileExists(resource_path('views/components/accessibility-navbar.blade.php'));
+        $this->assertFileExists(resource_path('views/components/navbar.blade.php'));
     }
 
     /**
-     * Test if accessibility navbar is included in main layout
+     * Test if navbar is included in main layout
      */
     public function test_accessibility_navbar_is_included_in_main_layout()
     {
         $layoutContent = file_get_contents(resource_path('views/layouts/app.blade.php'));
         
-        $this->assertStringContainsString('@include(\'components.accessibility-navbar\')', $layoutContent);
+        $this->assertStringContainsString('<x-navbar', $layoutContent);
     }
 }

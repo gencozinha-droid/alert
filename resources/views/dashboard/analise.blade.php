@@ -1,169 +1,120 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Análise de Dados')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">
-                        <i class="fas fa-chart-area"></i>
-                        Análise de Dados
-                    </h3>
+<div class="mx-auto max-w-7xl p-4">
+    <div class="mb-4">
+        <h1 class="flex items-center gap-2 text-2xl font-bold text-gray-900">
+            <i class="fas fa-chart-area text-alert-primary"></i>
+            Análise de Dados
+        </h1>
+    </div>
+
+    <div class="mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <x-card>
+            <div class="flex items-center gap-4">
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-alert-primary text-white">
+                    <i class="fas fa-users fa-lg"></i>
                 </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-primary">
-                                    <i class="fas fa-users"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Total de Apoiadores</span>
-                                    <span class="info-box-number">{{ $estatisticas['total_apoiadores'] }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-warning">
-                                    <i class="fas fa-exclamation-circle"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Reclamações Pendentes</span>
-                                    <span class="info-box-number">{{ $estatisticas['reclamacoes_pendentes'] }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-danger">
-                                    <i class="fas fa-tasks"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Tarefas Urgentes</span>
-                                    <span class="info-box-number">{{ $estatisticas['tarefas_urgentes'] }}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="info-box">
-                                <span class="info-box-icon bg-success">
-                                    <i class="fas fa-hammer"></i>
-                                </span>
-                                <div class="info-box-content">
-                                    <span class="info-box-text">Obras em Andamento</span>
-                                    <span class="info-box-number">{{ $estatisticas['obras_em_andamento'] }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row mt-4">
-                        <div class="col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">Apoiadores por Bairro</h5>
-                                </div>
-                                <div class="card-body">
-                                    <div class="chart-responsive">
-                                        <canvas id="apoiadoresChart" height="200"></canvas>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title">Reclamações por Status</h5>
-                                </div>
-                                <div class="card-body">
-                                    <div class="chart-responsive">
-                                        <canvas id="reclamacoesChart" height="200"></canvas>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <div class="alert alert-info">
-                                <h5><i class="fas fa-info-circle"></i> Funcionalidade em Desenvolvimento</h5>
-                                <p>Esta página de análise de dados está sendo desenvolvida. Em breve você poderá:</p>
-                                <ul>
-                                    <li>Visualizar gráficos interativos</li>
-                                    <li>Filtrar dados por período</li>
-                                    <li>Exportar relatórios</li>
-                                    <li>Comparar dados entre períodos</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
+                <div>
+                    <p class="text-sm text-gray-500">Total de Apoiadores</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ $estatisticas['total_apoiadores'] }}</p>
                 </div>
             </div>
-        </div>
+        </x-card>
+        <x-card>
+            <div class="flex items-center gap-4">
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-white">
+                <i class="fas fa-exclamation-circle fa-lg"></i>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">Reclamações Pendentes</p>
+                <p class="text-2xl font-bold text-gray-900">{{ $estatisticas['reclamacoes_pendentes'] }}</p>
+            </div>
+            </div>
+        </x-card>
+        <x-card>
+            <div class="flex items-center gap-4">
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-red-600 text-white">
+                <i class="fas fa-tasks fa-lg"></i>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">Tarefas Urgentes</p>
+                <p class="text-2xl font-bold text-gray-900">{{ $estatisticas['tarefas_urgentes'] }}</p>
+            </div>
+            </div>
+        </x-card>
+        <x-card>
+            <div class="flex items-center gap-4">
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-cyan-600 text-white">
+                <i class="fas fa-hammer fa-lg"></i>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">Obras em Andamento</p>
+                <p class="text-2xl font-bold text-gray-900">{{ $estatisticas['obras_em_andamento'] }}</p>
+            </div>
+            </div>
+        </x-card>
     </div>
-</div>
 
-@push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Gráfico de Apoiadores por Bairro
-    const apoiadoresCtx = document.getElementById('apoiadoresChart').getContext('2d');
-    new Chart(apoiadoresCtx, {
-        type: 'bar',
-        data: {
-            labels: {!! json_encode(array_keys($apoiadoresPorBairro)) !!},
-            datasets: [{
-                label: 'Apoiadores',
-                data: {!! json_encode(array_values($apoiadoresPorBairro)) !!},
-                backgroundColor: 'rgba(54, 162, 235, 0.2)',
-                borderColor: 'rgba(54, 162, 235, 1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-
-    // Gráfico de Reclamações por Status
-    const reclamacoesCtx = document.getElementById('reclamacoesChart').getContext('2d');
-    new Chart(reclamacoesCtx, {
-        type: 'doughnut',
-        data: {
-            labels: {!! json_encode(array_keys($reclamacoesPorStatus)) !!},
-            datasets: [{
-                data: {!! json_encode(array_values($reclamacoesPorStatus)) !!},
-                backgroundColor: [
+    @php
+        $apoiadoresChartData = [
+            'labels' => array_keys($apoiadoresPorBairro),
+            'datasets' => [[
+                'label' => 'Apoiadores',
+                'data' => array_values($apoiadoresPorBairro),
+                'backgroundColor' => 'rgba(54, 162, 235, 0.2)',
+                'borderColor' => 'rgba(54, 162, 235, 1)',
+                'borderWidth' => 1,
+            ]],
+        ];
+        $reclamacoesChartData = [
+            'labels' => array_keys($reclamacoesPorStatus),
+            'datasets' => [[
+                'data' => array_values($reclamacoesPorStatus),
+                'backgroundColor' => [
                     'rgba(255, 99, 132, 0.2)',
                     'rgba(54, 162, 235, 0.2)',
                     'rgba(255, 205, 86, 0.2)',
-                    'rgba(75, 192, 192, 0.2)'
+                    'rgba(75, 192, 192, 0.2)',
                 ],
-                borderColor: [
+                'borderColor' => [
                     'rgba(255, 99, 132, 1)',
                     'rgba(54, 162, 235, 1)',
                     'rgba(255, 205, 86, 1)',
-                    'rgba(75, 192, 192, 1)'
+                    'rgba(75, 192, 192, 1)',
                 ],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true
-        }
-    });
-});
-</script>
-@endpush
-@endsection 
+                'borderWidth' => 1,
+            ]],
+        ];
+    @endphp
+
+    <div class="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <x-card>
+            <x-slot:header>
+                <h3 class="text-lg font-semibold text-gray-800">Apoiadores por Bairro</h3>
+            </x-slot:header>
+            <x-chart id="apoiadoresChart" type="bar" :data="$apoiadoresChartData" :options="['responsive' => true, 'scales' => ['y' => ['beginAtZero' => true]]]" />
+        </x-card>
+        <x-card>
+            <x-slot:header>
+                <h3 class="text-lg font-semibold text-gray-800">Reclamações por Status</h3>
+            </x-slot:header>
+            <x-chart id="reclamacoesChart" type="doughnut" :data="$reclamacoesChartData" :options="['responsive' => true]" />
+        </x-card>
+    </div>
+
+    <x-alert variant="info">
+        <h5 class="mb-2 flex items-center gap-2 font-semibold"><i class="fas fa-info-circle"></i> Funcionalidade em Desenvolvimento</h5>
+        <p class="mb-2">Esta página de análise de dados está sendo desenvolvida. Em breve você poderá:</p>
+        <ul class="list-inside list-disc space-y-1">
+            <li>Visualizar gráficos interativos</li>
+            <li>Filtrar dados por período</li>
+            <li>Exportar relatórios</li>
+            <li>Comparar dados entre períodos</li>
+        </ul>
+    </x-alert>
+</div>
+
+@endsection

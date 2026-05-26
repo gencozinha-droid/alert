@@ -4,301 +4,225 @@
 @section('page-title', 'Detalhes da Reclamação')
 
 @section('content')
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    <i class="fas fa-exclamation-triangle me-2"></i>
-                    Reclamação #{{ $reclamacao->id }} - {{ $reclamacao->titulo }}
-                </h5>
-                <div>
-                    <a href="{{ route('reclamacoes.edit', $reclamacao) }}" class="btn btn-warning btn-sm">
-                        <i class="fas fa-edit me-2"></i>Editar
-                    </a>
-                    <a href="{{ route('reclamacoes.index') }}" class="btn btn-secondary btn-sm">
-                        <i class="fas fa-arrow-left me-2"></i>Voltar
-                    </a>
-                </div>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-8">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <h6 class="text-muted mb-3">Informações da Reclamação</h6>
-                                <table class="table table-borderless">
-                                    <tr>
-                                        <td><strong>ID:</strong></td>
-                                        <td><span class="badge bg-secondary">#{{ $reclamacao->id }}</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Título:</strong></td>
-                                        <td>{{ $reclamacao->titulo }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Categoria:</strong></td>
-                                        <td>
-                                            @switch($reclamacao->categoria)
-                                                @case('infraestrutura')
-                                                    <span class="badge bg-primary">Infraestrutura</span>
-                                                    @break
-                                                @case('saude')
-                                                    <span class="badge bg-danger">Saúde</span>
-                                                    @break
-                                                @case('educacao')
-                                                    <span class="badge bg-info">Educação</span>
-                                                    @break
-                                                @case('seguranca')
-                                                    <span class="badge bg-dark">Segurança</span>
-                                                    @break
-                                                @case('transporte')
-                                                    <span class="badge bg-warning">Transporte</span>
-                                                    @break
-                                                @case('meio_ambiente')
-                                                    <span class="badge bg-success">Meio Ambiente</span>
-                                                    @break
-                                                @default
-                                                    <span class="badge bg-secondary">{{ ucfirst($reclamacao->categoria) }}</span>
-                                            @endswitch
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Status:</strong></td>
-                                        <td>
-                                            @switch($reclamacao->status)
-                                                @case('pendente')
-                                                    <span class="badge bg-warning">Pendente</span>
-                                                    @break
-                                                @case('em_andamento')
-                                                    <span class="badge bg-info">Em Andamento</span>
-                                                    @break
-                                                @case('resolvido')
-                                                    <span class="badge bg-success">Resolvido</span>
-                                                    @break
-                                                @case('cancelado')
-                                                    <span class="badge bg-secondary">Cancelado</span>
-                                                    @break
-                                                @default
-                                                    <span class="badge bg-secondary">{{ ucfirst($reclamacao->status) }}</span>
-                                            @endswitch
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Prioridade:</strong></td>
-                                        <td>
-                                            @switch($reclamacao->prioridade)
-                                                @case('baixa')
-                                                    <span class="badge bg-success">Baixa</span>
-                                                    @break
-                                                @case('media')
-                                                    <span class="badge bg-warning">Média</span>
-                                                    @break
-                                                @case('alta')
-                                                    <span class="badge bg-danger">Alta</span>
-                                                    @break
-                                                @case('urgente')
-                                                    <span class="badge bg-dark">Urgente</span>
-                                                    @break
-                                            @endswitch
-                                        </td>
-                                    </tr>
-                                    @if($reclamacao->local)
-                                    <tr>
-                                        <td><strong>Local:</strong></td>
-                                        <td>{{ $reclamacao->local }}</td>
-                                    </tr>
-                                    @endif
-                                    <tr>
-                                        <td><strong>Data:</strong></td>
-                                        <td>{{ $reclamacao->created_at->format('d/m/Y H:i') }}</td>
-                                    </tr>
-                                </table>
+<div class="mx-auto max-w-7xl p-4">
+    <x-card>
+        <x-slot:header>
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                <i class="fas fa-exclamation-triangle text-alert-primary"></i>
+                Reclamação #{{ $reclamacao->id }} - {{ $reclamacao->titulo }}
+            </h3>
+        </x-slot:header>
+        <x-slot:actions>
+            <x-button href="{{ route('reclamacoes.edit', $reclamacao) }}" variant="warning" size="sm">
+                <i class="fas fa-edit"></i> Editar
+            </x-button>
+            <x-button href="{{ route('reclamacoes.index') }}" variant="secondary" size="sm">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </x-button>
+        </x-slot:actions>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+            <div class="md:col-span-8">
+                <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+                    <div class="md:col-span-6">
+                        <h6 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Informações da Reclamação</h6>
+                        <dl class="space-y-3 text-sm">
+                            <div class="flex gap-4">
+                                <dt class="w-28 font-semibold text-gray-700">ID:</dt>
+                                <dd><x-badge variant="secondary">#{{ $reclamacao->id }}</x-badge></dd>
                             </div>
-                            
-                            <div class="col-md-6">
-                                <h6 class="text-muted mb-3">Informações do Apoiador</h6>
-                                <table class="table table-borderless">
-                                    <tr>
-                                        <td><strong>Nome:</strong></td>
-                                        <td>{{ $reclamacao->apoiador->nome }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Email:</strong></td>
-                                        <td>{{ $reclamacao->apoiador->email }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>Telefone:</strong></td>
-                                        <td>{{ $reclamacao->apoiador->telefone }}</td>
-                                    </tr>
-                                    @if($reclamacao->apoiador->cidade)
-                                    <tr>
-                                        <td><strong>Cidade:</strong></td>
-                                        <td>{{ $reclamacao->apoiador->cidade }}, {{ $reclamacao->apoiador->estado }}</td>
-                                    </tr>
-                                    @endif
-                                </table>
+                            <div class="flex gap-4">
+                                <dt class="w-28 font-semibold text-gray-700">Título:</dt>
+                                <dd class="text-gray-600">{{ $reclamacao->titulo }}</dd>
                             </div>
-                        </div>
-                        
-                        <div class="mt-4">
-                            <h6 class="text-muted mb-3">Descrição</h6>
-                            <div class="p-3 bg-light rounded">
-                                {{ $reclamacao->descricao }}
+                            <div class="flex items-center gap-4">
+                                <dt class="w-28 font-semibold text-gray-700">Categoria:</dt>
+                                <dd>
+                                    @switch($reclamacao->categoria)
+                                        @case('infraestrutura') <x-badge variant="primary">Infraestrutura</x-badge> @break
+                                        @case('saude') <x-badge variant="danger">Saúde</x-badge> @break
+                                        @case('educacao') <x-badge variant="info">Educação</x-badge> @break
+                                        @case('seguranca') <x-badge variant="secondary">Segurança</x-badge> @break
+                                        @case('transporte') <x-badge variant="warning">Transporte</x-badge> @break
+                                        @case('meio_ambiente') <x-badge variant="success">Meio Ambiente</x-badge> @break
+                                        @default <x-badge variant="secondary">{{ ucfirst($reclamacao->categoria) }}</x-badge>
+                                    @endswitch
+                                </dd>
                             </div>
-                        </div>
-                        
-                        @if($reclamacao->observacoes)
-                        <div class="mt-4">
-                            <h6 class="text-muted mb-3">Observações</h6>
-                            <div class="p-3 bg-light rounded">
-                                {{ $reclamacao->observacoes }}
+                            <div class="flex items-center gap-4">
+                                <dt class="w-28 font-semibold text-gray-700">Status:</dt>
+                                <dd>
+                                    @switch($reclamacao->status)
+                                        @case('pendente') <x-badge variant="warning">Pendente</x-badge> @break
+                                        @case('em_andamento') <x-badge variant="info">Em Andamento</x-badge> @break
+                                        @case('resolvido') <x-badge variant="success">Resolvido</x-badge> @break
+                                        @case('cancelado') <x-badge variant="secondary">Cancelado</x-badge> @break
+                                        @default <x-badge variant="secondary">{{ ucfirst($reclamacao->status) }}</x-badge>
+                                    @endswitch
+                                </dd>
                             </div>
-                        </div>
-                        @endif
+                            <div class="flex items-center gap-4">
+                                <dt class="w-28 font-semibold text-gray-700">Prioridade:</dt>
+                                <dd>
+                                    @switch($reclamacao->prioridade)
+                                        @case('baixa') <x-badge variant="success">Baixa</x-badge> @break
+                                        @case('media') <x-badge variant="warning">Média</x-badge> @break
+                                        @case('alta') <x-badge variant="danger">Alta</x-badge> @break
+                                        @case('urgente') <x-badge variant="secondary">Urgente</x-badge> @break
+                                    @endswitch
+                                </dd>
+                            </div>
+                            @if($reclamacao->local)
+                            <div class="flex gap-4">
+                                <dt class="w-28 font-semibold text-gray-700">Local:</dt>
+                                <dd class="text-gray-600">{{ $reclamacao->local }}</dd>
+                            </div>
+                            @endif
+                            <div class="flex gap-4">
+                                <dt class="w-28 font-semibold text-gray-700">Data:</dt>
+                                <dd class="text-gray-600">{{ $reclamacao->created_at->format('d/m/Y H:i') }}</dd>
+                            </div>
+                        </dl>
                     </div>
-                    
-                    <div class="col-md-4">
-                        <div class="card bg-light">
-                            <div class="card-body text-center">
-                                <div class="avatar-lg mx-auto mb-3">
-                                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 80px; height: 80px; font-size: 2rem;">
-                                        {{ strtoupper(substr($reclamacao->apoiador->nome, 0, 1)) }}
-                                    </div>
-                                </div>
-                                <h5>{{ $reclamacao->apoiador->nome }}</h5>
-                                <p class="text-muted">{{ $reclamacao->apoiador->email }}</p>
-                                
-                                <div class="row text-center mt-4">
-                                    <div class="col-6">
-                                        <h4 class="text-primary">{{ $reclamacao->apoiador->reclamacoes->count() }}</h4>
-                                        <small class="text-muted">Total Reclamações</small>
-                                    </div>
-                                    <div class="col-6">
-                                        <h4 class="text-success">{{ $reclamacao->apoiador->reclamacoes->where('status', 'resolvido')->count() }}</h4>
-                                        <small class="text-muted">Resolvidas</small>
-                                    </div>
-                                </div>
-                                
-                                <div class="mt-4">
-                                    <h6 class="text-muted">Pontuação desta Reclamação</h6>
-                                    <div class="progress mb-2" style="height: 20px;">
-                                        <div class="progress-bar bg-success" style="width: {{ $reclamacao->pontuacao }}%">
-                                            {{ $reclamacao->pontuacao }}/100
-                                        </div>
-                                    </div>
-                                    <small class="text-muted">
-                                        @if($reclamacao->pontuacao >= 76)
-                                            <i class="fas fa-exclamation-triangle text-danger"></i> Problema Crítico
-                                        @elseif($reclamacao->pontuacao >= 51)
-                                            <i class="fas fa-exclamation-triangle text-warning"></i> Problema Importante
-                                        @elseif($reclamacao->pontuacao >= 26)
-                                            <i class="fas fa-info-circle text-info"></i> Problema Moderado
-                                        @else
-                                            <i class="fas fa-check-circle text-success"></i> Problema Menor
-                                        @endif
-                                    </small>
-                                </div>
+
+                    <div class="md:col-span-6">
+                        <h6 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Informações do Apoiador</h6>
+                        <dl class="space-y-3 text-sm">
+                            <div class="flex gap-4">
+                                <dt class="w-28 font-semibold text-gray-700">Nome:</dt>
+                                <dd class="text-gray-600">{{ $reclamacao->apoiador->nome }}</dd>
                             </div>
-                        </div>
-                        
-                        <div class="card mt-3">
-                            <div class="card-header">
-                                <h6 class="mb-0">
-                                    <i class="fas fa-chart-line me-2"></i>
-                                    Estatísticas do Apoiador
-                                </h6>
+                            <div class="flex gap-4">
+                                <dt class="w-28 font-semibold text-gray-700">Email:</dt>
+                                <dd class="text-gray-600">{{ $reclamacao->apoiador->email }}</dd>
                             </div>
-                            <div class="card-body">
-                                <div class="row text-center">
-                                    <div class="col-6">
-                                        <h5 class="text-info">{{ number_format($mediaPontuacao, 1) }}</h5>
-                                        <small class="text-muted">Pontuação Média</small>
-                                    </div>
-                                    <div class="col-6">
-                                        <h5 class="text-warning">{{ $reclamacoesResolvidas }}</h5>
-                                        <small class="text-muted">Resolvidas</small>
-                                    </div>
-                                </div>
+                            <div class="flex gap-4">
+                                <dt class="w-28 font-semibold text-gray-700">Telefone:</dt>
+                                <dd class="text-gray-600">{{ $reclamacao->apoiador->telefone }}</dd>
                             </div>
-                        </div>
+                            @if($reclamacao->apoiador->cidade)
+                            <div class="flex gap-4">
+                                <dt class="w-28 font-semibold text-gray-700">Cidade:</dt>
+                                <dd class="text-gray-600">{{ $reclamacao->apoiador->cidade }}, {{ $reclamacao->apoiador->estado }}</dd>
+                            </div>
+                            @endif
+                        </dl>
                     </div>
                 </div>
-                
-                @if($reclamacoesRelacionadas->count() > 0)
-                <div class="mt-4">
-                    <h6 class="text-muted mb-3">
-                        <i class="fas fa-history me-2"></i>
-                        Outras Reclamações deste Apoiador
-                    </h6>
-                    <div class="table-responsive">
-                        <table class="table table-sm">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Título</th>
-                                    <th>Status</th>
-                                    <th>Prioridade</th>
-                                    <th>Data</th>
-                                    <th>Pontuação</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($reclamacoesRelacionadas->take(5) as $relacionada)
-                                <tr>
-                                    <td><span class="badge bg-secondary">#{{ $relacionada->id }}</span></td>
-                                    <td>
-                                        <div class="text-truncate" style="max-width: 150px;" title="{{ $relacionada->titulo }}">
-                                            {{ $relacionada->titulo }}
-                                        </div>
-                                    </td>
-                                    <td>
-                                        @switch($relacionada->status)
-                                            @case('pendente')
-                                                <span class="badge bg-warning">Pendente</span>
-                                                @break
-                                            @case('em_andamento')
-                                                <span class="badge bg-info">Em Andamento</span>
-                                                @break
-                                            @case('resolvido')
-                                                <span class="badge bg-success">Resolvido</span>
-                                                @break
-                                            @case('cancelado')
-                                                <span class="badge bg-secondary">Cancelado</span>
-                                                @break
-                                        @endswitch
-                                    </td>
-                                    <td>
-                                        @switch($relacionada->prioridade)
-                                            @case('baixa')
-                                                <span class="badge bg-success">Baixa</span>
-                                                @break
-                                            @case('media')
-                                                <span class="badge bg-warning">Média</span>
-                                                @break
-                                            @case('alta')
-                                                <span class="badge bg-danger">Alta</span>
-                                                @break
-                                            @case('urgente')
-                                                <span class="badge bg-dark">Urgente</span>
-                                                @break
-                                        @endswitch
-                                    </td>
-                                    <td>
-                                        <small>{{ $relacionada->created_at->format('d/m/Y') }}</small>
-                                    </td>
-                                    <td>
-                                        <small>{{ $relacionada->pontuacao }}/100</small>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+
+                <div class="mt-6">
+                    <h6 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Descrição</h6>
+                    <div class="rounded-lg bg-gray-50 p-4 text-sm text-gray-700">{{ $reclamacao->descricao }}</div>
+                </div>
+
+                @if($reclamacao->observacoes)
+                <div class="mt-6">
+                    <h6 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Observações</h6>
+                    <div class="rounded-lg bg-gray-50 p-4 text-sm text-gray-700">{{ $reclamacao->observacoes }}</div>
                 </div>
                 @endif
             </div>
+
+            <div class="md:col-span-4">
+                <x-card>
+                    <div class="text-center">
+                        <div class="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-alert-primary text-2xl font-bold text-white">
+                            {{ strtoupper(substr($reclamacao->apoiador->nome, 0, 1)) }}
+                        </div>
+                        <h5 class="font-semibold text-gray-900">{{ $reclamacao->apoiador->nome }}</h5>
+                        <p class="text-sm text-gray-500">{{ $reclamacao->apoiador->email }}</p>
+
+                        <div class="mt-4 grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <p class="text-xl font-bold text-alert-primary">{{ $reclamacao->apoiador->reclamacoes->count() }}</p>
+                                <p class="text-xs text-gray-500">Total Reclamações</p>
+                            </div>
+                            <div>
+                                <p class="text-xl font-bold text-green-600">{{ $reclamacao->apoiador->reclamacoes->where('status', 'resolvido')->count() }}</p>
+                                <p class="text-xs text-gray-500">Resolvidas</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h6 class="mb-2 text-sm text-gray-500">Pontuação desta Reclamação</h6>
+                            <div class="mx-auto h-5 w-full max-w-xs overflow-hidden rounded-full bg-gray-200">
+                                <div class="flex h-full items-center justify-center rounded-full bg-green-500 text-xs font-semibold text-white" style="width: {{ $reclamacao->pontuacao }}%">
+                                    {{ $reclamacao->pontuacao }}/100
+                                </div>
+                            </div>
+                            <p class="mt-2 text-xs text-gray-500">
+                                @if($reclamacao->pontuacao >= 76)
+                                    <i class="fas fa-exclamation-triangle text-red-600"></i> Problema Crítico
+                                @elseif($reclamacao->pontuacao >= 51)
+                                    <i class="fas fa-exclamation-triangle text-amber-500"></i> Problema Importante
+                                @elseif($reclamacao->pontuacao >= 26)
+                                    <i class="fas fa-info-circle text-cyan-600"></i> Problema Moderado
+                                @else
+                                    <i class="fas fa-check-circle text-green-600"></i> Problema Menor
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                </x-card>
+
+                <x-card title="Estatísticas do Apoiador" icon="chart-line" class="mt-4">
+                    <div class="grid grid-cols-2 gap-4 text-center">
+                        <div>
+                            <p class="text-lg font-bold text-cyan-600">{{ number_format($mediaPontuacao, 1) }}</p>
+                            <p class="text-xs text-gray-500">Pontuação Média</p>
+                        </div>
+                        <div>
+                            <p class="text-lg font-bold text-amber-500">{{ $reclamacoesResolvidas }}</p>
+                            <p class="text-xs text-gray-500">Resolvidas</p>
+                        </div>
+                    </div>
+                </x-card>
+            </div>
         </div>
-    </div>
+
+        @if($reclamacoesRelacionadas->count() > 0)
+        <div class="mt-8 border-t border-gray-200 pt-6">
+            <h6 class="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
+                <i class="fas fa-history"></i> Outras Reclamações deste Apoiador
+            </h6>
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-3 py-2 font-semibold text-gray-700">ID</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Título</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Status</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Prioridade</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Data</th>
+                        <th class="px-3 py-2 font-semibold text-gray-700">Pontuação</th>
+                    </tr>
+                </x-slot:head>
+                @foreach($reclamacoesRelacionadas->take(5) as $relacionada)
+                <tr class="hover:bg-gray-50">
+                    <td class="px-3 py-2"><x-badge variant="secondary">#{{ $relacionada->id }}</x-badge></td>
+                    <td class="max-w-[150px] truncate px-3 py-2 text-gray-700" title="{{ $relacionada->titulo }}">{{ $relacionada->titulo }}</td>
+                    <td class="px-3 py-2">
+                        @switch($relacionada->status)
+                            @case('pendente') <x-badge variant="warning">Pendente</x-badge> @break
+                            @case('em_andamento') <x-badge variant="info">Em Andamento</x-badge> @break
+                            @case('resolvido') <x-badge variant="success">Resolvido</x-badge> @break
+                            @case('cancelado') <x-badge variant="secondary">Cancelado</x-badge> @break
+                        @endswitch
+                    </td>
+                    <td class="px-3 py-2">
+                        @switch($relacionada->prioridade)
+                            @case('baixa') <x-badge variant="success">Baixa</x-badge> @break
+                            @case('media') <x-badge variant="warning">Média</x-badge> @break
+                            @case('alta') <x-badge variant="danger">Alta</x-badge> @break
+                            @case('urgente') <x-badge variant="secondary">Urgente</x-badge> @break
+                        @endswitch
+                    </td>
+                    <td class="px-3 py-2 text-sm text-gray-600">{{ $relacionada->created_at->format('d/m/Y') }}</td>
+                    <td class="px-3 py-2 text-sm text-gray-600">{{ $relacionada->pontuacao }}/100</td>
+                </tr>
+                @endforeach
+            </x-table>
+        </div>
+        @endif
+    </x-card>
 </div>
-@endsection 
+@endsection

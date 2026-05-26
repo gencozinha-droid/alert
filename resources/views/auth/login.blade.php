@@ -4,209 +4,116 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALERT - Login</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    @vite(['resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .login-container {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            max-width: 400px;
-            width: 100%;
-            padding: 2rem;
-        }
-        
-        .login-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-        
-        .login-header h1 {
-            color: #333;
-            font-weight: bold;
-            margin-bottom: 0.5rem;
-        }
-        
-        .login-header p {
-            color: #666;
-            font-size: 0.9rem;
-        }
-        
-        .form-control {
-            border-radius: 10px;
-            border: 2px solid #e1e5e9;
-            padding: 12px 15px;
-            transition: all 0.3s ease;
-        }
-        
-        .form-control:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
-        }
-        
-        .btn-login {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            border-radius: 10px;
-            padding: 12px;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-login:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-        
-        .input-group-text {
-            background: transparent;
-            border: 2px solid #e1e5e9;
-            border-right: none;
-            border-radius: 10px 0 0 10px;
-        }
-        
-        .form-control {
-            border-left: none;
-            border-radius: 0 10px 10px 0;
-        }
-        
-        .alert {
-            border-radius: 10px;
-            border: none;
-        }
-    </style>
 </head>
-<body>
-    <div class="login-container">
-        <div class="login-header">
-            <h1><i class="fas fa-shield-alt text-primary me-2"></i>ALERT</h1>
-            <p>Sistema de Gestão Política</p>
+<body
+    class="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-500 to-purple-700 p-4"
+    x-data="loginForm({ loginUrl: @js(route('login')) })"
+>
+    <div class="w-full max-w-md rounded-2xl border border-white/20 bg-white/95 p-8 shadow-xl backdrop-blur">
+        <div class="mb-8 text-center">
+            <h1 class="mb-2 text-2xl font-bold text-gray-800">
+                <i class="fas fa-shield-alt mr-2 text-indigo-600"></i>ALERT
+            </h1>
+            <p class="text-sm text-gray-600">Sistema de Gestão Política</p>
         </div>
-        
+
         @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0">
+            <x-alert variant="danger" class="mb-4">
+                <ul class="list-inside list-disc text-sm">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
-            </div>
+            </x-alert>
         @endif
-        
-        <form method="POST" action="{{ route('login') }}">
+
+        <x-alert variant="danger" class="mb-4" x-show="feedback.type === 'danger'" x-cloak>
+            <i class="fas fa-exclamation-triangle mr-2"></i>
+            <span x-text="feedback.message"></span>
+        </x-alert>
+
+        <form method="POST" action="{{ route('login') }}" class="space-y-4" @submit.prevent="submitLogin($event)">
             @csrf
-            
-            <div class="mb-3">
-                <div class="input-group">
-                    <span class="input-group-text">
+
+            <div>
+                <label for="email" class="sr-only">Email</label>
+                <div class="flex overflow-hidden rounded-lg border-2 border-gray-200 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-200">
+                    <span class="flex items-center bg-transparent px-3 text-gray-500">
                         <i class="fas fa-envelope"></i>
                     </span>
-                    <input type="email" class="form-control @error('email') is-invalid @enderror" 
-                           id="email" name="email" placeholder="Seu email" 
-                           value="{{ old('email') }}" required autocomplete="email" autofocus>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Seu email"
+                        value="{{ old('email') }}"
+                        required
+                        autocomplete="email"
+                        autofocus
+                        class="w-full border-0 px-3 py-3 text-sm outline-none @error('email') ring-2 ring-red-400 @enderror"
+                    >
                 </div>
                 @error('email')
-                    <div class="invalid-feedback d-block">
-                        {{ $message }}
-                    </div>
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
             </div>
-            
-            <div class="mb-3">
-                <div class="input-group">
-                    <span class="input-group-text">
+
+            <div>
+                <label for="password" class="sr-only">Senha</label>
+                <div class="flex overflow-hidden rounded-lg border-2 border-gray-200 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-200">
+                    <span class="flex items-center bg-transparent px-3 text-gray-500">
                         <i class="fas fa-lock"></i>
                     </span>
-                    <input type="password" class="form-control @error('password') is-invalid @enderror" 
-                           id="password" name="password" placeholder="Sua senha" 
-                           required autocomplete="current-password">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Sua senha"
+                        required
+                        autocomplete="current-password"
+                        class="w-full border-0 px-3 py-3 text-sm outline-none @error('password') ring-2 ring-red-400 @enderror"
+                    >
                 </div>
                 @error('password')
-                    <div class="invalid-feedback d-block">
-                        {{ $message }}
-                    </div>
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
             </div>
-            
-            <div class="mb-3 form-check">
-                <input type="checkbox" class="form-check-input" id="remember" name="remember" 
-                       {{ old('remember') ? 'checked' : '' }}>
-                <label class="form-check-label" for="remember">
-                    Lembrar-me
-                </label>
-            </div>
-            
-            <button type="submit" class="btn btn-primary btn-login w-100">
-                <i class="fas fa-sign-in-alt me-2"></i>Entrar
-            </button>
+
+            <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input
+                    type="checkbox"
+                    id="remember"
+                    name="remember"
+                    class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                    {{ old('remember') ? 'checked' : '' }}
+                >
+                Lembrar-me
+            </label>
+
+            <x-button
+                type="submit"
+                variant="primary"
+                class="w-full bg-gradient-to-br from-indigo-500 to-purple-700 hover:from-indigo-600 hover:to-purple-800 focus:ring-indigo-500"
+                x-bind:disabled="loading"
+            >
+                <i class="fas fa-sign-in-alt" x-show="!loading"></i>
+                <i class="fas fa-spinner fa-spin" x-show="loading" x-cloak></i>
+                <span x-text="loading ? 'Entrando...' : 'Entrar'"></span>
+            </x-button>
         </form>
-        
-        <div class="text-center mt-3">
+
+        <div class="mt-6 text-center">
             <p class="mb-2">
-                <a href="{{ route('register') }}" class="text-decoration-none">
-                    <i class="fas fa-user-plus me-1"></i>Não tem uma conta? Cadastre-se
+                <a href="{{ route('register') }}" class="text-sm text-indigo-700 no-underline hover:underline">
+                    <i class="fas fa-user-plus mr-1"></i>Não tem uma conta? Cadastre-se
                 </a>
             </p>
-            <small class="text-muted">
+            <small class="text-xs text-gray-500">
                 © 2025 ALERT - Todos os direitos reservados
             </small>
         </div>
     </div>
-    
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.querySelector('form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const formData = new FormData(this);
-            
-            // Adicionar token CSRF
-            const csrfToken = document.querySelector('input[name="_token"]').value;
-            
-            fetch('{{ route("login") }}', {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken
-                }
-            })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Erro na requisição');
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    window.location.href = data.redirect;
-                } else {
-                    alert(data.message || 'Erro no login');
-                }
-            })
-            .catch(error => {
-                console.error('Erro:', error);
-                alert('Erro no login. Tente novamente.');
-            });
-        });
-    </script>
 </body>
-</html> 
-</html> 
-
-
-
-
-
-
+</html>

@@ -3,282 +3,145 @@
 @section('title', 'Novo Projeto')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">
-                            <i class="fas fa-plus text-primary"></i>
-                            Novo Projeto
-                        </h5>
-                        <a href="{{ route('projetos.index') }}" class="btn btn-outline-secondary btn-sm">
-                            <i class="fas fa-arrow-left"></i> Voltar
-                        </a>
-                    </div>
+<div
+    class="mx-auto max-w-7xl p-4"
+    x-data="{
+        dataInicio: @js(old('data_inicio', '')),
+        dataFim: @js(old('data_fim', '')),
+        dataErro: '',
+        validarDataFim() {
+            this.dataErro = '';
+            if (this.dataInicio && this.dataFim && this.dataFim < this.dataInicio) {
+                this.dataErro = 'A data de fim não pode ser anterior à data de início';
+                this.dataFim = '';
+            }
+        },
+    }"
+>
+    <x-card title="Novo Projeto" icon="plus">
+        <x-slot:actions>
+            <x-button href="{{ route('projetos.index') }}" variant="secondary" size="sm">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </x-button>
+        </x-slot:actions>
+
+        <form action="{{ route('projetos.store') }}" method="POST" enctype="multipart/form-data">
+            @csrf
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="md:col-span-6">
+                    <x-select label="Tipo de Projeto" name="tipo"  required>
+                        <option value="">Selecione o tipo</option>
+                        @foreach($tipos as $value => $label)
+                            <option value="{{ $value }}" {{ old('tipo') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </x-select>
                 </div>
-                <div class="card-body">
-                    <form action="{{ route('projetos.store') }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        
-                        <div class="row">
-                            <!-- Tipo e Título -->
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="tipo" class="form-label">Tipo de Projeto *</label>
-                                    <select name="tipo" id="tipo" class="form-select @error('tipo') is-invalid @enderror" required>
-                                        <option value="">Selecione o tipo</option>
-                                        @foreach($tipos as $value => $label)
-                                            <option value="{{ $value }}" {{ old('tipo') == $value ? 'selected' : '' }}>
-                                                {{ $label }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @error('tipo')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="titulo" class="form-label">Título *</label>
-                                    <input type="text" name="titulo" id="titulo" class="form-control @error('titulo') is-invalid @enderror" 
-                                           value="{{ old('titulo') }}" required>
-                                    @error('titulo')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Descrição -->
-                        <div class="mb-3">
-                            <label for="descricao" class="form-label">Descrição *</label>
-                            <textarea name="descricao" id="descricao" rows="4" class="form-control @error('descricao') is-invalid @enderror" required>{{ old('descricao') }}</textarea>
-                            @error('descricao')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="row">
-                            <!-- Status e Responsável -->
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="status" class="form-label">Status *</label>
-                                    <select name="status" id="status" class="form-select @error('status') is-invalid @enderror" required>
-                                        <option value="">Selecione o status</option>
-                                        @foreach($status as $value => $label)
-                                            <option value="{{ $value }}" {{ old('status') == $value ? 'selected' : '' }}>
-                                                {{ $label }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @error('status')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="responsavel" class="form-label">Responsável</label>
-                                    <input type="text" name="responsavel" id="responsavel" class="form-control @error('responsavel') is-invalid @enderror" 
-                                           value="{{ old('responsavel') }}">
-                                    @error('responsavel')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <!-- Localização -->
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="bairro" class="form-label">Bairro</label>
-                                    <select name="bairro" id="bairro" class="form-select @error('bairro') is-invalid @enderror">
-                                        <option value="">Selecione o bairro</option>
-                                        @foreach($bairros as $bairro)
-                                            <option value="{{ $bairro->nome }}" {{ old('bairro') == $bairro->nome ? 'selected' : '' }}>
-                                                {{ $bairro->nome }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @error('bairro')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="endereco" class="form-label">Endereço</label>
-                                    <input type="text" name="endereco" id="endereco" class="form-control @error('endereco') is-invalid @enderror" 
-                                           value="{{ old('endereco') }}">
-                                    @error('endereco')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="apoiador_id" class="form-label">Apoiador</label>
-                                    <select name="apoiador_id" id="apoiador_id" class="form-select @error('apoiador_id') is-invalid @enderror">
-                                        <option value="">Selecione o apoiador</option>
-                                        @foreach($apoiadores as $apoiador)
-                                            <option value="{{ $apoiador->id }}" {{ old('apoiador_id') == $apoiador->id ? 'selected' : '' }}>
-                                                {{ $apoiador->nome }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @error('apoiador_id')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <!-- Coordenadas -->
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="latitude" class="form-label">Latitude</label>
-                                    <input type="number" step="any" name="latitude" id="latitude" class="form-control @error('latitude') is-invalid @enderror" 
-                                           value="{{ old('latitude') }}">
-                                    @error('latitude')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="longitude" class="form-label">Longitude</label>
-                                    <input type="number" step="any" name="longitude" id="longitude" class="form-control @error('longitude') is-invalid @enderror" 
-                                           value="{{ old('longitude') }}">
-                                    @error('longitude')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <!-- Datas -->
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="data_inicio" class="form-label">Data de Início</label>
-                                    <input type="date" name="data_inicio" id="data_inicio" class="form-control @error('data_inicio') is-invalid @enderror" 
-                                           value="{{ old('data_inicio') }}">
-                                    @error('data_inicio')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="data_fim" class="form-label">Data de Fim</label>
-                                    <input type="date" name="data_fim" id="data_fim" class="form-control @error('data_fim') is-invalid @enderror" 
-                                           value="{{ old('data_fim') }}">
-                                    @error('data_fim')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="data_agendamento" class="form-label">Data Agendada</label>
-                                    <input type="date" name="data_agendamento" id="data_agendamento" class="form-control @error('data_agendamento') is-invalid @enderror" 
-                                           value="{{ old('data_agendamento') }}">
-                                    @error('data_agendamento')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <!-- Orçamento e Progresso -->
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="orcamento" class="form-label">Orçamento (R$)</label>
-                                    <input type="number" step="0.01" name="orcamento" id="orcamento" class="form-control @error('orcamento') is-invalid @enderror" 
-                                           value="{{ old('orcamento') }}">
-                                    @error('orcamento')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="percentual_conclusao" class="form-label">Percentual de Conclusão (%)</label>
-                                    <input type="number" min="0" max="100" name="percentual_conclusao" id="percentual_conclusao" 
-                                           class="form-control @error('percentual_conclusao') is-invalid @enderror" 
-                                           value="{{ old('percentual_conclusao') }}">
-                                    @error('percentual_conclusao')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="pontuacao" class="form-label">Pontuação (1-5)</label>
-                                    <input type="number" min="1" max="5" name="pontuacao" id="pontuacao" class="form-control @error('pontuacao') is-invalid @enderror" 
-                                           value="{{ old('pontuacao') }}">
-                                    @error('pontuacao')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Tags -->
-                        <div class="mb-3">
-                            <label for="tags" class="form-label">Tags</label>
-                            <input type="text" name="tags" id="tags" class="form-control @error('tags') is-invalid @enderror" 
-                                   value="{{ old('tags') }}" placeholder="educação, mobilidade, saúde (separadas por vírgula)">
-                            <small class="form-text text-muted">Separe as tags por vírgula</small>
-                            @error('tags')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Anexos -->
-                        <div class="mb-3">
-                            <label for="anexos" class="form-label">Anexos</label>
-                            <input type="file" name="anexos[]" id="anexos" class="form-control @error('anexos') is-invalid @enderror" multiple>
-                            <small class="form-text text-muted">Você pode selecionar múltiplos arquivos</small>
-                            @error('anexos')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Botões -->
-                        <div class="d-flex justify-content-end gap-2">
-                            <a href="{{ route('projetos.index') }}" class="btn btn-secondary">
-                                <i class="fas fa-times"></i> Cancelar
-                            </a>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> Criar Projeto
-                            </button>
-                        </div>
-                    </form>
+                <div class="md:col-span-6">
+                    <x-input label="Título" name="titulo" :value="old('titulo')" required />
                 </div>
             </div>
-        </div>
-    </div>
+
+            <x-textarea label="Descrição" name="descricao"  rows="4" :value="old('descricao')" required/>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="md:col-span-6">
+                    <x-select label="Status" name="status"  required>
+                        <option value="">Selecione o status</option>
+                        @foreach($status as $value => $label)
+                            <option value="{{ $value }}" {{ old('status') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
+                <div class="md:col-span-6">
+                    <x-input label="Responsável" name="responsavel" :value="old('responsavel')" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="md:col-span-4">
+                    <x-select label="Bairro" name="bairro" >
+                        <option value="">Selecione o bairro</option>
+                        @foreach($bairros as $bairro)
+                            <option value="{{ $bairro->nome }}" {{ old('bairro') == $bairro->nome ? 'selected' : '' }}>{{ $bairro->nome }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
+                <div class="md:col-span-4">
+                    <x-input label="Endereço" name="endereco" :value="old('endereco')" />
+                </div>
+                <div class="md:col-span-4">
+                    <x-select label="Apoiador" name="apoiador_id" >
+                        <option value="">Selecione o apoiador</option>
+                        @foreach($apoiadores as $apoiador)
+                            <option value="{{ $apoiador->id }}" {{ old('apoiador_id') == $apoiador->id ? 'selected' : '' }}>{{ $apoiador->nome }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="md:col-span-6">
+                    <x-input label="Latitude" name="latitude" type="number" step="any" :value="old('latitude')" />
+                </div>
+                <div class="md:col-span-6">
+                    <x-input label="Longitude" name="longitude" type="number" step="any" :value="old('longitude')" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="md:col-span-4">
+                    <label for="data_inicio" class="mb-1 block text-sm font-medium text-gray-700">Data de Início</label>
+                    <input
+                        type="date"
+                        name="data_inicio"
+                        id="data_inicio"
+                        x-model="dataInicio"
+                        value="{{ old('data_inicio') }}"
+                        class="w-full rounded border border-gray-300 p-2 text-sm shadow-sm focus:border-alert-primary focus:outline-none focus:ring-2 focus:ring-alert-primary/20"
+                    >
+                </div>
+                <div class="md:col-span-4">
+                    <label for="data_fim" class="mb-1 block text-sm font-medium text-gray-700">Data de Fim</label>
+                    <input
+                        type="date"
+                        name="data_fim"
+                        id="data_fim"
+                        x-model="dataFim"
+                        @change="validarDataFim()"
+                        value="{{ old('data_fim') }}"
+                        class="w-full rounded border border-gray-300 p-2 text-sm shadow-sm focus:border-alert-primary focus:outline-none focus:ring-2 focus:ring-alert-primary/20"
+                    >
+                    <p class="mt-1 text-sm text-red-600" x-show="dataErro" x-text="dataErro" x-cloak></p>
+                </div>
+                <div class="md:col-span-4">
+                    <x-input label="Data Agendada" name="data_agendamento" type="date" :value="old('data_agendamento')" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                <div class="md:col-span-4">
+                    <x-input label="Orçamento (R$)" name="orcamento" type="number" step="0.01" :value="old('orcamento')" />
+                </div>
+                <div class="md:col-span-4">
+                    <x-input label="Percentual de Conclusão (%)" name="percentual_conclusao" type="number" min="0" max="100" :value="old('percentual_conclusao')" />
+                </div>
+                <div class="md:col-span-4">
+                    <x-input label="Pontuação (1-5)" name="pontuacao" type="number" min="1" max="5" :value="old('pontuacao')" />
+                </div>
+            </div>
+
+            <x-input label="Tags" name="tags" :value="old('tags')" placeholder="educação, mobilidade, saúde (separadas por vírgula)" />
+            <p class="-mt-2 mb-4 text-xs text-gray-500">Separe as tags por vírgula</p>
+
+            <x-input label="Anexos" name="anexos[]" type="file" multiple />
+            <p class="-mt-2 mb-4 text-xs text-gray-500">Você pode selecionar múltiplos arquivos</p>
+
+            <div class="mt-4 flex flex-wrap justify-end gap-2">
+                <x-button href="{{ route('projetos.index') }}" variant="secondary"><i class="fas fa-times"></i> Cancelar</x-button>
+                <x-button type="submit" variant="primary"><i class="fas fa-save"></i> Criar Projeto</x-button>
+            </div>
+        </form>
+    </x-card>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    // Validação de datas
-    document.getElementById('data_fim').addEventListener('change', function() {
-        const dataInicio = document.getElementById('data_inicio').value;
-        const dataFim = this.value;
-        
-        if (dataInicio && dataFim && dataFim < dataInicio) {
-            alert('A data de fim não pode ser anterior à data de início');
-            this.value = '';
-        }
-    });
-</script>
-@endpush 
