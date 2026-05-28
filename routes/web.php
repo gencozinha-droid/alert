@@ -194,9 +194,27 @@ Route::group([], function () {
     Route::get('admin', [AdminController::class, 'index'])->name('admin.index');
     Route::get('area-administrativa', fn () => redirect()->route('admin.index'))->name('area-administrativa');
 
-    // Banner
-    Route::get('banner', [BannerController::class, 'index'])->name('banner.index');
-    Route::put('banner', [BannerController::class, 'update'])->name('banner.update');
+    // Admin — Atividades Recentes (dashboard)
+    Route::prefix('admin/atividades-recentes')->name('admin.atividades.')->group(function () {
+        Route::get('/',           [\App\Http\Controllers\Admin\AtividadeRecenteController::class, 'index'])  ->name('index');
+        Route::get('/criar',      [\App\Http\Controllers\Admin\AtividadeRecenteController::class, 'create']) ->name('create');
+        Route::post('/',          [\App\Http\Controllers\Admin\AtividadeRecenteController::class, 'store'])  ->name('store');
+        Route::get('/{atividade}/editar', [\App\Http\Controllers\Admin\AtividadeRecenteController::class, 'edit'])   ->name('edit');
+        Route::put('/{atividade}',        [\App\Http\Controllers\Admin\AtividadeRecenteController::class, 'update']) ->name('update');
+        Route::delete('/{atividade}',     [\App\Http\Controllers\Admin\AtividadeRecenteController::class, 'destroy'])->name('destroy');
+        Route::patch('/{atividade}/toggle',[\App\Http\Controllers\Admin\AtividadeRecenteController::class, 'togglePublicado'])->name('toggle');
+    });
+
+    // Banner — textos
+    Route::get('banner',  [BannerController::class, 'index']) ->name('banner.index');
+    Route::put('banner',  [BannerController::class, 'update'])->name('banner.update');
+
+    // Banner — imagens (multi-upload)
+    Route::post  ('banner/imagens',                [BannerController::class, 'storeImagem'])  ->name('banner.imagens.store');
+    Route::put   ('banner/imagens/{imagem}',        [BannerController::class, 'updateImagem']) ->name('banner.imagens.update');
+    Route::patch ('banner/imagens/{imagem}/toggle', [BannerController::class, 'toggleImagem']) ->name('banner.imagens.toggle');
+    Route::delete('banner/imagens/{imagem}',        [BannerController::class, 'destroyImagem'])->name('banner.imagens.destroy');
+    Route::post  ('banner/imagens/{imagem}/recortar',[BannerController::class, 'recortarImagem'])->name('banner.imagens.recortar');
 
     // Layout Config (sub-seção da área administrativa)
     Route::get('layout-configs', [LayoutConfigController::class, 'index'])->name('layout-configs.index');

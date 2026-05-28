@@ -1,7 +1,7 @@
 <div style="
-    background: linear-gradient(90deg, #8B1A1A 0%, #A52020 50%, #8B1A1A 100%);
-    border-bottom: 1px solid rgba(0,0,0,0.18);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    background: linear-gradient(90deg, #4D6977 0%, #5E7C8D 50%, #4D6977 100%);
+    border-bottom: 1px solid rgba(0,0,0,0.12);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
 ">
     <div style="
         display: flex;

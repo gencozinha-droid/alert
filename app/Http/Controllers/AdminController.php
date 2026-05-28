@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AtividadeRecente;
 use App\Models\LayoutConfig;
 use App\Models\User;
 
@@ -10,19 +11,42 @@ class AdminController extends Controller
     public function index()
     {
         $stats = [
-            'usuarios'   => User::count(),
-            'configs'    => LayoutConfig::count(),
+            'usuarios'             => User::count(),
+            'configs'              => LayoutConfig::count(),
+            'atividades_total'     => AtividadeRecente::count(),
+            'atividades_publicadas'=> AtividadeRecente::publicadas()->count(),
         ];
 
         $modulos = [
             [
-                'titulo'    => 'Layout do Sistema',
+                'titulo'    => 'Atividades Recentes',
+                'descricao' => 'Gerencie os cards exibidos no dashboard principal com imagem e texto.',
+                'icone'     => 'fa-stream',
+                'cor'       => 'text-[#5E7C8D]',
+                'bg'        => 'bg-[#5E7C8D]/10',
+                'rota'      => route('admin.atividades.index'),
+                'disponivel'=> true,
+                'badge'     => $stats['atividades_publicadas'] . ' publicadas',
+            ],
+            [
+                'titulo'    => 'Banner Principal',
+                'descricao' => 'Faça upload da foto e edite os textos do banner do sistema.',
+                'icone'     => 'fa-image',
+                'cor'       => 'text-rose-600',
+                'bg'        => 'bg-rose-50',
+                'rota'      => route('banner.index'),
+                'disponivel'=> true,
+                'badge'     => null,
+            ],
+            [
+                'titulo'    => 'Layout & Footer',
                 'descricao' => 'Edite footer, contato, links úteis e redes sociais.',
                 'icone'     => 'fa-palette',
                 'cor'       => 'text-violet-600',
                 'bg'        => 'bg-violet-50',
-                'rota'      => route('area-administrativa'),
+                'rota'      => route('layout-configs.edit'),
                 'disponivel'=> true,
+                'badge'     => null,
             ],
             [
                 'titulo'    => 'Usuários',
@@ -32,15 +56,17 @@ class AdminController extends Controller
                 'bg'        => 'bg-sky-50',
                 'rota'      => route('usuarios.index'),
                 'disponivel'=> true,
+                'badge'     => $stats['usuarios'] . ' cadastrados',
             ],
             [
-                'titulo'    => 'Configurações do Sistema',
+                'titulo'    => 'Configurações',
                 'descricao' => 'Cache, logs e parâmetros gerais da aplicação.',
                 'icone'     => 'fa-cogs',
                 'cor'       => 'text-slate-600',
                 'bg'        => 'bg-slate-50',
                 'rota'      => route('configuracoes.index'),
                 'disponivel'=> true,
+                'badge'     => null,
             ],
             [
                 'titulo'    => 'Backup',
@@ -50,24 +76,7 @@ class AdminController extends Controller
                 'bg'        => 'bg-emerald-50',
                 'rota'      => route('backup.index'),
                 'disponivel'=> true,
-            ],
-            [
-                'titulo'    => 'Menu e Navegação',
-                'descricao' => 'Personalize tópicos e itens do menu lateral.',
-                'icone'     => 'fa-bars',
-                'cor'       => 'text-amber-600',
-                'bg'        => 'bg-amber-50',
-                'rota'      => '#',
-                'disponivel'=> false,
-            ],
-            [
-                'titulo'    => 'Banner',
-                'descricao' => 'Faça upload da foto e edite os textos do banner principal.',
-                'icone'     => 'fa-image',
-                'cor'       => 'text-rose-600',
-                'bg'        => 'bg-rose-50',
-                'rota'      => route('banner.index'),
-                'disponivel'=> true,
+                'badge'     => null,
             ],
         ];
 

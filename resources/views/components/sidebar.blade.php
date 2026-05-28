@@ -32,6 +32,98 @@
         </div>
     </div>
 
+    {{-- ── STATS RÁPIDAS ── --}}
+    @if(isset($sidebarStats) && $sidebarStats)
+    <div style="
+        padding: .65rem .75rem;
+        border-bottom: 1px solid rgba(0,0,0,0.07);
+        background: rgba(255,255,255,0.22);
+    ">
+        <div style="font-size:.6rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:#8A8178; margin-bottom:.45rem; padding-left:.1rem;">
+            <i class="fas fa-chart-bar" style="color:#6A7D8F; margin-right:.3rem;"></i>Visão Geral
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.35rem;">
+
+            {{-- Apoiadores --}}
+            <div style="
+                background: rgba(94,124,141,0.1);
+                border: 1px solid rgba(94,124,141,0.18);
+                border-radius: 8px;
+                padding: .45rem .5rem;
+                display:flex; align-items:center; gap:.4rem;
+            ">
+                <i class="fas fa-users" style="color:#5E7C8D; font-size:.75rem; flex-shrink:0;"></i>
+                <div style="min-width:0;">
+                    <div style="font-size:.95rem; font-weight:700; color:#3A3735; line-height:1.1;">
+                        {{ $sidebarStats['apoiadores'] }}
+                    </div>
+                    <div style="font-size:.58rem; color:#7A7269; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        Apoiadores
+                    </div>
+                </div>
+            </div>
+
+            {{-- Tarefas Urgentes --}}
+            <div style="
+                background: rgba(200,154,98,0.1);
+                border: 1px solid rgba(200,154,98,0.22);
+                border-radius: 8px;
+                padding: .45rem .5rem;
+                display:flex; align-items:center; gap:.4rem;
+            ">
+                <i class="fas fa-exclamation-triangle" style="color:#C89A62; font-size:.75rem; flex-shrink:0;"></i>
+                <div style="min-width:0;">
+                    <div style="font-size:.95rem; font-weight:700; color:#3A3735; line-height:1.1;">
+                        {{ $sidebarStats['tarefas_urgentes'] }}
+                    </div>
+                    <div style="font-size:.58rem; color:#7A7269; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        Tarefas Urg.
+                    </div>
+                </div>
+            </div>
+
+            {{-- Demandas Urgentes --}}
+            <div style="
+                background: rgba(185,120,111,0.1);
+                border: 1px solid rgba(185,120,111,0.2);
+                border-radius: 8px;
+                padding: .45rem .5rem;
+                display:flex; align-items:center; gap:.4rem;
+            ">
+                <i class="fas fa-tasks" style="color:#B9786F; font-size:.75rem; flex-shrink:0;"></i>
+                <div style="min-width:0;">
+                    <div style="font-size:.95rem; font-weight:700; color:#3A3735; line-height:1.1;">
+                        {{ $sidebarStats['demandas_urgentes'] }}
+                    </div>
+                    <div style="font-size:.58rem; color:#7A7269; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        Demandas Urg.
+                    </div>
+                </div>
+            </div>
+
+            {{-- Engajamentos --}}
+            <div style="
+                background: rgba(126,159,139,0.1);
+                border: 1px solid rgba(126,159,139,0.2);
+                border-radius: 8px;
+                padding: .45rem .5rem;
+                display:flex; align-items:center; gap:.4rem;
+            ">
+                <i class="fas fa-comments" style="color:#7E9F8B; font-size:.75rem; flex-shrink:0;"></i>
+                <div style="min-width:0;">
+                    <div style="font-size:.95rem; font-weight:700; color:#3A3735; line-height:1.1;">
+                        {{ $sidebarStats['engajamentos'] }}
+                    </div>
+                    <div style="font-size:.58rem; color:#7A7269; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        Engajamentos
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @endif
+
     <nav class="flex-1 px-2 py-3">
         <div id="sidebar-accordion" data-collapse-parent="#sidebar-accordion">
 

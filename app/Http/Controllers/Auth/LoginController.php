@@ -18,7 +18,20 @@ class LoginController extends Controller
 
     public function showLoginForm()
     {
-        return view('auth.login');
+        $loginImagesPath = public_path('images/login');
+        $loginImages = [];
+
+        if (is_dir($loginImagesPath)) {
+            $files = glob($loginImagesPath . '/*.{jpg,jpeg,png,webp,gif}', GLOB_BRACE);
+            foreach ($files as $file) {
+                $loginImages[] = (object)[
+                    'image_url' => asset('images/login/' . basename($file)),
+                    'alt_text'  => 'Imagem de login',
+                ];
+            }
+        }
+
+        return view('auth.login', compact('loginImages'));
     }
 
     public function login(Request $request)

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Apoiador;
+use App\Models\AtividadeRecente;
 use App\Models\Reclamacao;
 use App\Models\Tarefa;
 use App\Models\Obra;
@@ -182,7 +183,12 @@ class DashboardController extends Controller
             'registros_hoje' => Registro::whereDate('created_at', today())->count(),
         ];
 
-        return view('dashboard.index', compact('estatisticas'));
+        $atividadesRecentes = AtividadeRecente::publicadas()
+            ->ordenadas()
+            ->limit(4)
+            ->get();
+
+        return view('dashboard.index', compact('estatisticas', 'atividadesRecentes'));
     }
 
     public function getStats()

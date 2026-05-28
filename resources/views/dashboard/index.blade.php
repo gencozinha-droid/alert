@@ -338,7 +338,7 @@ canvas.chart-inst { filter: none !important; }
 #hero-block .hb-photo-wrap {
     position: relative;
     flex-shrink: 0;
-    width: clamp(300px, 44%, 540px);
+    width: clamp(320px, 42%, 500px);
 }
 #hero-block .hb-photo-glow {
     position: absolute; inset: -20px;
@@ -350,7 +350,9 @@ canvas.chart-inst { filter: none !important; }
 #hero-block .hb-photo-frame {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    height: 310px;
+    min-height: 310px;
+    max-height: 310px;
     border-radius: 18px; overflow: hidden;
     background: linear-gradient(145deg, rgba(255,255,255,.55), rgba(236,231,225,.7));
     border: 2.5px solid rgba(185,120,111,.55);
@@ -555,10 +557,18 @@ canvas.chart-inst { filter: none !important; }
 </style>
 
 @php
-    $bannerFoto      = \App\Models\LayoutConfig::getValue('banner_foto', '');
     $bannerNome      = \App\Models\LayoutConfig::getValue('banner_nome', 'JOSÉ OLIVEIRA');
     $bannerSubtitulo = \App\Models\LayoutConfig::getValue('banner_subtitulo', 'Organização, transparência e resultado.');
     $bannerDescricao = \App\Models\LayoutConfig::getValue('banner_descricao', 'Gestão pública eficiente e integrada.');
+    // Múltiplas imagens do banner (nova fonte); fallback para banner_foto legado
+    $bannerImagens = \App\Models\BannerImagem::ativas()->ordenadas()->get();
+    if ($bannerImagens->isEmpty()) {
+        $legacyFoto = \App\Models\LayoutConfig::getValue('banner_foto', '');
+        if ($legacyFoto) {
+            $bannerImagens = collect([(object)['url' => asset('storage/'.$legacyFoto), 'object_fit' => 'cover']]);
+        }
+    }
+    $temBanner = $bannerImagens->isNotEmpty();
 @endphp
 
 {{-- ═══ HERO SECTION ═══ --}}
@@ -740,15 +750,23 @@ canvas.chart-inst { filter: none !important; }
 
         </div>
 
-        {{-- BANNER LATERAL (carousel) --}}
+        {{-- BANNER LATERAL (carousel multi-imagem) --}}
         <div class="hb-photo-wrap" style="display:none;" id="hb-photo-lg"
              x-data="hbBannerCarousel()" x-init="init()">
             <div class="hb-photo-glow"></div>
-            <div class="hb-photo-frame">
-                @if($bannerFoto)
-                    <img :src="slides[current]"
-                         alt="{{ $bannerNome }}"
-                         style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s ease;">
+            <div class="hb-photo-frame" style="position:relative;overflow:hidden;">
+
+                @if($temBanner)
+                    {{-- Cada slide permanece no DOM; Alpine controla opacity/z-index --}}
+                    @foreach($bannerImagens as $bIdx => $bImg)
+                        <img
+                            src="{{ $bImg->url }}"
+                            alt="{{ $bannerNome }}"
+                            :style="{ opacity: current === {{ $bIdx }} ? 1 : 0, zIndex: current === {{ $bIdx }} ? 2 : 1 }"
+                            style="position:absolute;inset:0;width:100%;height:100%;object-fit:{{ $bImg->object_fit }};background:#E5DDD4;transition:opacity .7s ease;"
+                            loading="eager"
+                        >
+                    @endforeach
                 @else
                     <div class="hb-photo-inner">
                         <div class="hb-photo-avatar">
@@ -757,27 +775,23 @@ canvas.chart-inst { filter: none !important; }
                         <span class="hb-photo-label">Imagem do Banner</span>
                     </div>
                 @endif
+
                 <div class="hb-photo-fade"></div>
 
-                {{-- Setas --}}
-                @if($bannerFoto)
-                <button class="hb-banner-arrow hb-banner-arrow-left"
-                        @click="prev()" aria-label="Anterior">
-                    <i class="fas fa-chevron-left" style="font-size:.7rem;"></i>
-                </button>
-                <button class="hb-banner-arrow hb-banner-arrow-right"
-                        @click="next()" aria-label="Próximo">
-                    <i class="fas fa-chevron-right" style="font-size:.7rem;"></i>
-                </button>
-
-                {{-- Dots --}}
-                <div class="hb-banner-dots">
-                    <template x-for="(s, i) in slides" :key="i">
-                        <span class="hb-banner-dot"
-                              :class="{ active: current === i }"
-                              @click="current = i"></span>
-                    </template>
-                </div>
+                @if($temBanner && $bannerImagens->count() > 1)
+                    <button class="hb-banner-arrow hb-banner-arrow-left" @click="prev()" aria-label="Anterior">
+                        <i class="fas fa-chevron-left" style="font-size:.7rem;"></i>
+                    </button>
+                    <button class="hb-banner-arrow hb-banner-arrow-right" @click="next()" aria-label="Próximo">
+                        <i class="fas fa-chevron-right" style="font-size:.7rem;"></i>
+                    </button>
+                    <div class="hb-banner-dots">
+                        <template x-for="(s, i) in slides" :key="i">
+                            <span class="hb-banner-dot"
+                                  :class="{ active: current === i }"
+                                  @click="current = i"></span>
+                        </template>
+                    </div>
                 @endif
             </div>
         </div>
@@ -788,9 +802,9 @@ canvas.chart-inst { filter: none !important; }
         function hbBannerCarousel() {
             return {
                 slides: [
-                    @if($bannerFoto)
-                        '{{ asset('storage/' . $bannerFoto) }}'
-                    @endif
+                    @foreach($bannerImagens as $bImg)
+                        '{{ $bImg->url }}',
+                    @endforeach
                 ],
                 current: 0,
                 timer: null,
@@ -916,7 +930,6 @@ canvas.chart-inst { filter: none !important; }
 <div class="p-0">
     <div class="text-center">
             <h1 class="mb-4 text-3xl font-bold text-gray-900">Dashboard ALERT</h1>
-            <p class="mb-4 text-lg text-gray-600">Bem-vindo, {{ optional(auth()->user())->name ?? 'Visitante' }}!</p>
 
             {{-- Aba Rápida --}}
             <x-card class="mt-4 overflow-hidden p-0">
@@ -986,179 +999,8 @@ canvas.chart-inst { filter: none !important; }
             }
             </style>
 
-            {{-- Estatísticas Principais --}}
-            <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <x-card>
-                    <div class="flex items-center">
-                        <div class="shrink-0">
-                            <i class="fas fa-users fa-2x text-alert-primary"></i>
-                        </div>
-                        <div class="ml-3 grow">
-                            <h5 class="mb-1 text-sm font-medium text-gray-600">Total Apoiadores</h5>
-                            <h2 class="mb-0 text-2xl font-bold text-gray-900">{{ $totalApoiadores ?? 0 }}</h2>
-                        </div>
-                    </div>
-                </x-card>
 
-                <x-card>
-                    <div class="flex justify-between">
-                        <div>
-                            <h5 class="mb-1 text-sm font-medium text-gray-600">Tarefas Urgentes</h5>
-                            <h2 class="mb-0 text-2xl font-bold text-gray-900">{{ $estatisticas['tarefas_urgentes'] ?? 0 }}</h2>
-                        </div>
-                        <div class="self-center">
-                            <i class="fas fa-exclamation-triangle fa-3x text-amber-500"></i>
-                        </div>
-                    </div>
-                </x-card>
 
-                <x-card>
-                    <div class="flex items-center">
-                        <div class="shrink-0">
-                            <i class="fas fa-tasks fa-2x text-alert-primary"></i>
-                        </div>
-                        <div class="ml-3 grow">
-                            <h5 class="mb-1 text-sm font-medium text-gray-600">Demandas Urgentes</h5>
-                            <h2 class="mb-0 text-2xl font-bold text-gray-900">{{ $demandasUrgentes ?? 0 }}</h2>
-                        </div>
-                    </div>
-                </x-card>
-
-                <x-card>
-                    <div class="flex items-center">
-                        <div class="shrink-0">
-                            <i class="fas fa-comments fa-2x text-alert-primary"></i>
-                        </div>
-                        <div class="ml-3 grow">
-                            <h5 class="mb-1 text-sm font-medium text-gray-600">Engajamentos</h5>
-                            <h2 class="mb-0 text-2xl font-bold text-gray-900">{{ $totalEngajamentos ?? 0 }}</h2>
-                        </div>
-                    </div>
-                </x-card>
-            </div>
-
-            {{-- Área de Impedimentos --}}
-            <x-card class="mt-4 border-l-4 border-red-500">
-                <x-slot:header>
-                    <h3 class="flex items-center gap-2 text-lg font-semibold text-red-700">
-                        <i class="fas fa-ban"></i>
-                        Área de Impedimentos
-                    </h3>
-                </x-slot:header>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <x-card class="bg-gray-50 text-center">
-                        <i class="fas fa-exclamation-circle fa-3x mb-3 text-red-600"></i>
-                        <h4 class="text-2xl font-bold text-red-600">{{ $impedimentosAtivos ?? 0 }}</h4>
-                        <p class="mb-0 text-gray-600">Impedimentos Ativos</p>
-                    </x-card>
-                    <x-card class="bg-gray-50 text-center">
-                        <i class="fas fa-clock fa-3x mb-3 text-amber-500"></i>
-                        <h4 class="text-2xl font-bold text-amber-500">{{ $impedimentosPendentes ?? 0 }}</h4>
-                        <p class="mb-0 text-gray-600">Pendentes de Resolução</p>
-                    </x-card>
-                    <x-card class="bg-gray-50 text-center">
-                        <i class="fas fa-check-circle fa-3x mb-3 text-green-600"></i>
-                        <h4 class="text-2xl font-bold text-green-600">{{ $impedimentosResolvidos ?? 0 }}</h4>
-                        <p class="mb-0 text-gray-600">Resolvidos este Mês</p>
-                    </x-card>
-                </div>
-
-                <div class="mt-4">
-                    <h6 class="mb-3 text-sm font-medium text-gray-500">Tipos de Impedimentos:</h6>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="flex items-center gap-2">
-                            <x-badge variant="danger">Infraestrutura</x-badge>
-                            <small class="text-gray-600">{{ $impedimentosInfraestrutura ?? 0 }}</small>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <x-badge variant="warning">Licenciamento</x-badge>
-                            <small class="text-gray-600">{{ $impedimentosLicenciamento ?? 0 }}</small>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <x-badge variant="info">Recursos</x-badge>
-                            <small class="text-gray-600">{{ $impedimentosRecursos ?? 0 }}</small>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <x-badge variant="secondary">Outros</x-badge>
-                            <small class="text-gray-600">{{ $impedimentosOutros ?? 0 }}</small>
-                        </div>
-                    </div>
-                </div>
-            </x-card>
-
-            {{-- Área de Obras --}}
-            <x-card class="mt-4 border-l-4 border-blue-500">
-                <x-slot:header>
-                    <h3 class="flex items-center gap-2 text-lg font-semibold text-blue-700">
-                        <i class="fas fa-hard-hat"></i>
-                        Área de Obras
-                    </h3>
-                </x-slot:header>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <x-card class="bg-gray-50 text-center">
-                        <i class="fas fa-play-circle fa-3x mb-3 text-blue-600"></i>
-                        <h4 class="text-2xl font-bold text-blue-600">{{ $obrasEmAndamento ?? 0 }}</h4>
-                        <p class="mb-0 text-gray-600">Em Andamento</p>
-                    </x-card>
-                    <x-card class="bg-gray-50 text-center">
-                        <i class="fas fa-pause-circle fa-3x mb-3 text-amber-500"></i>
-                        <h4 class="text-2xl font-bold text-amber-500">{{ $obrasPausadas ?? 0 }}</h4>
-                        <p class="mb-0 text-gray-600">Pausadas</p>
-                    </x-card>
-                    <x-card class="bg-gray-50 text-center">
-                        <i class="fas fa-check-circle fa-3x mb-3 text-green-600"></i>
-                        <h4 class="text-2xl font-bold text-green-600">{{ $obrasConcluidas ?? 0 }}</h4>
-                        <p class="mb-0 text-gray-600">Concluídas</p>
-                    </x-card>
-                    <x-card class="bg-gray-50 text-center">
-                        <i class="fas fa-calendar-alt fa-3x mb-3 text-cyan-600"></i>
-                        <h4 class="text-2xl font-bold text-cyan-600">{{ $obrasPrevistas ?? 0 }}</h4>
-                        <p class="mb-0 text-gray-600">Previstas</p>
-                    </x-card>
-                </div>
-
-                <div class="mt-4">
-                    <h6 class="mb-3 text-sm font-medium text-gray-500">Categorias de Obras:</h6>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                        <div class="flex items-center gap-2">
-                            <x-badge variant="primary">Infraestrutura</x-badge>
-                            <small class="text-gray-600">{{ $obrasInfraestrutura ?? 0 }}</small>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <x-badge variant="success">Saúde</x-badge>
-                            <small class="text-gray-600">{{ $obrasSaude ?? 0 }}</small>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <x-badge variant="info">Educação</x-badge>
-                            <small class="text-gray-600">{{ $obrasEducacao ?? 0 }}</small>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <x-badge variant="warning">Transporte</x-badge>
-                            <small class="text-gray-600">{{ $obrasTransporte ?? 0 }}</small>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <x-badge variant="secondary">Segurança</x-badge>
-                            <small class="text-gray-600">{{ $obrasSeguranca ?? 0 }}</small>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <x-badge variant="secondary">Outros</x-badge>
-                            <small class="text-gray-600">{{ $obrasOutros ?? 0 }}</small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-6">
-                    <h6 class="mb-2 text-sm font-medium text-gray-500">Progresso Geral das Obras:</h6>
-                    <div class="h-6 w-full overflow-hidden rounded-full bg-gray-200">
-                        <div class="flex h-full items-center justify-center rounded-full bg-green-600 text-xs font-semibold text-white" style="width: {{ $progressoObras ?? 0 }}%">
-                            {{ $progressoObras ?? 0 }}% Concluído
-                        </div>
-                    </div>
-                    <small class="mt-1 block text-gray-500">Meta: 85% de conclusão até o final do ano</small>
-                </div>
-            </x-card>
 
         </div>
     </div>
@@ -1388,7 +1230,7 @@ canvas.chart-inst { filter: none !important; }
         {{-- ══════════════════════════════════
              ESQUERDO: ATIVIDADES RECENTES
         ══════════════════════════════════ --}}
-        <div class="ar-side ar-side-left">
+        <div class="ar-side ar-side-left" id="ar-atividades-wrapper">
 
             <div class="ar-header">
                 <div class="ar-header-icon">
@@ -1397,54 +1239,151 @@ canvas.chart-inst { filter: none !important; }
                 <span class="ar-header-title">Atividades Recentes</span>
                 <span class="ar-header-line"></span>
                 <div class="ar-header-nav">
-                    <button class="ar-nav-btn"><i class="fas fa-chevron-left"></i></button>
-                    <button class="ar-nav-btn"><i class="fas fa-chevron-right"></i></button>
+                    <button class="ar-nav-btn" id="ar-nav-prev" title="Anterior"><i class="fas fa-chevron-left"></i></button>
+                    <button class="ar-nav-btn" id="ar-nav-next" title="Próximo"><i class="fas fa-chevron-right"></i></button>
                 </div>
             </div>
 
-            <div class="ar-cards-grid">
+            @php
+                $atividadesRecentes = $atividadesRecentes ?? collect();
 
-                {{-- CARD 1: Fazendinha --}}
-                <div class="ar-card">
-                    <div class="ar-card-img ar-img-farm">
-                        <div class="ar-card-img-overlay"></div>
-                        <i class="fas fa-mountain ar-card-img-icon" style="color:rgba(120,200,100,.8);"></i>
-                        <span class="ar-card-badge"
-                              style="background:rgba(0,180,255,.2);color:#00d4ff;border:1px solid rgba(0,180,255,.25);">
-                            Mandato
-                        </span>
-                    </div>
-                    <div class="ar-card-body">
-                        <div class="ar-card-title">Fazendinha</div>
-                        <div class="ar-card-desc">Confira gan hibolore Esperança</div>
-                        <div class="ar-card-meta">
-                            <i class="fas fa-file-alt"></i>
-                            Relatório &nbsp;·&nbsp; 28 de Abril de 2026
+                // Fallback permanente exibido quando não há atividades cadastradas
+                $fallbackCards = [
+                    (object)[
+                        'id'          => 0,
+                        'titulo'      => 'Bem-vindo ao ALERT',
+                        'subtitulo'   => 'Sistema de Gestão Política',
+                        'descricao'   => 'O ALERT centraliza a gestão de apoiadores, demandas, tarefas, engajamentos e muito mais. Acesse a Área Administrativa para adicionar atividades recentes ao dashboard.',
+                        'tipo'        => 'noticia',
+                        'imagem_url'  => null,
+                        'link_externo'=> null,
+                        'tipo_info'   => ['label'=>'Notícia','icon'=>'fas fa-newspaper','badgeColor'=>'#6A7D8F'],
+                        'created_at'  => now(),
+                        'is_fallback' => true,
+                    ],
+                    (object)[
+                        'id'          => 0,
+                        'titulo'      => 'Adicione atividades aqui',
+                        'subtitulo'   => 'Área Administrativa',
+                        'descricao'   => 'Acesse a Área Administrativa › Atividades Recentes para cadastrar notícias, eventos e atividades do mandato que serão exibidos neste painel.',
+                        'tipo'        => 'mandato',
+                        'imagem_url'  => null,
+                        'link_externo'=> null,
+                        'tipo_info'   => ['label'=>'Mandato','icon'=>'fas fa-star','badgeColor'=>'#5E7C8D'],
+                        'created_at'  => now(),
+                        'is_fallback' => true,
+                    ],
+                ];
+
+                $cards      = $atividadesRecentes->isNotEmpty() ? $atividadesRecentes : collect($fallbackCards);
+                $isFallback = $atividadesRecentes->isEmpty();
+            @endphp
+
+            <div class="ar-cards-grid" id="ar-cards-grid">
+                @foreach($cards as $i => $atividade)
+                    @php
+                        $info       = is_array($atividade->tipo_info) ? $atividade->tipo_info : (array) $atividade->tipo_info;
+                        $imgSrc     = $atividade->imagem_url ?? null;
+                        $descTrunc  = mb_strlen($atividade->descricao ?? '') > 65
+                            ? mb_substr($atividade->descricao, 0, 62) . '...'
+                            : ($atividade->descricao ?? '');
+                        $dataFmt = '';
+                        if (isset($atividade->created_at) && $atividade->created_at) {
+                            try { $dataFmt = \Carbon\Carbon::parse($atividade->created_at)->locale('pt_BR')->isoFormat('D [de] MMMM [de] YYYY'); } catch(\Throwable $e) {}
+                        }
+                        $isFallbackCard = isset($atividade->is_fallback) && $atividade->is_fallback;
+
+                        if ($isFallbackCard) {
+                            $cardOnclick = "window.location.href='" . route('admin.atividades.create') . "'";
+                        } else {
+                            $cardOnclick = 'abrirModalAtividade(' . json_encode([
+                                'id'         => $atividade->id,
+                                'titulo'     => $atividade->titulo,
+                                'tipo'       => $info['label'],
+                                'data'       => $dataFmt,
+                                'local'      => '',
+                                'desc'       => $atividade->descricao ?? '',
+                                'imgSrc'     => $imgSrc,
+                                'icon'       => $info['icon'],
+                                'badgeColor' => $info['badgeColor'],
+                                'url'        => $atividade->link_externo ?: route('admin.atividades.index'),
+                            ]) . ')';
+                        }
+                    @endphp
+                    <div
+                        class="ar-card ar-card-atividade"
+                        style="{{ $i >= 2 ? 'display:none;' : '' }}{{ $isFallbackCard ? 'opacity:.75;' : '' }}"
+                        data-index="{{ $i }}"
+                        onclick="{{ $cardOnclick }}"
+                        title="{{ $isFallbackCard ? 'Adicionar atividade' : 'Ver detalhes' }}"
+                    >
+                        {{-- Imagem ou gradiente --}}
+                        <div class="ar-card-img" style="
+                            background:{{ $info['badgeColor'] }}28;
+                            position:relative;
+                        ">
+                            @if($imgSrc)
+                                <img src="{{ $imgSrc }}" alt="{{ $atividade->titulo }}"
+                                     style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;"
+                                     loading="lazy">
+                            @endif
+                            <div class="ar-card-img-overlay"></div>
+                            <i class="{{ $info['icon'] }} ar-card-img-icon"
+                               style="color:{{ $info['badgeColor'] }}; {{ $imgSrc ? 'display:none;' : '' }}"></i>
+                            <span class="ar-card-badge" style="
+                                background:{{ $info['badgeColor'] }}18;
+                                color:{{ $info['badgeColor'] }};
+                                border:1px solid {{ $info['badgeColor'] }}44;
+                            ">{{ $info['label'] }}</span>
+                            @if($isFallbackCard)
+                                <span style="
+                                    position:absolute; bottom:6px; right:6px; z-index:5;
+                                    background:rgba(0,0,0,0.35); color:rgba(255,255,255,0.85);
+                                    font-size:.58rem; padding:.15rem .4rem; border-radius:5px;
+                                    backdrop-filter:blur(4px);
+                                "><i class="fas fa-plus-circle mr-1"></i>Adicionar</span>
+                            @endif
+                        </div>
+
+                        {{-- Corpo --}}
+                        <div class="ar-card-body">
+                            <div class="ar-card-title">{{ $atividade->titulo }}</div>
+                            @if($descTrunc)
+                                <div class="ar-card-desc">{{ $descTrunc }}</div>
+                            @endif
+                            <div class="ar-card-meta">
+                                <i class="{{ $info['icon'] }}"></i>
+                                {{ $info['label'] }}
+                                @if($dataFmt && !$isFallbackCard)
+                                    &nbsp;·&nbsp; {{ $dataFmt }}
+                                @endif
+                            </div>
                         </div>
                     </div>
-                </div>
-
-                {{-- CARD 2: Reunião com empresários --}}
-                <div class="ar-card">
-                    <div class="ar-card-img ar-img-meeting">
-                        <div class="ar-card-img-overlay"></div>
-                        <i class="fas fa-handshake ar-card-img-icon" style="color:rgba(100,160,220,.8);"></i>
-                        <span class="ar-card-badge"
-                              style="background:rgba(0,200,120,.2);color:#34d399;border:1px solid rgba(0,200,120,.25);">
-                            Encontro
-                        </span>
-                    </div>
-                    <div class="ar-card-body">
-                        <div class="ar-card-title">Reunião com empresários</div>
-                        <div class="ar-card-desc">Proposta já sé respeto</div>
-                        <div class="ar-card-meta">
-                            <i class="fas fa-calendar-check"></i>
-                            Agenda &nbsp;·&nbsp; 26 de Abril de 2026
-                        </div>
-                    </div>
-                </div>
-
+                @endforeach
             </div>
+
+            {{-- Indicador de página --}}
+            @if($cards->count() > 2)
+            <div id="ar-pager" style="
+                display:flex; justify-content:center; align-items:center;
+                gap:.35rem; margin-top:.6rem;
+            ">
+                @foreach($cards->chunk(2) as $pi => $chunk)
+                    <button
+                        class="ar-pager-dot{{ $pi === 0 ? ' ar-pager-dot-active' : '' }}"
+                        data-page="{{ $pi }}"
+                        onclick="arGoToPage({{ $pi }})"
+                        style="
+                            width:6px; height:6px; border-radius:50%; border:none; cursor:pointer; padding:0;
+                            background:{{ $pi === 0 ? '#5E7C8D' : 'rgba(94,124,141,0.25)' }};
+                            transition:background .2s, transform .2s;
+                        "
+                    ></button>
+                @endforeach
+            </div>
+            @endif
+
         </div>
         {{-- END esquerdo --}}
 
@@ -1459,9 +1398,24 @@ canvas.chart-inst { filter: none !important; }
                 </div>
                 <span class="ar-header-title">Demandas e Processos</span>
                 <span class="ar-header-line"></span>
-                <span style="font-size:.65rem;color:#8A8178;cursor:pointer;">
+                <button
+                    type="button"
+                    id="btn-expand-demandas"
+                    onclick="abrirModalDemandas()"
+                    title="Expandir detalhes"
+                    style="
+                        width:22px; height:22px; border-radius:6px;
+                        display:flex; align-items:center; justify-content:center;
+                        background:rgba(94,124,141,0.08);
+                        border:1px solid rgba(94,124,141,0.18);
+                        color:#6A7D8F; font-size:.6rem; cursor:pointer;
+                        transition:background .2s, color .2s, border-color .2s;
+                    "
+                    onmouseenter="this.style.background='rgba(94,124,141,0.18)';this.style.color='#3d6070';this.style.borderColor='rgba(94,124,141,0.3)'"
+                    onmouseleave="this.style.background='rgba(94,124,141,0.08)';this.style.color='#6A7D8F';this.style.borderColor='rgba(94,124,141,0.18)'"
+                >
                     <i class="fas fa-expand-alt"></i>
-                </span>
+                </button>
             </div>
 
             {{-- Donut SVG --}}
@@ -1548,6 +1502,467 @@ canvas.chart-inst { filter: none !important; }
 
 </div>
 {{-- FIM DO BLOCO ATIVIDADES RECENTES + DEMANDAS --}}
+
+{{-- ═══════════════════════════════════════════════════════
+     MODAL: DETALHE — ATIVIDADE RECENTE
+═══════════════════════════════════════════════════════ --}}
+<div id="modal-atividade-overlay" style="
+    display:none; position:fixed; inset:0; z-index:9998;
+    background:rgba(30,25,20,0.55);
+    backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+    align-items:center; justify-content:center; padding:1rem;
+    opacity:0; transition:opacity .25s ease;
+">
+    <div id="modal-atividade-box" style="
+        background:#F4F1EC;
+        border:1px solid rgba(255,255,255,0.7);
+        border-radius:18px;
+        box-shadow:0 24px 60px rgba(0,0,0,0.2);
+        width:100%; max-width:680px;
+        max-height:90vh; overflow-y:auto;
+        transform:scale(.96) translateY(14px);
+        transition:transform .28s cubic-bezier(.34,1.38,.64,1), opacity .25s ease;
+        opacity:0;
+    ">
+        {{-- Imagem de capa --}}
+        <div id="modal-ativ-img-wrap" style="
+            width:100%; height:240px; border-radius:18px 18px 0 0; overflow:hidden;
+            position:relative; background:rgba(94,124,141,0.25);
+            display:flex; align-items:center; justify-content:center;
+        ">
+            <img id="modal-ativ-img" src="" alt=""
+                style="width:100%;height:100%;object-fit:cover;display:none;position:absolute;inset:0;">
+            <i id="modal-ativ-icon" class="fas fa-star"
+                style="font-size:3.5rem;color:rgba(255,255,255,0.35);position:relative;z-index:1;"></i>
+            {{-- Botão fechar sobreposto na imagem --}}
+            <button
+                type="button"
+                onclick="fecharModalAtividade()"
+                style="
+                    position:absolute; top:12px; right:12px; z-index:10;
+                    width:30px; height:30px; border-radius:50%;
+                    background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.25);
+                    color:#fff; font-size:.75rem; cursor:pointer;
+                    display:flex; align-items:center; justify-content:center;
+                    backdrop-filter:blur(4px); transition:background .15s;
+                "
+                onmouseenter="this.style.background='rgba(0,0,0,0.6)'"
+                onmouseleave="this.style.background='rgba(0,0,0,0.4)'"
+                title="Fechar"
+            ><i class="fas fa-times"></i></button>
+        </div>
+
+        {{-- Corpo do modal --}}
+        <div style="padding:1.4rem 1.6rem 1.6rem;">
+
+            {{-- Badge + data --}}
+            <div style="display:flex; align-items:center; gap:.5rem; margin-bottom:.65rem; flex-wrap:wrap;">
+                <span id="modal-ativ-badge" style="
+                    font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+                    padding:.2rem .55rem; border-radius:999px;
+                    background:rgba(94,124,141,0.12); color:#5E7C8D;
+                    border:1px solid rgba(94,124,141,0.22);
+                "></span>
+                <span style="width:3px;height:3px;border-radius:50%;background:#9A9188;"></span>
+                <span id="modal-ativ-data" style="font-size:.7rem; color:#8A8178;"></span>
+                <span id="modal-ativ-local-wrap" style="display:none;">
+                    <span style="width:3px;height:3px;border-radius:50%;background:#9A9188;display:inline-block;margin:0 .2rem;"></span>
+                    <i class="fas fa-map-marker-alt" style="color:#8A8178;font-size:.65rem;"></i>
+                    <span id="modal-ativ-local" style="font-size:.7rem; color:#8A8178; margin-left:.2rem;"></span>
+                </span>
+            </div>
+
+            {{-- Título --}}
+            <h2 id="modal-ativ-titulo" style="
+                font-size:1.25rem; font-weight:800; color:#3A3735;
+                letter-spacing:-.02em; line-height:1.3; margin-bottom:.75rem;
+            "></h2>
+
+            {{-- Descrição --}}
+            <div id="modal-ativ-desc" style="
+                font-size:.82rem; color:#5B5752; line-height:1.7;
+                border-top:1px solid rgba(0,0,0,0.07); padding-top:.85rem;
+                white-space:pre-line;
+            "></div>
+
+            {{-- Ações --}}
+            <div style="
+                display:flex; align-items:center; justify-content:flex-end; gap:.65rem;
+                margin-top:1.2rem; padding-top:.85rem; border-top:1px solid rgba(0,0,0,0.07);
+            ">
+                <button
+                    type="button"
+                    onclick="fecharModalAtividade()"
+                    style="
+                        font-size:.75rem; font-weight:600; color:#7A7269;
+                        padding:.45rem 1rem; border-radius:9px; cursor:pointer;
+                        background:rgba(0,0,0,0.05); border:1px solid rgba(0,0,0,0.1);
+                        transition:background .15s;
+                    "
+                    onmouseenter="this.style.background='rgba(0,0,0,0.1)'"
+                    onmouseleave="this.style.background='rgba(0,0,0,0.05)'"
+                >Fechar</button>
+                <a
+                    id="modal-ativ-link"
+                    href="#"
+                    style="
+                        font-size:.75rem; font-weight:700; color:#fff;
+                        padding:.45rem 1.1rem; border-radius:9px; text-decoration:none;
+                        background:linear-gradient(135deg,#5E7C8D,#4D6977);
+                        border:1px solid rgba(94,124,141,0.3);
+                        display:flex; align-items:center; gap:.4rem;
+                        transition:opacity .15s;
+                    "
+                    onmouseenter="this.style.opacity='.85'"
+                    onmouseleave="this.style.opacity='1'"
+                >
+                    <i class="fas fa-external-link-alt"></i> Ver registro completo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ── Modal: Atividade Recente ── */
+(function () {
+    const overlay = document.getElementById('modal-atividade-overlay');
+    const box     = document.getElementById('modal-atividade-box');
+
+    window.abrirModalAtividade = function (dados) {
+        // Preencher imagem/ícone
+        const imgEl  = document.getElementById('modal-ativ-img');
+        const iconEl = document.getElementById('modal-ativ-icon');
+        if (dados.imgSrc) {
+            imgEl.src = dados.imgSrc;
+            imgEl.alt = dados.titulo;
+            imgEl.style.display = 'block';
+            iconEl.style.display = 'none';
+        } else {
+            imgEl.style.display = 'none';
+            iconEl.className    = dados.icon + ' fas';
+            // Reaplica class corretamente
+            iconEl.className    = dados.icon;
+            iconEl.style.display = '';
+        }
+
+        // Badge
+        const badge = document.getElementById('modal-ativ-badge');
+        badge.textContent   = dados.tipo;
+        badge.style.color   = dados.badgeColor;
+        badge.style.background = dados.badgeColor + '18';
+        badge.style.borderColor = dados.badgeColor + '44';
+
+        // Textos
+        document.getElementById('modal-ativ-data').textContent   = dados.data;
+        document.getElementById('modal-ativ-titulo').textContent = dados.titulo;
+        document.getElementById('modal-ativ-desc').textContent   = dados.desc || 'Sem descrição disponível.';
+
+        // Local
+        const localWrap = document.getElementById('modal-ativ-local-wrap');
+        if (dados.local) {
+            document.getElementById('modal-ativ-local').textContent = dados.local;
+            localWrap.style.display = 'inline-flex';
+        } else {
+            localWrap.style.display = 'none';
+        }
+
+        // Link
+        document.getElementById('modal-ativ-link').href = dados.url;
+
+        // Abrir com animação
+        overlay.style.display = 'flex';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            overlay.style.opacity = '1';
+            box.style.opacity     = '1';
+            box.style.transform   = 'scale(1) translateY(0)';
+        }));
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.fecharModalAtividade = function () {
+        overlay.style.opacity = '0';
+        box.style.opacity     = '0';
+        box.style.transform   = 'scale(.96) translateY(14px)';
+        setTimeout(() => {
+            overlay.style.display = 'none';
+            document.body.style.overflow = '';
+        }, 280);
+    };
+
+    overlay.addEventListener('click', e => { if (e.target === overlay) fecharModalAtividade(); });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && overlay.style.display === 'flex') fecharModalAtividade();
+    });
+})();
+
+/* ── Navegação paginada dos cards ── */
+(function () {
+    let currentPage = 0;
+
+    function getCards() {
+        return Array.from(document.querySelectorAll('.ar-card-atividade'));
+    }
+
+    function getTotalPages() {
+        return Math.ceil(getCards().length / 2);
+    }
+
+    function renderPage(page) {
+        const cards = getCards();
+        const total = Math.ceil(cards.length / 2);
+        page = Math.max(0, Math.min(page, total - 1));
+        currentPage = page;
+
+        cards.forEach((card, i) => {
+            const belongs = Math.floor(i / 2) === page;
+            card.style.display = belongs ? '' : 'none';
+        });
+
+        // Dots
+        document.querySelectorAll('.ar-pager-dot').forEach(dot => {
+            const isActive = parseInt(dot.dataset.page) === page;
+            dot.style.background = isActive ? '#5E7C8D' : 'rgba(94,124,141,0.25)';
+            dot.style.transform  = isActive ? 'scale(1.3)' : 'scale(1)';
+            dot.classList.toggle('ar-pager-dot-active', isActive);
+        });
+
+        // Botões prev/next
+        const prev = document.getElementById('ar-nav-prev');
+        const next = document.getElementById('ar-nav-next');
+        if (prev) prev.style.opacity = page === 0 ? '.35' : '1';
+        if (next) next.style.opacity = page >= total - 1 ? '.35' : '1';
+    }
+
+    window.arGoToPage = function (page) { renderPage(page); };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const prev = document.getElementById('ar-nav-prev');
+        const next = document.getElementById('ar-nav-next');
+        if (prev) prev.addEventListener('click', () => renderPage(currentPage - 1));
+        if (next) next.addEventListener('click', () => renderPage(currentPage + 1));
+        renderPage(0);
+    });
+})();
+</script>
+
+{{-- ═══════════════════════════════════════════════════════
+     MODAL: DETALHES — DEMANDAS E PROCESSOS
+     Aberto via abrirModalDemandas() / fechado por fecharModalDemandas()
+═══════════════════════════════════════════════════════ --}}
+<div id="modal-demandas-overlay" style="
+    display:none;
+    position:fixed; inset:0; z-index:9999;
+    background:rgba(30,25,20,0.52);
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
+    align-items:center; justify-content:center;
+    padding:1rem;
+    opacity:0;
+    transition:opacity .25s ease;
+">
+    <div id="modal-demandas-box" style="
+        background:#F4F1EC;
+        border:1px solid rgba(255,255,255,0.7);
+        border-radius:18px;
+        box-shadow:0 24px 60px rgba(0,0,0,0.18);
+        width:100%; max-width:780px;
+        max-height:90vh;
+        overflow-y:auto;
+        transform:scale(.96) translateY(12px);
+        transition:transform .28s cubic-bezier(.34,1.38,.64,1), opacity .25s ease;
+        opacity:0;
+    ">
+        {{-- Cabeçalho --}}
+        <div style="
+            display:flex; align-items:center; gap:.75rem;
+            padding:1.1rem 1.4rem;
+            border-bottom:1px solid rgba(0,0,0,0.07);
+            background:rgba(255,255,255,0.55);
+            border-radius:18px 18px 0 0;
+            position:sticky; top:0; z-index:2;
+            backdrop-filter:blur(8px);
+        ">
+            <div style="
+                width:32px; height:32px; border-radius:9px; flex-shrink:0;
+                background:rgba(94,124,141,0.14); border:1px solid rgba(94,124,141,0.22);
+                display:flex; align-items:center; justify-content:center;
+            ">
+                <i class="fas fa-chart-pie" style="color:#5E7C8D; font-size:.8rem;"></i>
+            </div>
+            <div style="flex:1; min-width:0;">
+                <div style="font-size:.85rem; font-weight:800; color:#3A3735; letter-spacing:-.01em;">Demandas e Processos</div>
+                <div style="font-size:.68rem; color:#7A7269; margin-top:1px;">Visão detalhada · distribuição por status</div>
+            </div>
+            <button
+                type="button"
+                onclick="fecharModalDemandas()"
+                title="Fechar"
+                style="
+                    width:28px; height:28px; border-radius:8px; flex-shrink:0;
+                    background:rgba(0,0,0,0.05); border:1px solid rgba(0,0,0,0.1);
+                    color:#7A7269; font-size:.75rem; cursor:pointer;
+                    display:flex; align-items:center; justify-content:center;
+                    transition:background .15s, color .15s;
+                "
+                onmouseenter="this.style.background='rgba(185,120,111,0.15)';this.style.color='#B9786F'"
+                onmouseleave="this.style.background='rgba(0,0,0,0.05)';this.style.color='#7A7269'"
+            >
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        {{-- Corpo --}}
+        <div style="padding:1.4rem; display:flex; flex-direction:column; gap:1.4rem;">
+
+            {{-- Gráfico ampliado + legenda --}}
+            <div style="display:flex; align-items:center; justify-content:center; gap:2rem; flex-wrap:wrap;">
+
+                {{-- Donut maior --}}
+                <div style="position:relative; flex-shrink:0;">
+                    <svg viewBox="0 0 130 130" width="200" height="200">
+                        <defs>
+                            <filter id="modal-glow-blue">
+                                <feGaussianBlur stdDeviation="2" result="b"/>
+                                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                            </filter>
+                        </defs>
+                        <circle cx="65" cy="65" r="50" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="15"/>
+                        <circle cx="65" cy="65" r="50" fill="none" stroke="#7A97A8" stroke-width="15"
+                            stroke-dasharray="113 188" stroke-dashoffset="0"
+                            transform="rotate(-90 65 65)" stroke-linecap="round"/>
+                        <circle cx="65" cy="65" r="50" fill="none" stroke="#7E9F8B" stroke-width="15"
+                            stroke-dasharray="75 226" stroke-dashoffset="-113"
+                            transform="rotate(-90 65 65)" stroke-linecap="round"/>
+                        <circle cx="65" cy="65" r="50" fill="none" stroke="#C89A62" stroke-width="15"
+                            stroke-dasharray="44 257" stroke-dashoffset="-188"
+                            transform="rotate(-90 65 65)" stroke-linecap="round"/>
+                        <circle cx="65" cy="65" r="50" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="15"
+                            stroke-dasharray="69 232" stroke-dashoffset="-232"
+                            transform="rotate(-90 65 65)" stroke-linecap="round"/>
+                    </svg>
+                    <div style="
+                        position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+                        text-align:center; pointer-events:none;
+                    ">
+                        <div style="font-size:1.6rem; font-weight:800; color:#3A3735; line-height:1;">48</div>
+                        <div style="font-size:.65rem; color:#7A7269; margin-top:2px; letter-spacing:.03em;">Total</div>
+                    </div>
+                </div>
+
+                {{-- Legenda detalhada --}}
+                <div style="display:flex; flex-direction:column; gap:.55rem; min-width:200px;">
+                    @foreach([
+                        ['#7A97A8', 'Novas',        18, '37.5%', 'fas fa-inbox'],
+                        ['#7E9F8B', 'Qualificadas', 12, '25.0%', 'fas fa-check-circle'],
+                        ['#C89A62', 'Encaminhadas',  7, '14.6%', 'fas fa-share-square'],
+                        ['rgba(0,0,0,.18)', 'Concluídas', 11, '22.9%', 'fas fa-flag-checkered'],
+                    ] as [$color, $label, $qtd, $pct, $icon])
+                    <div style="
+                        display:flex; align-items:center; gap:.65rem;
+                        background:rgba(255,255,255,0.55);
+                        border:1px solid rgba(0,0,0,0.06);
+                        border-radius:10px; padding:.55rem .75rem;
+                    ">
+                        <div style="
+                            width:10px; height:10px; border-radius:50%; flex-shrink:0;
+                            background:{{ $color }};
+                        "></div>
+                        <i class="{{ $icon }}" style="color:#8A8178; font-size:.7rem; flex-shrink:0;"></i>
+                        <span style="flex:1; font-size:.78rem; font-weight:600; color:#4A4744;">{{ $label }}</span>
+                        <span style="font-size:.95rem; font-weight:800; color:#3A3735; margin-right:.3rem;">{{ $qtd }}</span>
+                        <span style="font-size:.65rem; color:#8A8178;">{{ $pct }}</span>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Barra de progresso visual --}}
+            <div style="background:rgba(255,255,255,0.55); border:1px solid rgba(0,0,0,0.06); border-radius:12px; padding:1rem 1.2rem;">
+                <div style="font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:#8A8178; margin-bottom:.65rem;">
+                    Distribuição Visual
+                </div>
+                <div style="display:flex; height:10px; border-radius:999px; overflow:hidden; gap:2px;">
+                    <div style="flex:37.5; background:#7A97A8; border-radius:999px 0 0 999px;"></div>
+                    <div style="flex:25; background:#7E9F8B;"></div>
+                    <div style="flex:14.6; background:#C89A62;"></div>
+                    <div style="flex:22.9; background:rgba(0,0,0,.18); border-radius:0 999px 999px 0;"></div>
+                </div>
+            </div>
+
+            {{-- Área de lista de itens (placeholder para dados reais futuros) --}}
+            <div style="background:rgba(255,255,255,0.55); border:1px solid rgba(0,0,0,0.06); border-radius:12px; padding:1rem 1.2rem;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:.8rem;">
+                    <div style="font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:#8A8178;">
+                        Lista de Demandas
+                    </div>
+                    <a href="{{ route('solicitacoes.index') }}" style="
+                        font-size:.68rem; font-weight:600; color:#5E7C8D;
+                        text-decoration:none; display:flex; align-items:center; gap:.3rem;
+                        padding:.25rem .6rem; border-radius:6px;
+                        background:rgba(94,124,141,0.08); border:1px solid rgba(94,124,141,0.18);
+                        transition:background .15s;
+                    "
+                    onmouseenter="this.style.background='rgba(94,124,141,0.16)'"
+                    onmouseleave="this.style.background='rgba(94,124,141,0.08)'"
+                    >
+                        <i class="fas fa-external-link-alt"></i> Ver todas
+                    </a>
+                </div>
+                <div style="
+                    display:flex; align-items:center; justify-content:center;
+                    padding:1.5rem; color:#9A9188; font-size:.78rem; text-align:center;
+                    border:1px dashed rgba(0,0,0,0.12); border-radius:8px;
+                    gap:.5rem;
+                ">
+                    <i class="fas fa-list-alt" style="font-size:1.1rem; opacity:.4;"></i>
+                    <span>A listagem detalhada será integrada aqui em breve.</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const overlay = document.getElementById('modal-demandas-overlay');
+    const box     = document.getElementById('modal-demandas-box');
+
+    window.abrirModalDemandas = function () {
+        overlay.style.display = 'flex';
+        // Forçar reflow antes de aplicar opacidade para ativar a transição
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                overlay.style.opacity = '1';
+                box.style.opacity     = '1';
+                box.style.transform   = 'scale(1) translateY(0)';
+            });
+        });
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.fecharModalDemandas = function () {
+        overlay.style.opacity = '0';
+        box.style.opacity     = '0';
+        box.style.transform   = 'scale(.96) translateY(12px)';
+        setTimeout(() => {
+            overlay.style.display = 'none';
+            document.body.style.overflow = '';
+        }, 280);
+    };
+
+    // Fechar ao clicar fora do box
+    overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) fecharModalDemandas();
+    });
+
+    // Fechar com Esc
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && overlay.style.display === 'flex') fecharModalDemandas();
+    });
+})();
+</script>
 
 {{-- ═══════════════════════════════════════════════════════
      BLOCO: ENGAJAMENTO E COMUNICAÇÃO + CALENDÁRIO

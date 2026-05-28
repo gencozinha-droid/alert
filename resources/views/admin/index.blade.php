@@ -1,132 +1,83 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('title', 'Área Administrativa')
+@section('title', 'Painel Administrativo — ALERT')
+@section('page-title', 'Painel Administrativo')
+@section('page-subtitle', 'Gerencie todos os elementos do Sistema ALERT')
 
 @section('content')
-<div class="mx-auto max-w-7xl p-4 lg:p-6">
+<div style="max-width:900px;">
 
-    {{-- Cabeçalho --}}
-    <div class="mb-8 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-            <div class="mb-1 flex items-center gap-3">
-                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-alert-primary text-white shadow">
-                    <i class="fas fa-tools text-xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900">Área Administrativa</h1>
-                    <p class="text-sm text-gray-500">Gerencie todos os elementos do Sistema ALERT</p>
-                </div>
+    {{-- Stats --}}
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.85rem; margin-bottom:1.75rem;">
+        @foreach([
+            ['label'=>'Usuários',              'value'=>$stats['usuarios'],              'icon'=>'fas fa-users',       'color'=>'#5E7C8D'],
+            ['label'=>'Configurações',          'value'=>$stats['configs'],               'icon'=>'fas fa-cogs',        'color'=>'#7A97A8'],
+            ['label'=>'Atividades (total)',     'value'=>$stats['atividades_total'],      'icon'=>'fas fa-stream',      'color'=>'#7E9F8B'],
+            ['label'=>'Atividades publicadas',  'value'=>$stats['atividades_publicadas'], 'icon'=>'fas fa-eye',         'color'=>'#C89A62'],
+        ] as $stat)
+        <div style="
+            background:rgba(255,255,255,0.72); border:1px solid rgba(0,0,0,0.07);
+            border-radius:13px; padding:.85rem 1rem;
+            display:flex; align-items:center; gap:.75rem;
+        ">
+            <div style="
+                width:36px; height:36px; border-radius:9px; flex-shrink:0;
+                background:{{ $stat['color'] }}18; border:1px solid {{ $stat['color'] }}30;
+                display:flex; align-items:center; justify-content:center;
+            ">
+                <i class="{{ $stat['icon'] }}" style="color:{{ $stat['color'] }}; font-size:.85rem;"></i>
+            </div>
+            <div>
+                <div style="font-size:1.4rem; font-weight:800; color:#3A3735; line-height:1.1;">{{ $stat['value'] }}</div>
+                <div style="font-size:.65rem; color:#8A8178; margin-top:1px;">{{ $stat['label'] }}</div>
             </div>
         </div>
-        <div class="flex items-center gap-2 text-sm text-gray-500">
-            <i class="fas fa-clock"></i>
-            <span>{{ now()->format('d/m/Y H:i') }}</span>
-        </div>
-    </div>
-
-    @if(session('success'))
-        <x-alert variant="success" class="mb-6">{{ session('success') }}</x-alert>
-    @endif
-
-    {{-- Cards de estatísticas --}}
-    <div class="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div class="rounded-xl border border-sky-100 bg-sky-50 p-4 text-center">
-            <div class="text-3xl font-extrabold text-sky-600">{{ $stats['usuarios'] }}</div>
-            <div class="mt-1 text-xs font-medium text-sky-700">Usuários cadastrados</div>
-        </div>
-        <div class="rounded-xl border border-violet-100 bg-violet-50 p-4 text-center">
-            <div class="text-3xl font-extrabold text-violet-600">{{ $stats['configs'] }}</div>
-            <div class="mt-1 text-xs font-medium text-violet-700">Configurações salvas</div>
-        </div>
-        <div class="rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-center">
-            <div class="text-3xl font-extrabold text-emerald-600">
-                <i class="fas fa-check-circle text-2xl"></i>
-            </div>
-            <div class="mt-1 text-xs font-medium text-emerald-700">Sistema ativo</div>
-        </div>
-        <div class="rounded-xl border border-amber-100 bg-amber-50 p-4 text-center">
-            <div class="text-3xl font-extrabold text-amber-600">
-                <i class="fas fa-shield-alt text-2xl"></i>
-            </div>
-            <div class="mt-1 text-xs font-medium text-amber-700">ALERT v1.0</div>
-        </div>
-    </div>
-
-    {{-- Grid de módulos administrativos --}}
-    <h2 class="mb-4 text-lg font-semibold text-gray-800">
-        <i class="fas fa-th-large mr-2 text-alert-primary"></i>Módulos Administrativos
-    </h2>
-
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        @foreach($modulos as $modulo)
-            @if($modulo['disponivel'])
-                <a href="{{ $modulo['rota'] }}"
-                   class="group relative flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-alert-primary hover:shadow-md">
-                    <div class="flex items-center gap-3">
-                        <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl {{ $modulo['bg'] }} transition group-hover:scale-105">
-                            <i class="fas {{ $modulo['icone'] }} text-xl {{ $modulo['cor'] }}"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-semibold text-gray-900 group-hover:text-alert-primary">{{ $modulo['titulo'] }}</h3>
-                        </div>
-                    </div>
-                    <p class="text-sm leading-relaxed text-gray-500">{{ $modulo['descricao'] }}</p>
-                    <div class="mt-auto flex items-center gap-1 text-xs font-semibold text-alert-primary opacity-0 transition group-hover:opacity-100">
-                        <span>Acessar</span>
-                        <i class="fas fa-arrow-right"></i>
-                    </div>
-                </a>
-            @else
-                <div class="relative flex flex-col gap-3 rounded-xl border border-dashed border-gray-200 bg-gray-50 p-5 opacity-60">
-                    <div class="flex items-center gap-3">
-                        <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl {{ $modulo['bg'] }}">
-                            <i class="fas {{ $modulo['icone'] }} text-xl {{ $modulo['cor'] }}"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-semibold text-gray-700">{{ $modulo['titulo'] }}</h3>
-                        </div>
-                    </div>
-                    <p class="text-sm leading-relaxed text-gray-400">{{ $modulo['descricao'] }}</p>
-                    <span class="absolute right-4 top-4 rounded-full bg-gray-200 px-2 py-0.5 text-xs font-semibold text-gray-500">
-                        Em breve
-                    </span>
-                </div>
-            @endif
         @endforeach
     </div>
 
-    {{-- Acesso rápido --}}
-    <div class="mt-10">
-        <h2 class="mb-4 text-lg font-semibold text-gray-800">
-            <i class="fas fa-bolt mr-2 text-amber-500"></i>Acesso Rápido
-        </h2>
-        <div class="flex flex-wrap gap-3">
-            <a href="{{ route('layout-configs.edit') }}"
-               class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-alert-primary hover:text-white hover:border-alert-primary">
-                <i class="fas fa-palette"></i> Configurar Footer
+    {{-- Módulos --}}
+    <h2 style="font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#8A8178; margin-bottom:.85rem;">
+        <i class="fas fa-th-large mr-2" style="color:#6A7D8F;"></i>Módulos
+    </h2>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:.85rem;">
+        @foreach($modulos as $modulo)
+        @if($modulo['disponivel'])
+            <a href="{{ $modulo['rota'] }}" style="
+                display:flex; flex-direction:column; gap:.65rem; text-decoration:none;
+                background:rgba(255,255,255,0.72); border:1px solid rgba(0,0,0,0.07);
+                border-radius:14px; padding:1.1rem;
+                transition:box-shadow .2s, border-color .2s, transform .2s;
+            "
+            onmouseenter="this.style.boxShadow='0 6px 22px rgba(0,0,0,0.1)';this.style.borderColor='rgba(94,124,141,0.3)';this.style.transform='translateY(-2px)'"
+            onmouseleave="this.style.boxShadow='none';this.style.borderColor='rgba(0,0,0,0.07)';this.style.transform='none'"
+            >
+                <div style="display:flex; align-items:center; gap:.65rem;">
+                    <div class="{{ $modulo['bg'] }} {{ $modulo['cor'] }}" style="
+                        width:40px; height:40px; border-radius:10px; flex-shrink:0;
+                        display:flex; align-items:center; justify-content:center; font-size:1rem;
+                    ">
+                        <i class="fas {{ $modulo['icone'] }}"></i>
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-size:.83rem; font-weight:700; color:#3A3735; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                            {{ $modulo['titulo'] }}
+                        </div>
+                        @if($modulo['badge'])
+                            <span style="font-size:.62rem; color:#5E7C8D; background:rgba(94,124,141,0.1); border:1px solid rgba(94,124,141,0.2); padding:.1rem .4rem; border-radius:999px; font-weight:600;">
+                                {{ $modulo['badge'] }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
+                <p style="font-size:.75rem; color:#7A7269; line-height:1.55; margin:0;">{{ $modulo['descricao'] }}</p>
+                <div style="display:flex; align-items:center; gap:.3rem; font-size:.7rem; font-weight:700; color:#5E7C8D; margin-top:auto;">
+                    <span>Acessar</span><i class="fas fa-arrow-right" style="font-size:.6rem;"></i>
+                </div>
             </a>
-            <a href="{{ route('layout-configs.edit') }}#social"
-               class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-alert-primary hover:text-white hover:border-alert-primary">
-                <i class="fas fa-share-alt"></i> Redes Sociais
-            </a>
-            <a href="{{ route('usuarios.index') }}"
-               class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-alert-primary hover:text-white hover:border-alert-primary">
-                <i class="fas fa-user-plus"></i> Novo Usuário
-            </a>
-            <a href="{{ route('configuracoes.limpar-cache') }}"
-               onclick="return confirm('Deseja limpar o cache do sistema?')"
-               class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-amber-500 hover:text-white hover:border-amber-500">
-                <i class="fas fa-broom"></i> Limpar Cache
-            </a>
-            <a href="{{ route('backup.index') }}"
-               class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-emerald-600 hover:text-white hover:border-emerald-600">
-                <i class="fas fa-download"></i> Criar Backup
-            </a>
-            <a href="{{ route('banner.index') }}"
-               class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-rose-600 hover:text-white hover:border-rose-600">
-                <i class="fas fa-image"></i> Editar Banner
-            </a>
-        </div>
+        @endif
+        @endforeach
     </div>
+
 </div>
 @endsection
