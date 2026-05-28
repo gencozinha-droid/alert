@@ -122,6 +122,10 @@
                class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-emerald-600 hover:text-white hover:border-emerald-600">
                 <i class="fas fa-download"></i> Criar Backup
             </a>
+            <a href="{{ route('banner.index') }}"
+               class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-rose-600 hover:text-white hover:border-rose-600">
+                <i class="fas fa-image"></i> Editar Banner
+            </a>
         </div>
     </div>
 </div>

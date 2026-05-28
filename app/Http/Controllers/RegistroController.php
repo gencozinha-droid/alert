@@ -18,7 +18,7 @@ class RegistroController extends Controller
             ->paginate(15);
 
         $totalRegistros = Registro::count();
-        $registrosEsteMes = Registro::whereRaw('MONTH(data_atividade) = ?', [now()->month])->count();
+        $registrosEsteMes = Registro::whereRaw("CAST(strftime('%m', data_atividade) AS INTEGER) = ?", [now()->month])->count();
         $registrosComFotos = Registro::whereNotNull('fotos')->count();
         $registrosComDocumentos = Registro::whereNotNull('documentos')->count();
 

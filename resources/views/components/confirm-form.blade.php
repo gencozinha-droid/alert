@@ -1,6 +1,7 @@
 @props(['message' => 'Tem certeza?', 'method' => 'POST'])
 
 <form
+    method="{{ $method }}"
     {{ $attributes->merge(['class' => 'inline']) }}
     @submit.prevent="$dispatch('confirm-request', { message: @js($message), form: $el })"
 >

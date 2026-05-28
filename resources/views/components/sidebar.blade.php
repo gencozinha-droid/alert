@@ -408,6 +408,13 @@
             </div>
 
             <div>
+                <a href="{{ route('banner.index') }}" class="sidebar-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition {{ request()->routeIs('banner.*') ? 'sidebar-link-active' : '' }}">
+                    <i class="fas fa-image sidebar-icon"></i>
+                    <span class="nav-text">Banner</span>
+                </a>
+            </div>
+
+            <div>
                 <a href="{{ route('backup.index') }}" class="sidebar-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition {{ request()->routeIs('backup.*') ? 'sidebar-link-active' : '' }}">
                     <i class="fas fa-database sidebar-icon"></i>
                     <span class="nav-text">Backup</span>

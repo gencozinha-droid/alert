@@ -61,13 +61,13 @@ class AdminController extends Controller
                 'disponivel'=> false,
             ],
             [
-                'titulo'    => 'Banners e Imagens',
-                'descricao' => 'Faça upload e gerencie banners e imagens do sistema.',
-                'icone'     => 'fa-images',
+                'titulo'    => 'Banner',
+                'descricao' => 'Faça upload da foto e edite os textos do banner principal.',
+                'icone'     => 'fa-image',
                 'cor'       => 'text-rose-600',
                 'bg'        => 'bg-rose-50',
-                'rota'      => '#',
-                'disponivel'=> false,
+                'rota'      => route('banner.index'),
+                'disponivel'=> true,
             ],
         ];
 

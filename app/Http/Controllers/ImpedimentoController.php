@@ -19,7 +19,7 @@ class ImpedimentoController extends Controller
         $impedimentosAtivos = Impedimento::where('status', 'ativo')->count();
         $impedimentosPendentes = Impedimento::where('status', 'pendente')->count();
         $impedimentosResolvidos = Impedimento::where('status', 'resolvido')
-            ->whereRaw('MONTH(updated_at) = ?', [now()->month])
+            ->whereRaw("CAST(strftime('%m', updated_at) AS INTEGER) = ?", [now()->month])
             ->count();
 
         // Estatísticas por tipo

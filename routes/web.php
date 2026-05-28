@@ -41,6 +41,17 @@ use App\Http\Controllers\GrupoAcaoController;
 use App\Http\Controllers\EquipeGabineteController;
 use App\Http\Controllers\LayoutConfigController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\BannerController;
+
+// Serve arquivos de storage diretamente (contorna limitação do built-in server no Windows)
+Route::get('/storage/{path}', function ($path) {
+    $fullPath = storage_path('app/public/' . $path);
+    if (!file_exists($fullPath)) {
+        abort(404);
+    }
+    $mime = mime_content_type($fullPath) ?: 'application/octet-stream';
+    return response()->file($fullPath, ['Content-Type' => $mime]);
+})->where('path', '.*')->name('storage.serve');
 
 // Rotas públicas
 Route::get('/', function () {
@@ -131,6 +142,7 @@ Route::group([], function () {
 
     // Usuários
     Route::resource('usuarios', UsuarioController::class);
+    Route::post('perfil/foto', [UsuarioController::class, 'updateProfilePhoto'])->name('perfil.foto');
 
     // Bairros
     Route::resource('bairros', BairroController::class);
@@ -181,6 +193,10 @@ Route::group([], function () {
     // Área Administrativa
     Route::get('admin', [AdminController::class, 'index'])->name('admin.index');
     Route::get('area-administrativa', fn () => redirect()->route('admin.index'))->name('area-administrativa');
+
+    // Banner
+    Route::get('banner', [BannerController::class, 'index'])->name('banner.index');
+    Route::put('banner', [BannerController::class, 'update'])->name('banner.update');
 
     // Layout Config (sub-seção da área administrativa)
     Route::get('layout-configs', [LayoutConfigController::class, 'index'])->name('layout-configs.index');

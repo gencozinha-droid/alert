@@ -40,7 +40,7 @@ class DashboardController extends Controller
             'total_apoiadores' => Apoiador::count(),
             'apoiadores_ativos' => Apoiador::where('ativo', true)->count(),
             'total_engajamentos' => \App\Models\Engajamento::count(),
-            'engajamentos_mes' => \App\Models\Engajamento::whereRaw('MONTH(data_interacao) = ?', [now()->month])->count(),
+            'engajamentos_mes' => \App\Models\Engajamento::whereRaw("CAST(strftime('%m', data_interacao) AS INTEGER) = ?", [now()->month])->count(),
             'total_obras' => Obra::count(),
             'obras_em_andamento' => Obra::where('status', 'em_andamento')->count(),
             'obras_concluidas' => Obra::where('status', 'concluida')->count(),
@@ -60,10 +60,10 @@ class DashboardController extends Controller
 
         // Engajamento por período
         $engajamentoPorMes = \App\Models\Engajamento::select(
-                DB::raw('MONTH(data_interacao) as mes'),
+                DB::raw("CAST(strftime('%m', data_interacao) AS INTEGER) as mes"),
                 DB::raw('count(*) as total')
             )
-            ->whereRaw('YEAR(data_interacao) = ?', [now()->year])
+            ->whereRaw("strftime('%Y', data_interacao) = ?", [now()->year])
             ->groupBy('mes')
             ->pluck('total', 'mes')
             ->toArray();
@@ -260,10 +260,10 @@ class DashboardController extends Controller
             ->toArray();
 
         $solicitacoesPorMes = Solicitacao::select(
-                DB::raw('MONTH(created_at) as mes'),
+                DB::raw("CAST(strftime('%m', created_at) AS INTEGER) as mes"),
                 DB::raw('count(*) as total')
             )
-            ->whereRaw('YEAR(created_at) = ?', [now()->year])
+            ->whereRaw("strftime('%Y', created_at) = ?", [now()->year])
             ->groupBy('mes')
             ->pluck('total', 'mes')
             ->toArray();
@@ -289,10 +289,10 @@ class DashboardController extends Controller
             ->toArray();
 
         $reclamacoesPorMes = Reclamacao::select(
-                DB::raw('MONTH(created_at) as mes'),
+                DB::raw("CAST(strftime('%m', created_at) AS INTEGER) as mes"),
                 DB::raw('count(*) as total')
             )
-            ->whereRaw('YEAR(created_at) = ?', [now()->year])
+            ->whereRaw("strftime('%Y', created_at) = ?", [now()->year])
             ->groupBy('mes')
             ->pluck('total', 'mes')
             ->toArray();

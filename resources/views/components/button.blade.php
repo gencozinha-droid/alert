@@ -6,7 +6,7 @@
 ])
 
 @php
-    $base = 'inline-flex items-center justify-center gap-2 rounded font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2';
+    $base = 'inline-flex items-center justify-center gap-2 rounded-full font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2';
 
     $variants = [
         'primary' => 'bg-alert-primary text-white hover:bg-alert-primary-hover focus:ring-alert-primary',

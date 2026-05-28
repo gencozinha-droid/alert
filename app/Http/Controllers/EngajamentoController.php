@@ -21,8 +21,8 @@ class EngajamentoController extends Controller
         $totalEngajamentos = Engajamento::count();
         $engajamentosPositivos = Engajamento::where('sentimento', 'Positivo')->count();
         $mediaTempoResposta = Engajamento::whereNotNull('tempo_resposta_minutos')->avg('tempo_resposta_minutos') ?? 0;
-        $engajamentosMes = Engajamento::whereRaw('MONTH(data_interacao) = ?', [now()->month])
-            ->whereRaw('YEAR(data_interacao) = ?', [now()->year])
+        $engajamentosMes = Engajamento::whereRaw("CAST(strftime('%m', data_interacao) AS INTEGER) = ?", [now()->month])
+            ->whereRaw("strftime('%Y', data_interacao) = ?", [now()->year])
             ->count();
 
         return view('engajamentos.index', compact(

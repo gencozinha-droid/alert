@@ -257,7 +257,18 @@ canvas.chart-inst { filter: none !important; }
     #hero-block .hb-inner {
         flex-direction: row;
         justify-content: space-between;
-        align-items: center;
+        align-items: stretch;
+        gap: 2.5rem;
+    }
+    #hero-block .hb-inner > div:first-child {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    #hero-block .hb-photo-wrap {
+        align-self: center;
     }
 }
 
@@ -289,7 +300,7 @@ canvas.chart-inst { filter: none !important; }
 #hero-block .hb-desc {
     font-size: .875rem;
     color: #7A7269;
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
 }
 
 /* ── BOTÕES ── */
@@ -323,35 +334,73 @@ canvas.chart-inst { filter: none !important; }
     color: #3A3735; transform: translateY(-2px);
 }
 
-/* ── IMAGEM LATERAL ── */
+/* ── BANNER LATERAL (carousel) ── */
 #hero-block .hb-photo-wrap {
-    position: relative; flex-shrink: 0;
+    position: relative;
+    flex-shrink: 0;
+    width: clamp(300px, 44%, 540px);
 }
 #hero-block .hb-photo-glow {
-    position: absolute; inset: 0;
-    background: radial-gradient(ellipse, rgba(94,124,141,.15) 0%, transparent 68%);
-    filter: blur(20px);
-    transform: scale(1.4); border-radius: 50%;
+    position: absolute; inset: -20px;
+    background: radial-gradient(ellipse, rgba(94,124,141,.12) 0%, transparent 68%);
+    filter: blur(24px);
+    border-radius: 50%;
+    pointer-events: none;
 }
 #hero-block .hb-photo-frame {
     position: relative;
-    width: 230px; height: 275px;
-    border-radius: 20px; overflow: hidden;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 18px; overflow: hidden;
     background: linear-gradient(145deg, rgba(255,255,255,.55), rgba(236,231,225,.7));
-    border: 1px solid rgba(255,255,255,.7);
-    box-shadow: 0 8px 28px rgba(0,0,0,.08);
+    border: 2.5px solid rgba(185,120,111,.55);
+    box-shadow: 0 8px 32px rgba(0,0,0,.10), 0 0 0 4px rgba(185,120,111,.10);
 }
-#hero-block .hb-corner {
+/* Setas de navegação do carousel */
+#hero-block .hb-banner-arrow {
     position: absolute;
-    width: 20px; height: 20px;
-    border-width: 2px; border-style: solid;
-    border-color: transparent;
-    border-radius: 4px;
+    top: 50%; transform: translateY(-50%);
+    z-index: 10;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.55);
+    background: rgba(255,255,255,.82);
+    color: #5E7C8D;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,.12);
+    transition: background .18s, box-shadow .18s, transform .18s;
+    padding: 0;
+    backdrop-filter: blur(6px);
 }
-#hero-block .hb-corner-tl { top:0; left:0;  border-top-color:rgba(94,124,141,.4); border-left-color:rgba(94,124,141,.4); border-radius:14px 0 0 0; }
-#hero-block .hb-corner-tr { top:0; right:0; border-top-color:rgba(94,124,141,.4); border-right-color:rgba(94,124,141,.4); border-radius:0 14px 0 0; }
-#hero-block .hb-corner-bl { bottom:0; left:0;  border-bottom-color:rgba(94,124,141,.4); border-left-color:rgba(94,124,141,.4); border-radius:0 0 0 14px; }
-#hero-block .hb-corner-br { bottom:0; right:0; border-bottom-color:rgba(94,124,141,.4); border-right-color:rgba(94,124,141,.4); border-radius:0 0 14px 0; }
+#hero-block .hb-banner-arrow:hover {
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(0,0,0,.16);
+    transform: translateY(-50%) scale(1.08);
+    color: #4D6977;
+}
+#hero-block .hb-banner-arrow-left  { left: .65rem; }
+#hero-block .hb-banner-arrow-right { right: .65rem; }
+/* Dots de paginação */
+#hero-block .hb-banner-dots {
+    position: absolute;
+    bottom: .65rem; left: 50%; transform: translateX(-50%);
+    z-index: 10;
+    display: flex; gap: .35rem;
+    align-items: center;
+}
+#hero-block .hb-banner-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(255,255,255,.7);
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+#hero-block .hb-banner-dot.active {
+    background: #fff;
+    transform: scale(1.25);
+}
 #hero-block .hb-photo-inner {
     position: absolute; inset: 0;
     display: flex; flex-direction: column;
@@ -368,33 +417,29 @@ canvas.chart-inst { filter: none !important; }
 }
 #hero-block .hb-photo-fade {
     position: absolute; bottom: 0; left: 0; right: 0; height: 35%;
-    background: linear-gradient(to top, rgba(236,231,225,.5), transparent);
+    background: linear-gradient(to top, rgba(0,0,0,.18), transparent);
 }
 
-/* ══ METRIC CARDS ══ */
+/* ══ METRIC CARDS — dentro da coluna esquerda ══ */
 #hero-block .hb-metrics {
     position: relative;
-    background: rgba(255,255,255,0.38);
-    border-top: 1px solid rgba(0,0,0,0.06);
-    padding: .85rem 2.5rem;   /* padding lateral extra para não cobrir cards com as setas */
-    backdrop-filter: blur(8px);
     overflow: hidden;
+    padding: 0 1.6rem;
 }
 #hero-block .hb-metrics-inner {
     display: flex;
     flex-wrap: nowrap;
-    gap: .55rem;
+    gap: .5rem;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: .25rem;
-    /* Oculta scrollbar visualmente mas mantém funcional */
+    padding-bottom: .2rem;
     scrollbar-width: thin;
     scrollbar-color: rgba(94,124,141,0.3) transparent;
 }
 #hero-block .hb-metrics-inner::-webkit-scrollbar {
-    height: 4px;
+    height: 3px;
 }
 #hero-block .hb-metrics-inner::-webkit-scrollbar-track {
     background: transparent;
@@ -408,7 +453,7 @@ canvas.chart-inst { filter: none !important; }
     position: absolute;
     top: 50%; transform: translateY(-50%);
     z-index: 10;
-    width: 28px; height: 28px;
+    width: 26px; height: 26px;
     border-radius: 50%;
     border: 1px solid rgba(0,0,0,0.12);
     background: rgba(255,255,255,0.9);
@@ -424,8 +469,8 @@ canvas.chart-inst { filter: none !important; }
     box-shadow: 0 4px 14px rgba(0,0,0,0.14);
     color: #4D6977;
 }
-#hero-block .hb-scroll-btn-left  { left: .4rem; }
-#hero-block .hb-scroll-btn-right { right: .4rem; }
+#hero-block .hb-scroll-btn-left  { left: .15rem; }
+#hero-block .hb-scroll-btn-right { right: .15rem; }
 
 /* Fade nas bordas laterais */
 #hero-block .hb-metrics::before,
@@ -433,27 +478,27 @@ canvas.chart-inst { filter: none !important; }
     content: '';
     position: absolute;
     top: 0; bottom: 0;
-    width: 44px;
+    width: 32px;
     z-index: 5;
     pointer-events: none;
 }
 #hero-block .hb-metrics::before {
     left: 0;
-    background: linear-gradient(to right, rgba(248,244,239,0.7), transparent);
+    background: linear-gradient(to right, rgba(247,243,238,0.85), transparent);
 }
 #hero-block .hb-metrics::after {
     right: 0;
-    background: linear-gradient(to left, rgba(248,244,239,0.7), transparent);
+    background: linear-gradient(to left, rgba(247,243,238,0.85), transparent);
 }
 
 /* Cards — flex item + visual */
 #hero-block .hb-card {
     flex: 0 0 auto;
-    min-width: 140px;
+    min-width: 120px;
     scroll-snap-align: start;
-    display: flex; align-items: center; gap: .6rem;
-    padding: .65rem .8rem;
-    border-radius: 12px;
+    display: flex; align-items: center; gap: .55rem;
+    padding: .55rem .7rem;
+    border-radius: 10px;
     background: rgba(255,255,255,.62);
     border: 1px solid rgba(255,255,255,.55);
     backdrop-filter: blur(10px);
@@ -462,10 +507,10 @@ canvas.chart-inst { filter: none !important; }
     box-shadow: 0 2px 8px rgba(0,0,0,.04);
 }
 @media (max-width: 1400px) {
-    #hero-block .hb-card { min-width: 130px; }
+    #hero-block .hb-card { min-width: 110px; }
 }
 @media (max-width: 1100px) {
-    #hero-block .hb-card { min-width: 120px; gap: .5rem; }
+    #hero-block .hb-card { min-width: 100px; gap: .45rem; }
 }
 #hero-block .hb-card:hover {
     background: rgba(255,255,255,.85);
@@ -509,38 +554,31 @@ canvas.chart-inst { filter: none !important; }
 }
 </style>
 
+@php
+    $bannerFoto      = \App\Models\LayoutConfig::getValue('banner_foto', '');
+    $bannerNome      = \App\Models\LayoutConfig::getValue('banner_nome', 'JOSÉ OLIVEIRA');
+    $bannerSubtitulo = \App\Models\LayoutConfig::getValue('banner_subtitulo', 'Organização, transparência e resultado.');
+    $bannerDescricao = \App\Models\LayoutConfig::getValue('banner_descricao', 'Gestão pública eficiente e integrada.');
+@endphp
+
 {{-- ═══ HERO SECTION ═══ --}}
 <div class="hb-hero">
     <div class="hb-inner px-4 lg:px-6">
 
         {{-- TEXTO + CTAs --}}
         <div style="flex:1;min-width:0;">
-            {{-- Badges de status --}}
-            <div class="hb-badges">
-                <span class="hb-badge"
-                      style="background:rgba(255,255,255,.65);border:1px solid rgba(0,0,0,.09);color:#7A7269;">
-                    <i class="fas fa-calendar-alt" style="color:#5E7C8D;font-size:.65rem;"></i>
-                    {{ \Carbon\Carbon::now()->locale('pt_BR')->isoFormat('D [de] MMMM [de] YYYY') }}
-                </span>
-                <span class="hb-badge"
-                      style="background:rgba(94,124,141,.12);border:1px solid rgba(94,124,141,.22);color:#3d6070;">
-                    <i class="fas fa-shield-alt" style="font-size:.65rem;"></i>
-                    @auth{{ auth()->user()->getRoleLabel() }}@else Visitante @endauth
-                </span>
-                <span class="hb-badge"
-                      style="background:rgba(126,159,139,.12);border:1px solid rgba(126,159,139,.22);color:#4a7a5e;">
-                    <i class="fas fa-circle" style="font-size:.5rem;"></i>
-                    Online
-                </span>
-            </div>
 
-            {{-- Nome --}}
-            <h1 class="hb-name">JOSÉ OLIVEIRA</h1>
-            <p class="hb-subtitle">Organização, transparência e resultado.</p>
-            <p class="hb-desc">Gestão pública eficiente e integrada.</p>
+            {{-- Nome e textos configuráveis --}}
+            <h1 class="hb-name">{{ $bannerNome }}</h1>
+            @if($bannerSubtitulo)
+                <p class="hb-subtitle">{{ $bannerSubtitulo }}</p>
+            @endif
+            @if($bannerDescricao)
+                <p class="hb-desc">{{ $bannerDescricao }}</p>
+            @endif
 
             {{-- Botões --}}
-            <div style="display:flex;flex-wrap:wrap;gap:.75rem;">
+            <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem;">
                 <a href="{{ route('solicitacoes.create') }}" class="hb-btn-primary">
                     <i class="fas fa-plus-circle"></i>
                     Nova Demanda
@@ -550,180 +588,225 @@ canvas.chart-inst { filter: none !important; }
                     Ver Relatórios
                 </a>
             </div>
+
+            {{-- METRIC CARDS — dentro da coluna esquerda --}}
+            <div class="hb-metrics" x-data="{ canScrollLeft: false, canScrollRight: true }"
+                 x-init="
+                    const el = $refs.metricsScroll;
+                    const update = () => {
+                        canScrollLeft  = el.scrollLeft > 4;
+                        canScrollRight = el.scrollLeft < (el.scrollWidth - el.clientWidth - 4);
+                    };
+                    el.addEventListener('scroll', update, { passive: true });
+                    update();
+                    new ResizeObserver(update).observe(el);
+                 ">
+
+                {{-- Seta esquerda --}}
+                <button
+                    x-show="canScrollLeft"
+                    x-cloak
+                    @click="$refs.metricsScroll.scrollBy({ left: -280, behavior: 'smooth' })"
+                    class="hb-scroll-btn hb-scroll-btn-left"
+                    aria-label="Rolar para esquerda"
+                >
+                    <i class="fas fa-chevron-left" style="font-size:.7rem;"></i>
+                </button>
+
+                <div class="hb-metrics-inner" x-ref="metricsScroll">
+
+                    {{-- TAREFAS --}}
+                    <div class="hb-card">
+                        <div class="hb-card-icon"
+                             style="background:rgba(122,151,168,.18);border:1px solid rgba(122,151,168,.22);">
+                            <i class="fas fa-tasks" style="color:#5E7C8D;"></i>
+                        </div>
+                        <div class="hb-card-info">
+                            <div class="hb-card-value">25</div>
+                            <div class="hb-card-label">Tarefas</div>
+                            <div class="hb-card-sub" style="color:#5E7C8D;">pendentes</div>
+                        </div>
+                    </div>
+
+                    {{-- AGENDA --}}
+                    <div class="hb-card">
+                        <div class="hb-card-icon"
+                             style="background:rgba(200,154,98,.18);border:1px solid rgba(200,154,98,.22);">
+                            <i class="fas fa-calendar-check" style="color:#B78652;"></i>
+                        </div>
+                        <div class="hb-card-info">
+                            <div class="hb-card-value">5</div>
+                            <div class="hb-card-label">Agenda</div>
+                            <div class="hb-card-sub" style="color:#B78652;">próx. eventos</div>
+                        </div>
+                    </div>
+
+                    {{-- ENGAJAMENTO --}}
+                    <div class="hb-card">
+                        <div class="hb-card-icon"
+                             style="background:rgba(126,159,139,.18);border:1px solid rgba(126,159,139,.22);">
+                            <i class="fas fa-users" style="color:#5a8a6e;"></i>
+                        </div>
+                        <div class="hb-card-info">
+                            <div class="hb-card-value">3.572</div>
+                            <div class="hb-card-label">Engajamento</div>
+                            <div class="hb-card-sub" style="color:#5a8a6e;">apoiadores</div>
+                        </div>
+                    </div>
+
+                    {{-- DEMANDAS --}}
+                    <div class="hb-card">
+                        <div class="hb-card-icon"
+                             style="background:rgba(122,151,168,.18);border:1px solid rgba(122,151,168,.22);">
+                            <i class="fas fa-inbox" style="color:#5E7C8D;"></i>
+                        </div>
+                        <div class="hb-card-info">
+                            <div class="hb-card-value">48</div>
+                            <div class="hb-card-label">Demandas</div>
+                            <div class="hb-card-sub" style="color:#5E7C8D;">abertas</div>
+                        </div>
+                    </div>
+
+                    {{-- PROCESSOS --}}
+                    <div class="hb-card">
+                        <div class="hb-card-icon"
+                             style="background:rgba(126,159,139,.18);border:1px solid rgba(126,159,139,.22);">
+                            <i class="fas fa-project-diagram" style="color:#5a8a6e;"></i>
+                        </div>
+                        <div class="hb-card-info">
+                            <div class="hb-card-value">17</div>
+                            <div class="hb-card-label">Processos</div>
+                            <div class="hb-card-sub" style="color:#5a8a6e;">em andamento</div>
+                        </div>
+                    </div>
+
+                    {{-- RECLAMAÇÕES --}}
+                    <div class="hb-card" style="border-color:rgba(185,120,111,.22);">
+                        <div class="hb-card-icon"
+                             style="background:rgba(185,120,111,.16);border:1px solid rgba(185,120,111,.22);">
+                            <i class="fas fa-exclamation-circle" style="color:#A5665D;"></i>
+                        </div>
+                        <div class="hb-card-info">
+                            <div style="display:flex;align-items:center;gap:.4rem;">
+                                <div class="hb-card-value">9</div>
+                                <div class="hb-alert-dot"></div>
+                            </div>
+                            <div class="hb-card-label">Reclamações</div>
+                            <div class="hb-card-sub" style="color:#A5665D;">pendentes</div>
+                        </div>
+                    </div>
+
+                    {{-- ENTIDADES --}}
+                    <div class="hb-card">
+                        <div class="hb-card-icon"
+                             style="background:rgba(126,159,139,.18);border:1px solid rgba(126,159,139,.22);">
+                            <i class="fas fa-building" style="color:#5a8a6e;"></i>
+                        </div>
+                        <div class="hb-card-info">
+                            <div class="hb-card-value">62</div>
+                            <div class="hb-card-label">Entidades</div>
+                            <div class="hb-card-sub" style="color:#5a8a6e;">cadastradas</div>
+                        </div>
+                    </div>
+
+                    {{-- FINANÇAS --}}
+                    <div class="hb-card">
+                        <div class="hb-card-icon"
+                             style="background:rgba(200,154,98,.18);border:1px solid rgba(200,154,98,.22);">
+                            <i class="fas fa-wallet" style="color:#B78652;"></i>
+                        </div>
+                        <div class="hb-card-info">
+                            <div class="hb-card-value">72%</div>
+                            <div class="hb-card-label">Finanças</div>
+                            <div class="hb-card-sub" style="color:#B78652;">monitorado</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                {{-- Seta direita --}}
+                <button
+                    x-show="canScrollRight"
+                    x-cloak
+                    @click="$refs.metricsScroll.scrollBy({ left: 280, behavior: 'smooth' })"
+                    class="hb-scroll-btn hb-scroll-btn-right"
+                    aria-label="Rolar para direita"
+                >
+                    <i class="fas fa-chevron-right" style="font-size:.7rem;"></i>
+                </button>
+
+            </div>
+            {{-- END hb-metrics --}}
+
         </div>
 
-        {{-- FOTO LATERAL --}}
-        <div class="hb-photo-wrap" style="display:none;" id="hb-photo-lg">
+        {{-- BANNER LATERAL (carousel) --}}
+        <div class="hb-photo-wrap" style="display:none;" id="hb-photo-lg"
+             x-data="hbBannerCarousel()" x-init="init()">
             <div class="hb-photo-glow"></div>
             <div class="hb-photo-frame">
-                <div class="hb-photo-inner">
-                    <div class="hb-photo-avatar">
-                        <i class="fas fa-user" style="color:#fff;font-size:2rem;"></i>
+                @if($bannerFoto)
+                    <img :src="slides[current]"
+                         alt="{{ $bannerNome }}"
+                         style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s ease;">
+                @else
+                    <div class="hb-photo-inner">
+                        <div class="hb-photo-avatar">
+                            <i class="fas fa-image" style="color:#fff;font-size:2rem;"></i>
+                        </div>
+                        <span class="hb-photo-label">Imagem do Banner</span>
                     </div>
-                    <span class="hb-photo-label">Foto do Usuário</span>
-                </div>
+                @endif
                 <div class="hb-photo-fade"></div>
-                <span class="hb-corner hb-corner-tl"></span>
-                <span class="hb-corner hb-corner-tr"></span>
-                <span class="hb-corner hb-corner-bl"></span>
-                <span class="hb-corner hb-corner-br"></span>
+
+                {{-- Setas --}}
+                @if($bannerFoto)
+                <button class="hb-banner-arrow hb-banner-arrow-left"
+                        @click="prev()" aria-label="Anterior">
+                    <i class="fas fa-chevron-left" style="font-size:.7rem;"></i>
+                </button>
+                <button class="hb-banner-arrow hb-banner-arrow-right"
+                        @click="next()" aria-label="Próximo">
+                    <i class="fas fa-chevron-right" style="font-size:.7rem;"></i>
+                </button>
+
+                {{-- Dots --}}
+                <div class="hb-banner-dots">
+                    <template x-for="(s, i) in slides" :key="i">
+                        <span class="hb-banner-dot"
+                              :class="{ active: current === i }"
+                              @click="current = i"></span>
+                    </template>
+                </div>
+                @endif
             </div>
         </div>
         <style>
             @media (min-width: 1024px) { #hb-photo-lg { display: block !important; } }
         </style>
+        <script>
+        function hbBannerCarousel() {
+            return {
+                slides: [
+                    @if($bannerFoto)
+                        '{{ asset('storage/' . $bannerFoto) }}'
+                    @endif
+                ],
+                current: 0,
+                timer: null,
+                init() {
+                    if (this.slides.length > 1) {
+                        this.timer = setInterval(() => this.next(), 4500);
+                    }
+                },
+                next() { this.current = (this.current + 1) % this.slides.length; },
+                prev() { this.current = (this.current - 1 + this.slides.length) % this.slides.length; },
+            };
+        }
+        </script>
 
     </div>
 </div>
-
-{{-- ═══ METRIC CARDS ═══ --}}
-<div class="hb-metrics" x-data="{ canScrollLeft: false, canScrollRight: true }"
-     x-init="
-        const el = $refs.metricsScroll;
-        const update = () => {
-            canScrollLeft  = el.scrollLeft > 4;
-            canScrollRight = el.scrollLeft < (el.scrollWidth - el.clientWidth - 4);
-        };
-        el.addEventListener('scroll', update, { passive: true });
-        update();
-        new ResizeObserver(update).observe(el);
-     ">
-
-    {{-- Seta esquerda --}}
-    <button
-        x-show="canScrollLeft"
-        x-cloak
-        @click="$refs.metricsScroll.scrollBy({ left: -280, behavior: 'smooth' })"
-        class="hb-scroll-btn hb-scroll-btn-left"
-        aria-label="Rolar para esquerda"
-    >
-        <i class="fas fa-chevron-left" style="font-size:.7rem;"></i>
-    </button>
-
-    <div class="hb-metrics-inner" x-ref="metricsScroll">
-
-        {{-- DEMANDAS --}}
-        <div class="hb-card">
-            <div class="hb-card-icon"
-                 style="background:rgba(122,151,168,.18);border:1px solid rgba(122,151,168,.22);">
-                <i class="fas fa-inbox" style="color:#5E7C8D;"></i>
-            </div>
-            <div class="hb-card-info">
-                <div class="hb-card-value">48</div>
-                <div class="hb-card-label">Demandas</div>
-                <div class="hb-card-sub" style="color:#5E7C8D;">abertas</div>
-            </div>
-        </div>
-
-        {{-- PROCESSOS --}}
-        <div class="hb-card">
-            <div class="hb-card-icon"
-                 style="background:rgba(126,159,139,.18);border:1px solid rgba(126,159,139,.22);">
-                <i class="fas fa-project-diagram" style="color:#5a8a6e;"></i>
-            </div>
-            <div class="hb-card-info">
-                <div class="hb-card-value">17</div>
-                <div class="hb-card-label">Processos</div>
-                <div class="hb-card-sub" style="color:#5a8a6e;">em andamento</div>
-            </div>
-        </div>
-
-        {{-- RECLAMAÇÕES --}}
-        <div class="hb-card" style="border-color:rgba(185,120,111,.22);">
-            <div class="hb-card-icon"
-                 style="background:rgba(185,120,111,.16);border:1px solid rgba(185,120,111,.22);">
-                <i class="fas fa-exclamation-circle" style="color:#A5665D;"></i>
-            </div>
-            <div class="hb-card-info">
-                <div style="display:flex;align-items:center;gap:.4rem;">
-                    <div class="hb-card-value">9</div>
-                    <div class="hb-alert-dot"></div>
-                </div>
-                <div class="hb-card-label">Reclamações</div>
-                <div class="hb-card-sub" style="color:#A5665D;">pendentes</div>
-            </div>
-        </div>
-
-        {{-- TAREFAS --}}
-        <div class="hb-card">
-            <div class="hb-card-icon"
-                 style="background:rgba(122,151,168,.18);border:1px solid rgba(122,151,168,.22);">
-                <i class="fas fa-tasks" style="color:#5E7C8D;"></i>
-            </div>
-            <div class="hb-card-info">
-                <div class="hb-card-value">25</div>
-                <div class="hb-card-label">Tarefas</div>
-                <div class="hb-card-sub" style="color:#5E7C8D;">pendentes</div>
-            </div>
-        </div>
-
-        {{-- AGENDA --}}
-        <div class="hb-card">
-            <div class="hb-card-icon"
-                 style="background:rgba(200,154,98,.18);border:1px solid rgba(200,154,98,.22);">
-                <i class="fas fa-calendar-check" style="color:#B78652;"></i>
-            </div>
-            <div class="hb-card-info">
-                <div class="hb-card-value">5</div>
-                <div class="hb-card-label">Agenda</div>
-                <div class="hb-card-sub" style="color:#B78652;">próx. eventos</div>
-            </div>
-        </div>
-
-        {{-- ENGAJAMENTO --}}
-        <div class="hb-card">
-            <div class="hb-card-icon"
-                 style="background:rgba(126,159,139,.18);border:1px solid rgba(126,159,139,.22);">
-                <i class="fas fa-users" style="color:#5a8a6e;"></i>
-            </div>
-            <div class="hb-card-info">
-                <div class="hb-card-value">3.572</div>
-                <div class="hb-card-label">Engajamento</div>
-                <div class="hb-card-sub" style="color:#5a8a6e;">apoiadores</div>
-            </div>
-        </div>
-
-        {{-- ENTIDADES --}}
-        <div class="hb-card">
-            <div class="hb-card-icon"
-                 style="background:rgba(126,159,139,.18);border:1px solid rgba(126,159,139,.22);">
-                <i class="fas fa-building" style="color:#5a8a6e;"></i>
-            </div>
-            <div class="hb-card-info">
-                <div class="hb-card-value">62</div>
-                <div class="hb-card-label">Entidades</div>
-                <div class="hb-card-sub" style="color:#5a8a6e;">cadastradas</div>
-            </div>
-        </div>
-
-        {{-- FINANÇAS --}}
-        <div class="hb-card">
-            <div class="hb-card-icon"
-                 style="background:rgba(200,154,98,.18);border:1px solid rgba(200,154,98,.22);">
-                <i class="fas fa-wallet" style="color:#B78652;"></i>
-            </div>
-            <div class="hb-card-info">
-                <div class="hb-card-value">72%</div>
-                <div class="hb-card-label">Finanças</div>
-                <div class="hb-card-sub" style="color:#B78652;">monitorado</div>
-            </div>
-        </div>
-
-    </div>
-
-    {{-- Seta direita --}}
-    <button
-        x-show="canScrollRight"
-        x-cloak
-        @click="$refs.metricsScroll.scrollBy({ left: 280, behavior: 'smooth' })"
-        class="hb-scroll-btn hb-scroll-btn-right"
-        aria-label="Rolar para direita"
-    >
-        <i class="fas fa-chevron-right" style="font-size:.7rem;"></i>
-    </button>
-
-</div>
-{{-- END hb-metrics --}}
 
 
 </div>

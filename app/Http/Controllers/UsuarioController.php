@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class UsuarioController extends Controller
@@ -99,6 +100,31 @@ class UsuarioController extends Controller
 
         return redirect()->route('usuarios.index')
             ->with('success', 'Usuário atualizado com sucesso!');
+    }
+
+    public function updateProfilePhoto(Request $request)
+    {
+        if (!auth()->check()) {
+            return response()->json(['error' => 'Não autorizado.'], 401);
+        }
+
+        $request->validate([
+            'photo' => 'required|image|mimes:jpeg,jpg,png,webp|max:2048',
+        ]);
+
+        $user = auth()->user();
+
+        if ($user->profile_photo) {
+            Storage::disk('public')->delete($user->profile_photo);
+        }
+
+        $path = $request->file('photo')->store('profile-photos', 'public');
+        $user->update(['profile_photo' => $path]);
+
+        return response()->json([
+            'success' => true,
+            'url' => asset('storage/' . $path),
+        ]);
     }
 
     /**

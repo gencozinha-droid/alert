@@ -7,6 +7,10 @@
     <meta name="csrf-param" content="_token">
     <title>@yield('title', 'ALERT - Sistema de Gestão Política')</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body
@@ -22,6 +26,14 @@
         :class="sidebarOpen ? 'pl-72' : 'pl-0'"
     >
         <x-navbar />
+
+        <x-top-bar />
+
+        <x-banner-strip
+            :globalBannerFoto="$globalBannerFoto"
+            :globalBannerNome="$globalBannerNome"
+            :globalBannerSubtitulo="$globalBannerSubtitulo"
+        />
 
         <main id="mainContent" class="flex-1 p-4 lg:p-6">
             <div class="mx-auto max-w-7xl">

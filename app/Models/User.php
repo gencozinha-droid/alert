@@ -24,6 +24,7 @@ class User extends Authenticatable
         'cargo',
         'ativo',
         'last_login_at',
+        'profile_photo',
     ];
 
     /**
@@ -48,6 +49,14 @@ class User extends Authenticatable
         'last_login_at' => 'datetime',
     ];
 
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        if ($this->profile_photo) {
+            return asset('storage/' . $this->profile_photo);
+        }
+        return null;
+    }
+
     // Métodos de verificação de role
     public function isVereador(): bool
     {
@@ -62,6 +71,11 @@ class User extends Authenticatable
     public function isCoordenador(): bool
     {
         return $this->role === 'coordenador';
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array($this->role, ['vereador', 'coordenador']);
     }
 
     public function getRoleLabel(): string
